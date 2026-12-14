@@ -498,14 +498,16 @@ button.ghost:hover {
   fill: #111;
 }
 /* printable flash cards: letter paper, portrait, 4 x 4 cards per sheet */
-#helpOverlay {
+#helpOverlay,
+#aboutOverlay {
   position: fixed;
   inset: 0;
   z-index: 50;
   background: var(--bg);
   overflow: auto;
 }
-#helpOverlay[hidden] {
+#helpOverlay[hidden],
+#aboutOverlay[hidden] {
   display: none;
 }
 .helpbox {
@@ -671,7 +673,8 @@ button.ghost:hover {
   main {
     display: none !important;
   }
-  #helpOverlay {
+  #helpOverlay,
+  #aboutOverlay {
     display: none !important;
   }
   #sheetOverlay,
@@ -1330,7 +1333,7 @@ select {
 </head>
 <body>
 <main>
-  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><span class="counter" id="counter"></span></span></h1>
+  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="aboutBtn" type="button">About</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><span class="counter" id="counter"></span></span></h1>
 
   <div class="stage" id="stage">
     <div class="scene">
@@ -1448,6 +1451,10 @@ select {
 
   <div id="helpOverlay" hidden>
     <div class="helpbox" id="helpBox"></div>
+  </div>
+
+  <div id="aboutOverlay" hidden>
+    <div class="helpbox" id="aboutBox"></div>
   </div>
 
   <div id="sheetOverlay" hidden>
@@ -2063,7 +2070,7 @@ function chordPlan(c) {
 // ---------------------------------------------------------------------------
 // Listening: pitch detection (YIN) and the notes a scale should produce
 // ---------------------------------------------------------------------------
-// YIN (de Cheveigne & Kawahara, 2002): difference function, cumulative mean normalisation,
+// YIN (de Cheveigne & Kawahara, 2002): difference function, cumulative mean normalization,
 // absolute threshold, parabolic interpolation. Returns {freq, clarity} or null.
 function yin(x, sr, fmin, fmax, thresh) {
   fmin = fmin || 75;
@@ -2154,7 +2161,7 @@ const PLUCK_MIN_SCORE = 0.02; // and for some other note
 const PLUCK_LOW = 36; // the lowest and highest pitches listened for: C2 to F6
 const PLUCK_PITCHES = 54;
 // Like toneAmp, but over a wider range (about 45 cents either side) so a guitar that is not quite in
-// tune is still found; which of two neighbouring semitones it is gets settled by the pitch detector.
+// tune is still found; which of two neighboring semitones it is gets settled by the pitch detector.
 function toneAmpWide(x, sr, freq) {
   let hann = hannCache[x.length];
   if (!hann) {
@@ -2302,6 +2309,7 @@ const defaults = {
   tuning: 'standard',
   fretMin: 0,
   fretMax: 15,
+  aboutSeen: false,
 };
 const S = JSON.parse(JSON.stringify(defaults));
 try {
@@ -2327,6 +2335,7 @@ try {
     if (typeof saved.bothWays === 'boolean') S.bothWays = saved.bothWays;
     if (typeof saved.repeatTop === 'boolean') S.repeatTop = saved.repeatTop;
     if (typeof saved.skipBuzz === 'boolean') S.skipBuzz = saved.skipBuzz;
+    if (typeof saved.aboutSeen === 'boolean') S.aboutSeen = saved.aboutSeen;
     if (typeof saved.restartTone === 'boolean') S.restartTone = saved.restartTone;
     if (
       Number.isInteger(saved.fretMin) &&
@@ -2726,7 +2735,7 @@ function chordSVG(c, p) {
     const y = n.fret === 0 ? top - 11 : yOf(n.fret);
     const isRoot = n.deg === 0;
     if (n.fret === 0) {
-      // open string: colour the ring instead of drawing a fretted dot
+      // open string: color the ring instead of drawing a fretted dot
       o += `<circle class="open ${isRoot ? 'oroot' : ''}" cx="${x}" cy="${y}" r="5"/>`;
       continue;
     }
@@ -2865,7 +2874,7 @@ newBtn.addEventListener('click', () => {
 });
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea')) return;
-  if (!$('sheetOverlay').hidden || !$('cardsOverlay').hidden || !$('helpOverlay').hidden) return;
+  if (!$('sheetOverlay').hidden || !$('cardsOverlay').hidden || !$('helpOverlay').hidden || !$('aboutOverlay').hidden) return;
   if (tunerIsOpen()) return;
   if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     openTuner();
@@ -3232,7 +3241,7 @@ function buildHelp() {
     <div class="top"><h1 style="margin:0">How to use the flash cards</h1>
       <button class="primary" id="helpClose" type="button">Close</button></div>
     <p>Practice cards for the seven modes of the major scale on guitar. Everything runs in this page:
-    nothing is sent anywhere, and the microphone is only analysed on your device.</p>
+    nothing is sent anywhere, and the microphone is only analyzed on your device.</p>
 
     <h2>The cards</h2>
     <ul>
@@ -3292,6 +3301,36 @@ function closeHelp() {
 }
 $('helpBtn').addEventListener('click', openHelp);
 
+function openAbout() {
+  $('aboutBox').innerHTML = `
+    <div class="top"><h1 style="margin:0">About Fretboard Flash Cards</h1>
+      <button class="primary" id="aboutClose" type="button">Close</button></div>
+    <p>I had this created for myself, as a fairly new player, so I could practice the modes of the
+    major scale instead of looking things up. I'm sharing it in case it helps other people learning
+    the same material.</p>
+    <p>It is 100% vibe coded: built in conversation with an AI assistant, because the goal was to get
+    practicing. It works well for me, but treat it as a practice aid rather than a polished product.</p>
+    <p>It's free to take, change and share. It is in the public domain, and no credit is needed. The
+    source, and a place to report problems, is at github.com/rexkerr/fretboard-flash-cards. If the
+    listener misreads your playing, a short recording of the problem is the most useful thing you
+    can send.</p>
+    <p>If you're in the Burlington, Vermont area and would like to practice together, I'd enjoy that.
+    Reach out through GitHub.</p>`;
+  $('aboutOverlay').hidden = false;
+  $('aboutOverlay').scrollTop = 0;
+  $('aboutClose').addEventListener('click', closeAbout);
+  $('aboutClose').focus();
+  // remember that it has been shown, so it only opens by itself the first time
+  if (!S.aboutSeen) {
+    S.aboutSeen = true;
+    save();
+  }
+}
+function closeAbout() {
+  $('aboutOverlay').hidden = true;
+}
+$('aboutBtn').addEventListener('click', openAbout);
+
 $('sheetBtn').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);
 $('sheetPrint').addEventListener('click', () => window.print());
@@ -3299,6 +3338,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('sheetOverlay').hidden) closeSheet();
   if (e.key === 'Escape' && !$('cardsOverlay').hidden) $('cardsOverlay').hidden = true;
   if (e.key === 'Escape' && !$('helpOverlay').hidden) closeHelp();
+  if (e.key === 'Escape' && !$('aboutOverlay').hidden) closeAbout();
 });
 
 // ---------------------------------------------------------------------------
@@ -3658,7 +3698,7 @@ const Listener = {
     let mean = 0;
     for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++) mean += scores[p] / PLUCK_PITCHES;
     if (scores[best] < 3 * mean) return null;
-    // Low down the spectrum can hardly tell neighbouring semitones apart; where the harmonics sit decides.
+    // Low down the spectrum can hardly tell neighboring semitones apart; where the harmonics sit decides.
     const crowded = p => scores[p] >= 0.8 * scores[best];
     let located = false;
     let frac = 0; // semitones from the strongest candidate to where the harmonics put the note
@@ -4456,8 +4496,10 @@ $('resetBtn').addEventListener('click', () => {
   b.textContent = 'Reset defaults';
   if (Listener.active) Listener.stop();
   if (Metro.running) Metro.stop();
+  const aboutSeen = S.aboutSeen;
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, JSON.parse(JSON.stringify(defaults)));
+  S.aboutSeen = aboutSeen;
   save();
   buildSettings();
   nextCard(true);
@@ -4465,6 +4507,7 @@ $('resetBtn').addEventListener('click', () => {
 
 buildSettings();
 nextCard();
+if (!S.aboutSeen) openAbout();
 </script>
 </body>
 </html>

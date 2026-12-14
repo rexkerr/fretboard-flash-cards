@@ -4,13 +4,13 @@ Background for anyone (human or AI) picking this project up. Not required readin
 
 ## Who and why
 
-Written by a fairly new guitarist who is a professional C++ developer (medical devices) but not a web developer. It was built entirely in conversation with an AI assistant ("vibe coded"), because the goal was to practise guitar, not to learn a web stack. That explains the shape of the project: one file, no build, and a bias toward code that a non-web person can read top to bottom.
+Written by a fairly new guitarist who is a professional C++ developer (medical devices) but not a web developer. It was built entirely in conversation with an AI assistant ("vibe coded"), because the goal was to practice guitar, not to learn a web stack. That explains the shape of the project: one file, no build, and a bias toward code that a non-web person can read top to bottom.
 
-The owner practises from their own pattern charts ("your chart" position on the back of scale cards, plus an alternative "6-2" position), so the patterns follow those charts, not a generic CAGED layout.
+The owner practices from their own pattern charts ("your chart" position on the back of scale cards, plus an alternative "6-2" position), so the patterns follow those charts, not a generic CAGED layout.
 
 ## What the cards drill
 
-The seven modes of the major scale (Ionian to Locrian), from a random root on the low E string. Card types: scale pattern; triad and 4-part chord voicings (separate card types, because the owner wanted them practised separately); the major parent root (e.g. F♯ Dorian → E); and the mode roots. Chord shapes come from the owner's chord-shape charts, including the diminished triads.
+The seven modes of the major scale (Ionian to Locrian), from a random root on the low E string. Card types: scale pattern; triad and 4-part chord voicings (separate card types, because the owner wanted them practiced separately); the major parent root (e.g. F♯ Dorian → E); and the mode roots. Chord shapes come from the owner's chord-shape charts, including the diminished triads.
 
 ## Listening: how it works and how it got here
 
@@ -24,7 +24,7 @@ Goal: follow a player at a normal playing speed (about 3 notes a second), includ
 **Current approach: listen for what has grown.** Every 25 ms the page measures the strength of each pitch from C2 to F6 (its fundamental and first four harmonics, Goertzel filters over a 4096-sample window). A note's score is how much those harmonics have *grown* compared with ~100 ms earlier, with lower harmonics weighted more. A string that is merely ringing has not grown, so it cannot hide or imitate a new note. Then:
 - The note must win for two ticks in a row, then there is a 160 ms hold-off so the same pluck is not counted twice.
 - The note being waited for needs less evidence than a different note; a different note is only reported as wrong if it is clearly pitched (has overtones) and stands out. Quiet release thumps and damped strings are ignored.
-- Neighbouring semitones are hard to tell apart low down with a 4096-sample window. When two are close, the position of the third and fourth harmonic peaks decides (`partialOffset`). A note that falls between two semitones is given to the one being waited for.
+- Neighboring semitones are hard to tell apart low down with a 4096-sample window. When two are close, the position of the third and fourth harmonic peaks decides (`partialOffset`). A note that falls between two semitones is given to the one being waited for.
 - Guitars are rarely exactly at A=440. A running estimate of the player's tuning offset (`Listener.tune`, from YIN on clean notes) is used to look in the right place, and detection tolerates about half a semitone either way.
 
 **Chord cards** use a different tactic, because the strings are plucked one after another and keep ringing: a pluck is found as a burst of high-frequency energy, and a moment later the pitches that have grown are compared with the sound just before. Each string is classified: right, dead (no sound), wrong, or ringing when it should be muted.
@@ -42,7 +42,7 @@ Goal: follow a player at a normal playing speed (about 3 notes a second), includ
 - Flash cards: 16 per letter sheet (4 × 4, portrait), only one card per movable position. Each deck starts on a new sheet; backs have mirrored columns so double-sided printing (flip on the long edge) lines up. Decks: major parent root (49 cards), chord types (7, triad and 4-part together), "name the mode" (7), scale (7, showing the currently selected primary pattern). A small footer tag on each card makes mismatches easy to spot.
 - The layout is deliberately fixed whatever is selected, so sets printed at different times match.
 
-## Settings behaviour
+## Settings behavior
 
 Changing a setting should never deal a new card unless the card no longer makes sense (for example, its type was switched off). Display settings re-render; "rebuild" settings (listening, all-roots, both-ways, repeat-top, swap, metronome) restart the attempt on the same card.
 

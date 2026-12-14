@@ -2,6 +2,12 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## 1.1.0
+
+- About screen (who, what, why, and an invitation to practice together). It opens on the first visit and from the About button.
+- Listening is always available (press Listen); the separate on/off setting is gone.
+- American spellings throughout.
+
 ## 1.0.0
 
 First public version.

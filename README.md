@@ -8,14 +8,14 @@ It is a single HTML file. No install, no account, no network, nothing to build.
 
 ## About this project
 
-I wrote this for myself, as a fairly new player, so that I could practise instead of looking things up. I'm sharing it in case it helps other people learning the same material.
+I wrote this for myself, as a fairly new player, so that I could practice instead of looking things up. I'm sharing it in case it helps other people learning the same material.
 
-I'm a professional developer of native C++ software for medical devices, which is an entirely different toolchain from a browser app with audio analysis. So I'll be upfront: **this is 100% vibe coded** (built in conversation with an AI assistant). The point was to get practising, not to learn a new tool stack, pitch detection, or front-end development. It works well for me, but treat it as a practice aid rather than a polished product, and expect rough edges. If you find one, an issue is welcome.
+I'm a professional developer of native-application medical devices in C++, which is an entirely different toolchain from a browser app with audio analysis. So I'll be upfront: **this is 100% vibe coded** (built in conversation with an AI assistant). The point was to get practicing, not to learn a new tool stack, pitch detection, or front-end development. It works well for me, but treat it as a practice aid rather than a polished product, and expect rough edges. If you find one, an issue is welcome.
 
 ## Features
 
 **Cards**
-- **Scale**: play the scale pattern for a mode, from a random root on the low E string. The back shows the main pattern and an alternative "6-2" position. The main pattern is the one my teacher gave me; a more common alternative is available in Settings, and you can swap which one is the main one. Listening checks the notes of the pattern being shown, so a different fingering that covers exactly the same notes is accepted too, but a shape with different notes at either end (a CAGED box, for example) will be marked wrong.
+- **Scale**: play the scale pattern for a mode, from a random root on the low E string. The back shows your chart pattern and an alternative "6-2" position (you can swap which one is the main one).
 - **Triad** and **4-part chord**: the card names a root, a mode and a voicing ("root on A", for example). The back shows every voicing, with the asked-for one starred. Diminished shapes included.
 - **Major parent root**: name the major scale a mode belongs to, and find that note in the pattern.
 - **Mode roots**: find the root of the mode everywhere it appears in the pattern.
@@ -49,7 +49,7 @@ I'm a professional developer of native C++ software for medical devices, which i
 
 1. Open the page (once it is hosted, the link will be here; until then, download `index.html` from this repository and open it in your browser).
 2. Press <kbd>Space</kbd> to turn the card over, <kbd>Enter</kbd> for the next one.
-3. For listening, open **Settings**, tick **Listen**, press the **Listen** button and allow the microphone.
+3. For listening, press the **Listen** button and allow the microphone.
 
 The **Help** button in the app has the same instructions.
 
@@ -65,13 +65,13 @@ It is one self-contained file, so a saved copy works without an internet connect
 - **A direct input is ideal**: a USB audio interface, or the line-out or USB output of an amp. There is no room noise or echo, so every note is heard cleanly. A microphone in a quiet room works too.
 - Play one note at a time and let it ring a moment. Strings ringing underneath are fine.
 - Use headphones if the metronome is on, so the page does not hear itself.
-- The microphone is analysed on your device only. Nothing is recorded or sent anywhere, and there is nothing to send it to.
+- The microphone is analyzed on your device only. Nothing is recorded or sent anywhere, and there is nothing to send it to.
 - It checks **which notes** you play, not which string or finger you used.
 
-## Honest limitations
+## Limitations
 
 - The listener has been developed against synthetic audio and one real recording of me playing (included as a test), not a wide range of guitars, amps and microphones. It will make mistakes on some setups. If it does, **an issue with a short recording of the problem is the most useful thing you can send.**
-- Built and tested with Chromium. Other modern browsers should work; Safari isn't so certain, it doesn't work for me.
+- Built and tested with Chromium. Other modern browsers should work; Safari's treatment of microphones and local files is problematic, it didn't work for me and might not for you.
 - Cards assume a six-string guitar in standard tuning (the tuner has other tunings).
 
 ## For developers
@@ -101,4 +101,4 @@ This is released into the public domain ([Unlicense](LICENSE)). Take it, change 
 
 ## Say hello
 
-If you're in the **Burlington, Vermont** area and would like to practise together, I'd enjoy that. Reach out through GitHub.
+If you're in the **Burlington, Vermont** area and would like to practice together, I'd enjoy that. Reach out through GitHub.
