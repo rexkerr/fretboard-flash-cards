@@ -1,0 +1,18 @@
+{
+  "name": "fretboard-flash-cards",
+  "version": "1.0.0",
+  "description": "Offline guitar flash cards for the modes of the major scale, with microphone listening, a tuner and printable cards.",
+  "private": true,
+  "license": "Unlicense",
+  "scripts": {
+    "check": "node scripts/check.js",
+    "format": "node scripts/format.js",
+    "test": "node tests/listener.test.js",
+    "serve": "npx http-server -p 8080 ."
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "playwright": "^1.45.0",
+    "prettier": "^3.3.0"
+  }
+}

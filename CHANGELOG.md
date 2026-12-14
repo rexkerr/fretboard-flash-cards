@@ -1,0 +1,14 @@
+# Changelog
+
+Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
+
+## 1.0.0
+
+First public version.
+
+- Scale, triad, 4-part chord, major parent root and mode root cards for the seven modes of the major scale.
+- Listening with a "Heard" fretboard: scales, root-finding cards and string-by-string chord checking (including muted strings). Notes are found from what has just grown in the sound, so ringing strings do not hide new notes.
+- C6 and D♭6 as hands-free "back" and "forward" buttons.
+- Tuner (several tunings, adjustable A4) and metronome.
+- Printable reference sheet and double-sided flash cards.
+- Built-in Help page, including notes on offline use.

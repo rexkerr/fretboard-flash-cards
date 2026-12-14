@@ -1,0 +1,28 @@
+# Push a tag such as v1.1.0 and this publishes a GitHub release with the app attached, ready to
+# download and open offline. The notes come from the commits since the previous tag.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the page
+        run: node scripts/check.js
+      - name: Name the download
+        run: cp index.html "fretboard-flash-cards-${GITHUB_REF_NAME}.html"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            "fretboard-flash-cards-${GITHUB_REF_NAME}.html" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes
