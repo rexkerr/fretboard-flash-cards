@@ -1415,7 +1415,7 @@ select {
         <label><input type="checkbox" id="bothWays"> Require the scale up and down</label>
         <label><input type="checkbox" id="repeatTop"> Up and down: play the top note twice when turning around</label>
         <label><input type="checkbox" id="skipBuzz"> Buzz and restart if I skip a note and carry on</label>
-        <label><input type="checkbox" id="restartTone"> Play a tone when listening restarts (new card or starting over)</label>
+        <label><input type="checkbox" id="restartTone"> Play a tone when listening starts over by itself (not on a new card)</label>
         <label><input type="checkbox" id="autoFlip"> Flip the card when played correctly</label>
         <div class="sub" style="margin-top:6px">Stays on this device. Checked against the main pattern shown on the card. Play one note at a time (on a chord card, pluck the strings one after another, low E first, and let them ring). On a parent-root or mode-root card, play the note at the pitch it has within the scale (the one before the root or past the top does not count). Use headphones if the metronome is on.</div>
       </fieldset>
@@ -1531,7 +1531,7 @@ const ROOT_NAMES = {
 const OPEN = [40, 45, 50, 55, 59, 64]; // E A D G B e (MIDI)
 // Listening shortcuts: two high notes that scale and chord cards almost never ask for. D♭6 means
 // "forward" (front: turn the card over; back: new card) and C6 means "back" (back: turn it over
-// again to play it again; on the front there is nothing to go back to).
+// again to play it again; on the front there is nothing to go back to, so it deals a new card).
 const BACK_CARD_NOTE = 84; // C6: high e string, fret 20
 const FORWARD_CARD_NOTE = 85; // D♭6: high e string, fret 21
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
@@ -2325,7 +2325,7 @@ const defaults = {
   listenChords: true,
   checkMuted: true,
   allRoots: true,
-  autoFlip: false,
+  autoFlip: true,
   bothWays: false,
   repeatTop: false,
   restartTone: true,
@@ -2855,10 +2855,11 @@ function setFlipped(v) {
 }
 // The keyboard key, and while listening the note, that does what each button does.
 function renderKeys() {
-  const forward = ' · or pluck D♭6 (forward: high e, fret 21)';
-  const back = ' · or pluck C6 (back: high e, fret 20)';
-  $('goKey').textContent = 'Space' + (Listener.active ? (flipped ? back : forward) : '');
-  $('newKey').textContent = 'Enter' + (Listener.active && flipped ? forward : '');
+  const d6 = ' · or pluck D♭6 (high e, fret 21)';
+  const c6 = ' · or pluck C6 (high e, fret 20)';
+  // on the front, D♭6 flips and C6 deals a new card; on the back, C6 flips back and D♭6 deals one
+  $('goKey').textContent = 'F' + (flipped ? c6 : d6);
+  $('newKey').textContent = 'N' + (flipped ? d6 : c6);
 }
 function nextCard(force) {
   card = pickCard();
@@ -2869,7 +2870,7 @@ function nextCard(force) {
   syncMetro();
   syncListen();
 }
-// Space: turn the card over, in either direction. Flipping back to the front plays the same card
+// F: turn the card over, in either direction. Flipping back to the front plays the same card
 // again (listening and metronome too).
 function act() {
   if (!card) {
@@ -2885,17 +2886,15 @@ function act() {
     syncListen();
   }
 }
-// Enter: a new card.
+// N: a new card.
 function newCard() {
   nextCard(!card);
 }
 goBtn.addEventListener('click', () => {
   act();
-  goBtn.blur(); // so the keys keep working: Space and Enter should not re-press this button
 });
 newBtn.addEventListener('click', () => {
   newCard();
-  newBtn.blur();
 });
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea')) return;
@@ -2905,14 +2904,9 @@ document.addEventListener('keydown', e => {
     openTuner();
     return;
   }
-  if (e.target.closest('button,summary')) return; // Space and Enter belong to a focused button
-  if (e.key === ' ') {
-    e.preventDefault();
-    act();
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    newCard();
-  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'f' || e.key === 'F') act();
+  else if (e.key === 'n' || e.key === 'N') newCard();
 });
 
 // ---------------------------------------------------------------------------
@@ -3275,8 +3269,8 @@ function buildHelp() {
       <li><b>Major parent root</b>: name the major scale the mode belongs to, and find that note in the scale.</li>
       <li><b>Mode roots</b>: find the root of the mode everywhere it appears in the pattern.</li>
     </ul>
-    <p>Press <kbd>Space</kbd> (or Flip card) to turn the card over, and again to turn it back to the front.
-    <kbd>Enter</kbd> (or New card) deals the next card. <kbd>T</kbd> opens the tuner.</p>
+    <p>Press <kbd>F</kbd> (or Flip card) to turn the card over, and again to turn it back to the front.
+    <kbd>N</kbd> (or New card) deals the next card. <kbd>T</kbd> opens the tuner. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
 
     <h2>Settings</h2>
     <ul>
@@ -3294,7 +3288,7 @@ function buildHelp() {
       <li><b>Chords</b>: pluck <b>all six strings, one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. You can switch the muted-string check off in Settings.</li>
       <li>The microphone hears pitch, not which string or finger you used, so it checks the notes, not the fingering.</li>
     </ul>
-    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) for "back" and <b>D♭6</b> (fret 21) for "forward": on the front D♭6 turns the card over; on the back C6 turns it back to replay it, and D♭6 deals the next card. C6 also closes the tuner. A note that the card is about to ask for is never taken as a shortcut.</p>
+    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) and <b>D♭6</b> (fret 21), and each button shows its note. On the front, D♭6 turns the card over and C6 deals a new card. On the back, C6 turns it back to replay it and D♭6 deals the next card. C6 also closes the tuner. A note that the card is about to ask for is never taken as a shortcut.</p>
     <p>Tips: for the best results, give the page a direct audio input instead of a room microphone, for example a USB audio interface or the amp's line-out or USB output. It is free of room noise and echo, so every note is heard cleanly. Use headphones if the metronome is on. If the browser keeps asking for the microphone, allow it once for the session.</p>
 
     <h2>Tuner</h2>
@@ -3400,7 +3394,7 @@ const Chime = {
         o.type = 'sine';
         o.frequency.value = f;
         g.gain.setValueAtTime(0.0001, t0 + dt);
-        g.gain.exponentialRampToValueAtTime(0.07, t0 + dt + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.03, t0 + dt + 0.04);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.2);
         o.connect(g).connect(c.destination);
         o.start(t0 + dt);
@@ -3585,7 +3579,8 @@ const Listener = {
     if (!flipped && this.expects(m)) return false;
     this.needSilence = true;
     if (!flipped) {
-      if (m === FORWARD_CARD_NOTE) act(); // C6 on the front is swallowed: nothing to go back to
+      if (m === FORWARD_CARD_NOTE) act();
+      else newCard(); // nothing to go back to from the front, so C6 skips to a new card
     } else if (m === BACK_CARD_NOTE) act();
     else newCard();
     return true;
@@ -4245,7 +4240,6 @@ function renderListen() {
 }
 function syncListen() {
   Listener.reset(card);
-  if (Listener.active && Listener.st && !Listener.st.paused) Chime.play();
   renderListen();
 }
 $('listenBtn').addEventListener('click', () => {

@@ -32,7 +32,7 @@ I'm a professional developer of native-application medical devices in C++, which
 - **Tuner**: standard and alternate tunings, adjustable A4 reference, tap a string to hear its pitch.
 - **Metronome** for scale cards.
 - **Printing**: a three-page reference sheet, and flash cards sixteen to a letter sheet, set up for double-sided printing with the back columns mirrored so fronts and backs line up. The layout never changes with your selection, so sets printed at different times still match.
-- Keyboard shortcuts: <kbd>Space</kbd> flip, <kbd>Enter</kbd> new card, <kbd>T</kbd> tuner. Settings are remembered in your browser.
+- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>T</kbd> tuner. Settings are remembered in your browser.
 
 ## Screenshots
 
@@ -48,7 +48,7 @@ I'm a professional developer of native-application medical devices in C++, which
 ## Getting started
 
 1. Open the page (once it is hosted, the link will be here; until then, download `index.html` from this repository and open it in your browser).
-2. Press <kbd>Space</kbd> to turn the card over, <kbd>Enter</kbd> for the next one.
+2. Press <kbd>F</kbd> to turn the card over, <kbd>N</kbd> for the next one.
 3. For listening, press the **Listen** button and allow the microphone.
 
 The **Help** button in the app has the same instructions.

@@ -2,6 +2,13 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## Unreleased
+
+- Keyboard: **F** flips the card and **N** deals a new card (Space and Enter pressed whichever button was focused).
+- The note shortcuts are shown under both buttons on both sides of the card, whether or not you have pressed Listen. On the front, C6 now deals a new card.
+- The restart tone is softer and only plays when listening starts over by itself while you play, not on a new card or when flipping back.
+- Cards now flip by themselves when played correctly, for every card type that listens. It was off by default; it is now on (Settings, "Flip the card when played correctly"). If you changed that setting before, your choice is kept.
+
 ## 1.1.1
 
 - The About screen is now a dialog over the page instead of a full page. Click outside it, press Esc or use Close to dismiss it.

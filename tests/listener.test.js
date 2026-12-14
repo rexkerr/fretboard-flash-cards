@@ -57,7 +57,7 @@ async function run(page, samples, { mode, fret, type, startIdx }) {
       let simT = 0;
       performance.now = () => simT * 1000 + 100000; // the page sees recorded time, not real time
       const c = makeCard(mode, fret, type);
-      S.listen = true;
+      S.autoFlip = false; // a flipped card would not listen, and every scenario reuses the page
       S.bothWays = true;
       S.repeatTop = false;
       let restarts = 0;
