@@ -10,11 +10,11 @@ const path = require('path');
 
 const SR = 48000;
 const PAGE = 'file://' + path.join(__dirname, '..', 'index.html');
-const CLIP = path.join(__dirname, 'fixtures', 'G_Lydian.mp3');
+const FIXTURES = path.join(__dirname, 'fixtures');
 
-// A real take: G Lydian from G2 up to B4 and back down, one note at a time (17 up, 16 down).
-function loadClip() {
-  const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', CLIP, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], {
+// A real take: G Lydian (G_Lydian.mp3) from G2 up to B4 and back down, one note at a time (17 up, 16 down).
+function loadClip(file) {
+  const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', path.join(FIXTURES, file), '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], {
     maxBuffer: 1 << 28,
   });
   return new Float32Array(raw.buffer, raw.byteOffset, raw.length / 4).slice();
@@ -50,13 +50,16 @@ function addNote(out, midi, t0, amp, tau) {
 }
 
 // ---- running a recording through the listener inside the page -------------------------------------
-async function run(page, samples, { mode, fret, type, startIdx }) {
+async function run(page, samples, { mode, fret, type, startIdx, pick }) {
   return page.evaluate(
-    ({ arr, mode, fret, type, startIdx, SR }) => {
+    ({ arr, mode, fret, type, startIdx, pick, SR }) => {
       const x = Float32Array.from(arr);
       let simT = 0;
       performance.now = () => simT * 1000 + 100000; // the page sees recorded time, not real time
       const c = makeCard(mode, fret, type);
+      if (pick !== undefined) c.pick = pick;
+      S.listenChords = true;
+      S.checkMuted = true;
       S.autoFlip = false; // a flipped card would not listen, and every scenario reuses the page
       S.bothWays = true;
       S.repeatTop = false;
@@ -77,8 +80,18 @@ async function run(page, samples, { mode, fret, type, startIdx }) {
           }
         },
       };
+      card = c; // (turning the card over deals with this card, not with whichever one the page started with)
+      setFlipped(false);
       Listener.st = null;
       Listener.reset(c);
+      flippedAt = 0; // (the shortcut notes are ignored for a moment after the card turns over)
+      let shortcuts = 0;
+      const shortcut = Listener.shortcut.bind(Listener);
+      Listener.shortcut = (m, fresh) => {
+        const used = shortcut(m, fresh);
+        if (used) shortcuts++;
+        return used;
+      };
       if (startIdx !== undefined) Listener.st.idx = startIdx;
       for (let t = 0; t < x.length / SR; t += 0.025) {
         simT = t;
@@ -87,14 +100,14 @@ async function run(page, samples, { mode, fret, type, startIdx }) {
       }
       const st = Listener.st;
       Listener.active = false;
-      return { idx: st.idx, total: st.seq.length, done: st.done, mistakes: st.mistakes, restarts, found: st.found };
+      return { shortcuts, flipped, msg: st.msg, log: st.log.map(l => l.name + (l.note ? "(" + l.note + ")" : "")).join(" "), step: st.step, planLen: st.plan ? st.plan.length : 0, idx: st.idx, total: st.seq.length, done: st.done, mistakes: st.mistakes, restarts, found: st.found };
     },
-    { arr: Array.from(samples), mode, fret, type, startIdx, SR }
+    { arr: Array.from(samples), mode, fret, type, startIdx, pick, SR }
   );
 }
 
 (async () => {
-  const clip = loadClip();
+  const clip = loadClip('G_Lydian.mp3');
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const errors = [];
@@ -130,6 +143,61 @@ async function run(page, samples, { mode, fret, type, startIdx }) {
     // the same take on a parent-root card: D3 and D4 are the parent roots of G Lydian
     const r = await run(page, clip, { mode: 3, fret: 3, type: 'parent' });
     add('parent-root card finds both D3 and D4', r.done && r.found.length === 2, `found ${JSON.stringify(r.found)}`);
+  }
+
+  {
+    // Chords are plucked one string at a time. Am at the nut leaves the low E muted (x 0 2 2 1 0).
+    const pluckAll = midis => {
+      const x = new Float32Array((midis.length + 2) * SR);
+      midis.forEach((m, i) => addNote(x, m, 0.5 + i * 0.9, 0.25, 2.5));
+      return x;
+    };
+    const am = { mode: 5, fret: 5, type: 'triad', pick: 1 };
+    let r = await run(page, pluckAll([45, 52, 57, 60, 64]), am);
+    add('open Am: the muted low E can be left out', r.done && r.mistakes === 0, `step ${r.step}/${r.planLen}, ${r.mistakes} mistakes`);
+    // Cm is the same shape moved up to the 3rd fret, so its muted low E is still required
+    r = await run(page, pluckAll([48, 55, 60, 63, 67]), { mode: 5, fret: 8, type: 'triad', pick: 1 });
+    add('movable Cm: leaving out the muted low E is not accepted', !r.done && r.mistakes > 0, `step ${r.step}/${r.planLen}, ${r.mistakes} mistakes`);
+    // Emaj7 at the nut is E x D G B x: the muted A in the middle and the high e at the end are optional
+    r = await run(page, pluckAll([40, 51, 56, 59]), { mode: 0, fret: 0, type: 'tetrad', pick: 0 });
+    add('open E major 7: muted strings in the middle and at the end can be left out', r.done && r.mistakes === 0, `step ${r.step}/${r.planLen}, ${r.mistakes} mistakes, ${r.log} ${r.msg}`);
+  }
+
+  {
+    // Real chord takes with the low E string muted and plucked one string at a time. The muted string
+    // gives a dull thump that is neither a note nor a ringing string.
+    // D minor, root on A (x 5 7 7 6 5): all six strings.
+    let r = await run(page, loadClip('D_minor_root_on_A.mp3'), { mode: 1, fret: 10, type: 'triad', pick: 1 });
+    add('real D minor take: muted low E, then five notes', r.done && r.mistakes === 0, `step ${r.step}/${r.planLen}, ${r.mistakes} mistakes, ${r.msg}`);
+    // C major, root on A (x 3 5 5 5 3): the take has no clear top string, so it ends one step short.
+    r = await run(page, loadClip('C_major_muted_E.mp3'), { mode: 0, fret: 8, type: 'triad', pick: 1 });
+    add('real C major take: muted low E accepted, notes follow with no mistakes', r.step >= 5 && r.mistakes === 0, `step ${r.step}/${r.planLen}, ${r.mistakes} mistakes, ${r.log}`);
+  }
+
+  const shortcuts = loadClip('shortcut_notes.mp3');
+  {
+    // The two shortcut notes, C♯6 then C6, three times over. The first one turns the card over, the
+    // next turns it back, and so on, so six in all and the card ends up on its front.
+    // Also played softly (a quarter of the volume): soft plucks used to be missed, and on a chord card
+    // the first one was taken for the muted low E.
+    for (const [label, samples] of [['', shortcuts], [' played softly', scaled(shortcuts, 0.25)]])
+      for (const [type, mode, fret] of [['scale', 3, 3], ['triad', 0, 5], ['triad', 5, 8], ['parent', 3, 3]]) {
+        const r = await run(page, samples, { mode, fret, type, pick: 1 });
+        add(`shortcut notes${label} on a ${type} card`, r.shortcuts === 6 && !r.flipped && (!r.planLen || r.step === 0), `${r.shortcuts} of 6 heard, card on its ${r.flipped ? 'back' : 'front'}, chord step ${r.step}`);
+      }
+  }
+
+  {
+    // C♯6 pressed halfway through a scale, with C♯4 (two octaves down) among the next notes, must still
+    // flip the card and not be marked as a wrong note.
+    const probe = await page.evaluate(() => {
+      const c = makeCard(3, 9, 'scale'); // C♯ Dorian
+      Listener.reset(c);
+      const seq = Listener.st.seq;
+      return { idx: seq.indexOf(61) - 1, has: seq.includes(61) };
+    });
+    const r = await run(page, shortcuts, { mode: 3, fret: 9, type: 'scale', startIdx: Math.max(probe.idx, 0), pick: 1 });
+    add('C♯6 mid-scale flips the card while C♯4 is next', probe.has && r.shortcuts >= 1 && r.mistakes === 0, `${r.shortcuts} shortcuts, ${r.mistakes} mistakes, ${r.msg}`);
   }
 
   add('no errors in the page', errors.length === 0, errors.join('; '));

@@ -2,12 +2,17 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
-## Unreleased
+## 1.2.0
 
-- Keyboard: **F** flips the card and **N** deals a new card (Space and Enter pressed whichever button was focused).
-- The note shortcuts are shown under both buttons on both sides of the card, whether or not you have pressed Listen. On the front, C6 now deals a new card.
-- The restart tone is softer and only plays when listening starts over by itself while you play, not on a new card or when flipping back.
+- A changelog dialog (the "Changes" button) lists every release. It opens by itself the first time you visit after the changelog has changed; a first visit shows About instead.
 - Cards now flip by themselves when played correctly, for every card type that listens. It was off by default; it is now on (Settings, "Flip the card when played correctly"). If you changed that setting before, your choice is kept.
+- Keyboard: **F** flips the card and **N** deals a new card (Space and Enter used to press whichever button was focused).
+- The two shortcut notes are picked up reliably, also when played softly. The high one is called C♯6 everywhere now (it was D♭6). C♯6 flips the card even while a C♯ in another octave is coming up in the scale (it used to be called "not the next note"), and on a chord card it is no longer mistaken for the muted low E or for a C♯ of the chord.
+- The note shortcuts are shown under both buttons on both sides of the card, whether or not you have pressed Listen. On the front, C6 now deals a new card.
+- Open (cowboy) chords such as Am: the muted strings no longer have to be plucked. Leave them out and they count as muted, or pluck them muted. Movable shapes still need every muted string checked.
+- Chord listening is much better on real recordings. A muted string's dull thump now counts as muted (it used to be missed or called "ringing"), and plucks over ringing strings are found and judged the way they are for scales. Two new real takes (D minor, C major, low E muted) are in the tests.
+- The restart tone is softer and only plays when listening starts over by itself while you play, not on a new card or when flipping back.
+- The note under "Now:" in the Heard panel clears itself after three quarters of a second.
 
 ## 1.1.1
 

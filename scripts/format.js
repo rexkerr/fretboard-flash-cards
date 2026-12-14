@@ -4,6 +4,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const { read, write } = require('./extract');
+const changelog = require('./changelog');
 
 const root = path.join(__dirname, '..');
 const bin = name => path.join(root, 'node_modules', '.bin', name);
@@ -32,3 +33,4 @@ write(html, prettier(css, 'css'), prettier(fs.readFileSync(jsFile, 'utf8'), 'bab
 
 const lint = run(bin('eslint'), ['--no-config-lookup', '-c', path.join(root, 'eslint.config.js'), jsFile]);
 console.log(lint.stdout.trim() || 'Formatted. No lint problems.');
+changelog.sync();

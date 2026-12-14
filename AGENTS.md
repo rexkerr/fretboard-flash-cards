@@ -33,7 +33,7 @@ Conventions worth knowing:
 - Strings are numbered **0–5 from low E to high e**; `OPEN = [40, 45, 50, 55, 59, 64]` (MIDI). A note on the neck is `{ s: string, fret }`. Pitches are MIDI numbers.
 - Patterns are stored as fret offsets from the root fret.
 - Card types: `scale`, `triad`, `tetrad`, `parent` (major parent root), `roots` (mode roots).
-- C6 (MIDI 84) and D♭6 (85) on the high e string are reserved as "back" and "forward" when listening. Don't make a card ask for them.
+- C6 (MIDI 84) and C♯6 (85) on the high e string are reserved as "back" and "forward" when listening. Don't make a card ask for them.
 - Settings go through `applySettingChange()`: a change must **not** deal a new card unless the current card no longer fits (`cardStillFits()`, `REBUILD_SETTINGS`).
 
 ## Listening: read before changing
@@ -56,6 +56,7 @@ Reference sheet: three letter pages with one shared fret-box size. Flash cards: 
 ## Commits, PRs, releases
 
 - Small, focused commits with a message that says why.
-- Update `CHANGELOG.md` for user-visible changes, and the in-app Help (`buildHelp()`) when behavior changes.
+- Keep the `version` in `package.json` in step with the newest release in `CHANGELOG.md` (nothing reads it, but it should not disagree with the tag).
+- Update `CHANGELOG.md` for user-visible changes (`npm run format` copies it into `index.html` for the in-app Changes dialog, and `npm run check` fails if the copy is stale; the dialog reopens for users whenever the text changes), and the in-app Help (`buildHelp()`) when behavior changes.
 - Releases: tag `vX.Y.Z` on `main`; the release workflow attaches the page as a download.
 - Copyright: the project is in the public domain (Unlicense). Contributions are under the same terms.

@@ -24,15 +24,15 @@ I'm a professional developer of native-application medical devices in C++, which
 **Listening** (microphone or a direct input)
 - Follows a scale up (and back down, if you like) and marks each note right or wrong on a small fretboard.
 - Parent-root and mode-root cards: play each root at its pitch inside the pattern.
-- Chord cards: pluck all six strings one at a time, low E to high e. The fret box fills in as you go, and it can tell a correctly muted string from one that rings.
-- Two high notes act as buttons, so you never have to put the guitar down: **C6** (high e, fret 20) goes back, **D♭6** (fret 21) goes forward.
+- Chord cards: pluck the strings one at a time, low E to high e. The fret box fills in as you go, and it can tell a correctly muted string from one that rings. For open chords such as Am, muted strings are optional: leave them out and they count as muted.
+- Two high notes act as buttons, so you never have to put the guitar down: **C♯6** (high e, fret 21) flips the card or moves on, and **C6** (fret 20) goes back or deals a new card.
 - Copes with a guitar that is a little sharp or flat, with strings still ringing underneath, and with quiet high notes.
 
 **Tools**
 - **Tuner**: standard and alternate tunings, adjustable A4 reference, tap a string to hear its pitch.
 - **Metronome** for scale cards.
 - **Printing**: a three-page reference sheet, and flash cards sixteen to a letter sheet, set up for double-sided printing with the back columns mirrored so fronts and backs line up. The layout never changes with your selection, so sets printed at different times still match.
-- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>T</kbd> tuner. Settings are remembered in your browser.
+- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>T</kbd> tuner. Settings are remembered in your browser. The **About** button tells you who made this and why; it also opens by itself the first time. After that, a **Changes** dialog lists every release and opens by itself whenever the changelog has changed since you last saw it.
 
 ## Screenshots
 
@@ -68,11 +68,11 @@ It is one self-contained file, so a saved copy works without an internet connect
 - The microphone is analyzed on your device only. Nothing is recorded or sent anywhere, and there is nothing to send it to.
 - It checks **which notes** you play, not which string or finger you used.
 
-## Limitations
+## Honest limitations
 
 - The listener has been developed against synthetic audio and one real recording of me playing (included as a test), not a wide range of guitars, amps and microphones. It will make mistakes on some setups. If it does, **an issue with a short recording of the problem is the most useful thing you can send.**
-- Built and tested with Chromium. Other modern browsers should work; Safari's treatment of microphones and local files is problematic, it didn't work for me and might not for you.
-- Cards assume a six-string guitar in standard tuning (the tuner has other tunings).
+- Built and tested with Chromium. Other modern browsers should work; Safari's treatment of microphones and local files is the thing I'd check first.
+- Cards assume a six-string guitar in standard tuning with a 24-fret neck (the tuner has other tunings).
 
 ## For developers
 

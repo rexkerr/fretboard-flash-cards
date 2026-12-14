@@ -508,8 +508,9 @@ button.ghost:hover {
 #helpOverlay[hidden] {
   display: none;
 }
-/* About is a dialog floating over the dimmed page, not a full page */
-#aboutOverlay {
+/* About and the changelog are dialogs floating over the dimmed page, not a full page */
+#aboutOverlay,
+#changeOverlay {
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -519,10 +520,12 @@ button.ghost:hover {
   padding: 16px;
   background: rgba(0, 0, 0, 0.6);
 }
-#aboutOverlay[hidden] {
+#aboutOverlay[hidden],
+#changeOverlay[hidden] {
   display: none;
 }
-#aboutOverlay .helpbox {
+#aboutOverlay .helpbox,
+#changeOverlay .helpbox {
   margin: 0;
   max-height: 100%;
   overflow: auto;
@@ -699,7 +702,8 @@ button.ghost:hover {
     display: none !important;
   }
   #helpOverlay,
-  #aboutOverlay {
+  #aboutOverlay,
+  #changeOverlay {
     display: none !important;
   }
   #sheetOverlay,
@@ -1358,7 +1362,7 @@ select {
 </head>
 <body>
 <main>
-  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="aboutBtn" type="button">About</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><span class="counter" id="counter"></span></span></h1>
+  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="aboutBtn" type="button">About</button><button class="ghost" id="changeBtn" type="button">Changes</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><span class="counter" id="counter"></span></span></h1>
 
   <div class="stage" id="stage">
     <div class="scene">
@@ -1410,7 +1414,7 @@ select {
         <div class="sub" style="margin-top:6px">The reference sheet shows all modes and chord shapes in a generic movable position. The flash cards print double-sided, 16 to a sheet.</div></fieldset>
       <fieldset><legend>Listening</legend>
         <label><input type="checkbox" id="listenChords"> Triad and 4-part chord cards: pluck the strings one at a time, low E to high e</label>
-        <label><input type="checkbox" id="checkMuted"> Chord cards: pluck all six strings and check that the muted ones sound muted</label>
+        <label><input type="checkbox" id="checkMuted"> Chord cards: check that the muted strings sound muted (optional for open chords such as Am)</label>
         <label><input type="checkbox" id="allRoots"> Parent-root and mode-root cards: require every one of them in the scale to be found</label>
         <label><input type="checkbox" id="bothWays"> Require the scale up and down</label>
         <label><input type="checkbox" id="repeatTop"> Up and down: play the top note twice when turning around</label>
@@ -1482,6 +1486,53 @@ select {
     <div class="helpbox" id="aboutBox"></div>
   </div>
 
+  <div id="changeOverlay" hidden role="dialog" aria-modal="true" aria-label="Changelog">
+    <div class="helpbox" id="changeBox"></div>
+  </div>
+
+  <!-- A copy of CHANGELOG.md, put here by `npm run format` (edit CHANGELOG.md, not this) -->
+  <script type="text/plain" id="changelogText">
+<!-- CHANGELOG-START -->
+# Changelog
+
+Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
+
+## 1.2.0
+
+- A changelog dialog (the "Changes" button) lists every release. It opens by itself the first time you visit after the changelog has changed; a first visit shows About instead.
+- Cards now flip by themselves when played correctly, for every card type that listens. It was off by default; it is now on (Settings, "Flip the card when played correctly"). If you changed that setting before, your choice is kept.
+- Keyboard: **F** flips the card and **N** deals a new card (Space and Enter used to press whichever button was focused).
+- The two shortcut notes are picked up reliably, also when played softly. The high one is called C♯6 everywhere now (it was D♭6). C♯6 flips the card even while a C♯ in another octave is coming up in the scale (it used to be called "not the next note"), and on a chord card it is no longer mistaken for the muted low E or for a C♯ of the chord.
+- The note shortcuts are shown under both buttons on both sides of the card, whether or not you have pressed Listen. On the front, C6 now deals a new card.
+- Open (cowboy) chords such as Am: the muted strings no longer have to be plucked. Leave them out and they count as muted, or pluck them muted. Movable shapes still need every muted string checked.
+- Chord listening is much better on real recordings. A muted string's dull thump now counts as muted (it used to be missed or called "ringing"), and plucks over ringing strings are found and judged the way they are for scales. Two new real takes (D minor, C major, low E muted) are in the tests.
+- The restart tone is softer and only plays when listening starts over by itself while you play, not on a new card or when flipping back.
+- The note under "Now:" in the Heard panel clears itself after three quarters of a second.
+
+## 1.1.1
+
+- The About screen is now a dialog over the page instead of a full page. Click outside it, press Esc or use Close to dismiss it.
+- About wording updated.
+
+## 1.1.0
+
+- About screen (who, what, why, and an invitation to practice together). It opens on the first visit and from the About button.
+- Listening is always available (press Listen); the separate on/off setting is gone.
+- American spellings throughout.
+
+## 1.0.0
+
+First public version.
+
+- Scale, triad, 4-part chord, major parent root and mode root cards for the seven modes of the major scale.
+- Listening with a "Heard" fretboard: scales, root-finding cards and string-by-string chord checking (including muted strings). Notes are found from what has just grown in the sound, so ringing strings do not hide new notes.
+- C6 and D♭6 as hands-free "back" and "forward" buttons.
+- Tuner (several tunings, adjustable A4) and metronome.
+- Printable reference sheet and double-sided flash cards.
+- Built-in Help page, including notes on offline use.
+<!-- CHANGELOG-END -->
+  </script>
+
   <div id="sheetOverlay" hidden>
     <div class="bar"><button class="primary" id="sheetPrint" type="button">Print</button>
       <button class="ghost" id="sheetClose" type="button">Close</button>
@@ -1529,11 +1580,12 @@ const ROOT_NAMES = {
   11: ['B'],
 };
 const OPEN = [40, 45, 50, 55, 59, 64]; // E A D G B e (MIDI)
-// Listening shortcuts: two high notes that scale and chord cards almost never ask for. D♭6 means
+// Listening shortcuts: two high notes that scale and chord cards almost never ask for. C♯6 means
 // "forward" (front: turn the card over; back: new card) and C6 means "back" (back: turn it over
 // again to play it again; on the front there is nothing to go back to, so it deals a new card).
 const BACK_CARD_NOTE = 84; // C6: high e string, fret 20
-const FORWARD_CARD_NOTE = 85; // D♭6: high e string, fret 21
+const FORWARD_CARD_NOTE = 85; // C♯6: high e string, fret 21
+const SHORTCUT_MIN_SCORE = 0.002; // growth needed to take a sound for a shortcut note (they are often soft)
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
 
 // Fret offsets from the root fret (low E string), per string low E -> high e.
@@ -2335,6 +2387,7 @@ const defaults = {
   fretMin: 0,
   fretMax: 15,
   aboutSeen: false,
+  changelogSeen: '',
 };
 const S = JSON.parse(JSON.stringify(defaults));
 try {
@@ -2361,6 +2414,7 @@ try {
     if (typeof saved.repeatTop === 'boolean') S.repeatTop = saved.repeatTop;
     if (typeof saved.skipBuzz === 'boolean') S.skipBuzz = saved.skipBuzz;
     if (typeof saved.aboutSeen === 'boolean') S.aboutSeen = saved.aboutSeen;
+    if (typeof saved.changelogSeen === 'string') S.changelogSeen = saved.changelogSeen;
     if (typeof saved.restartTone === 'boolean') S.restartTone = saved.restartTone;
     if (
       Number.isInteger(saved.fretMin) &&
@@ -2855,9 +2909,9 @@ function setFlipped(v) {
 }
 // The keyboard key, and while listening the note, that does what each button does.
 function renderKeys() {
-  const d6 = ' · or pluck D♭6 (high e, fret 21)';
+  const d6 = ' · or pluck C♯6 (high e, fret 21)';
   const c6 = ' · or pluck C6 (high e, fret 20)';
-  // on the front, D♭6 flips and C6 deals a new card; on the back, C6 flips back and D♭6 deals one
+  // on the front, C♯6 flips and C6 deals a new card; on the back, C6 flips back and C♯6 deals one
   $('goKey').textContent = 'F' + (flipped ? c6 : d6);
   $('newKey').textContent = 'N' + (flipped ? d6 : c6);
 }
@@ -2898,7 +2952,14 @@ newBtn.addEventListener('click', () => {
 });
 document.addEventListener('keydown', e => {
   if (e.target.closest('input,select,textarea')) return;
-  if (!$('sheetOverlay').hidden || !$('cardsOverlay').hidden || !$('helpOverlay').hidden || !$('aboutOverlay').hidden) return;
+  if (
+    !$('sheetOverlay').hidden ||
+    !$('cardsOverlay').hidden ||
+    !$('helpOverlay').hidden ||
+    !$('aboutOverlay').hidden ||
+    !$('changeOverlay').hidden
+  )
+    return;
   if (tunerIsOpen()) return;
   if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey) {
     openTuner();
@@ -3285,10 +3346,10 @@ function buildHelp() {
     <ul>
       <li><b>Scales</b>: play up from the root (and back down, if you turned that on). Notes appear on the small fretboard as you play them: green is right, red is wrong. Skip a note and carry on and you get a buzz and a restart tone; play the root again to start over.</li>
       <li><b>Parent and mode roots</b>: play each root at the pitch it has inside the scale. The same letter an octave outside the scale does not count. By default you must find every one.</li>
-      <li><b>Chords</b>: pluck <b>all six strings, one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. You can switch the muted-string check off in Settings.</li>
+      <li><b>Chords</b>: pluck <b>the strings one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. On an open chord such as Am (the shape at the nut) the muted strings are optional: leave them out and they count as muted, or pluck them muted. You can switch the muted-string check off in Settings.</li>
       <li>The microphone hears pitch, not which string or finger you used, so it checks the notes, not the fingering.</li>
     </ul>
-    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) and <b>D♭6</b> (fret 21), and each button shows its note. On the front, D♭6 turns the card over and C6 deals a new card. On the back, C6 turns it back to replay it and D♭6 deals the next card. C6 also closes the tuner. A note that the card is about to ask for is never taken as a shortcut.</p>
+    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) and <b>C♯6</b> (fret 21), and each button shows its note. On the front, C♯6 turns the card over and C6 deals a new card. On the back, C6 turns it back to replay it and C♯6 deals the next card. C6 also closes the tuner. If the card is about to ask for that exact note, it is played as a note and not taken as a shortcut.</p>
     <p>Tips: for the best results, give the page a direct audio input instead of a room microphone, for example a USB audio interface or the amp's line-out or USB output. It is free of room noise and echo, so every note is heard cleanly. Use headphones if the metronome is on. If the browser keeps asking for the microphone, allow it once for the session.</p>
 
     <h2>Tuner</h2>
@@ -3345,6 +3406,7 @@ function openAbout() {
   // remember that it has been shown, so it only opens by itself the first time
   if (!S.aboutSeen) {
     S.aboutSeen = true;
+    S.changelogSeen = changelogRevision(); // a first visit starts with About, not with the history
     save();
   }
 }
@@ -3357,6 +3419,65 @@ $('aboutOverlay').addEventListener('click', e => {
   if (e.target === $('aboutOverlay')) closeAbout();
 });
 
+// The changelog is a copy of CHANGELOG.md. Its revision is a short fingerprint of the text, so it
+// changes whenever the changelog does (nobody has to remember to bump a number), and the dialog opens
+// by itself once per revision.
+function changelogText() {
+  // (the two marker comments around the copy are part of the text, since a script block is raw text)
+  return $('changelogText')
+    .textContent.replace(/<!--.*?-->/g, '')
+    .trim();
+}
+function changelogRevision() {
+  let h = 5381;
+  for (const ch of changelogText()) h = (Math.imul(h, 33) + ch.codePointAt(0)) >>> 0;
+  return h.toString(36);
+}
+function changelogHtml() {
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = t =>
+    esc(t)
+      .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+      .replace(/`(.+?)`/g, '<code>$1</code>');
+  let out = '';
+  let inList = false;
+  for (const line of changelogText().split('\n')) {
+    const item = line.match(/^- (.*)/);
+    if (inList && !item) {
+      out += '</ul>';
+      inList = false;
+    }
+    if (item) {
+      if (!inList) out += '<ul>';
+      inList = true;
+      out += `<li>${inline(item[1])}</li>`;
+    } else if (line.startsWith('## ')) out += `<h2>${inline(line.slice(3))}</h2>`;
+    else if (line.startsWith('# '))
+      continue; // the page has its own title
+    else if (line.trim()) out += `<p>${inline(line)}</p>`;
+  }
+  return out + (inList ? '</ul>' : '');
+}
+function openChangelog() {
+  $('changeBox').innerHTML = `
+    <div class="top"><h1 style="margin:0">What has changed</h1>
+      <button class="primary" id="changeClose" type="button">Close</button></div>
+    ${changelogHtml()}`;
+  $('changeOverlay').hidden = false;
+  $('changeBox').scrollTop = 0;
+  $('changeClose').addEventListener('click', closeChangelog);
+  $('changeClose').focus();
+  S.changelogSeen = changelogRevision();
+  save();
+}
+function closeChangelog() {
+  $('changeOverlay').hidden = true;
+}
+$('changeBtn').addEventListener('click', openChangelog);
+$('changeOverlay').addEventListener('click', e => {
+  if (e.target === $('changeOverlay')) closeChangelog();
+});
+
 $('sheetBtn').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);
 $('sheetPrint').addEventListener('click', () => window.print());
@@ -3365,6 +3486,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('cardsOverlay').hidden) $('cardsOverlay').hidden = true;
   if (e.key === 'Escape' && !$('helpOverlay').hidden) closeHelp();
   if (e.key === 'Escape' && !$('aboutOverlay').hidden) closeAbout();
+  if (e.key === 'Escape' && !$('changeOverlay').hidden) closeChangelog();
 });
 
 // ---------------------------------------------------------------------------
@@ -3551,6 +3673,7 @@ const Listener = {
       this.st.chord = true;
       this.st.shape = cp.shape;
       this.st.placed = cp.placed;
+      this.st.open = cp.placed.rootFret === 0; // an open (cowboy) chord: muted strings are optional
       this.st.plan = S.checkMuted ? cp.plan : cp.plan.filter(x => x.kind === 'note');
       this.st.step = 0;
       this.st.okSteps = [];
@@ -3569,7 +3692,7 @@ const Listener = {
       : up;
     this.st.paused = false;
   },
-  // C6 is "back" and D♭6 is "forward" (see above). Only a fresh pluck counts, a moment after the card
+  // C6 is "back" and C♯6 is "forward" (see above). Only a fresh pluck counts, a moment after the card
   // last turned over, so the last note of a scale cannot trigger one. On the front, a note the card
   // is about to ask for (in any octave, in case it was heard an octave out) is played as part of the
   // scale or chord instead.
@@ -3587,16 +3710,17 @@ const Listener = {
   },
   expects(m) {
     const st = this.st;
-    const same = n => [m - 24, m - 12, m, m + 12, m + 24].includes(n);
-    if (st.find) return st.targets.some(t => (((t - m) % 12) + 12) % 12 === 0);
-    if (st.chord) return st.plan.some(x => x.kind === 'note' && same(x.m));
-    return st.seq.slice(st.idx, st.idx + 3).some(same);
+    // only the exact pitch counts: C♯6 must still flip the card while C♯4 or C♯3 is what comes next
+    if (st.find) return st.targets.includes(m);
+    // (chord notes are told apart by what has grown, which does not mistake an octave, so only the exact pitch counts)
+    if (st.chord) return st.plan.some(x => x.kind === 'note' && x.m === m);
+    return st.seq.slice(st.idx, st.idx + 3).includes(m);
   },
   tick() {
     const st = this.st;
     if (!this.active || !st || tunerIsOpen()) return;
     // The microphone keeps listening when the attempt is finished (or was never started) because the
-    // open-string and D♭6 shortcuts still work then.
+    // open-string and C♯6 shortcuts still work then.
     if (performance.now() < this.muteUntil) {
       st.ev = null;
       st.mags = [];
@@ -3618,26 +3742,11 @@ const Listener = {
     }
     this.pluckTick(rms);
   },
-  // Scales and root-finding cards. Every note is a pluck, so what is listened for is the pitch that
-  // has *grown* over the last tenth of a second. A string that is merely still ringing has not grown,
-  // so it can neither hide a new note (not even one an octave or a twelfth above it) nor be taken
-  // for one.
-  pluckTick(rms) {
-    const st = this.st;
-    const now = performance.now();
+  // Run every tick: how much has each pitch (its own and its first three harmonics, weighted) grown
+  // over the last ~100 ms? Returns scores, own (growth of the fundamental), upper (growth of the
+  // second and third harmonics) and the older frame it was compared with.
+  trackGrowth(st, now) {
     const sr = this.ctx.sampleRate;
-    if (rms < 0.003) {
-      st.hist = [];
-      st.cand = null;
-      st.count = 0;
-      return;
-    }
-    st.hist = st.hist || [];
-    // After a shortcut note, wait a moment before listening for notes again (the string is still ringing)
-    if (this.needSilence) {
-      st.nsAt = st.nsAt || now;
-      if (now - st.nsAt > 400) this.needSilence = false;
-    } else st.nsAt = 0;
     const tune = this.tune || 0;
     const hz = n => S.refA * Math.pow(2, (n - 69 + tune / 100) / 12);
     const amps = new Float32Array(PLUCK_PITCHES * 4);
@@ -3663,6 +3772,29 @@ const Listener = {
       }
       scores[p + PLUCK_LOW] = sc;
     }
+    return { scores, own, upper, old };
+  },
+  // Scales and root-finding cards. Every note is a pluck, so what is listened for is the pitch that
+  // has *grown* over the last tenth of a second. A string that is merely still ringing has not grown,
+  // so it can neither hide a new note (not even one an octave or a twelfth above it) nor be taken
+  // for one.
+  pluckTick(rms) {
+    const st = this.st;
+    const now = performance.now();
+    if (rms < 0.003) {
+      st.hist = [];
+      st.cand = null;
+      st.count = 0;
+      this.needSilence = false; // it has gone quiet: the string that was ringing after a shortcut is done
+      return;
+    }
+    st.hist = st.hist || [];
+    // After a shortcut note, wait a moment before listening for notes again (the string is still ringing)
+    if (this.needSilence) {
+      st.nsAt = st.nsAt || now;
+      if (now - st.nsAt > 400) this.needSilence = false;
+    } else st.nsAt = 0;
+    const { scores, own, upper, old } = this.trackGrowth(st, now);
     const m =
       now < (st.hold || 0)
         ? null
@@ -3759,9 +3891,15 @@ const Listener = {
       if (Math.abs(p - best) > 1 && Math.abs(p - best) !== 12) second = Math.max(second, scores[p]);
     // (a thump or a damped string is all low rumble: a note has overtones too)
     const pitched = upper[best] >= 0.4 * own[best];
-    return pitched && scores[best] >= PLUCK_MIN_SCORE && scores[best] >= 1.15 * second
-      ? best
-      : null;
+    // The two shortcut notes are so high that they are almost pure tones, with hardly any overtones
+    // to measure, and they are often played softly. Taken for what they are when they clearly stand
+    // out and are made of their own pitch (not of the overtones of a lower note).
+    const shortcutNote =
+      (best === BACK_CARD_NOTE || best === FORWARD_CARD_NOTE) &&
+      scores[best] >= SHORTCUT_MIN_SCORE &&
+      own[best] >= 0.5 * scores[best];
+    if (scores[best] < 1.15 * second) return null;
+    return (pitched && scores[best] >= PLUCK_MIN_SCORE) || shortcutNote ? best : null;
   },
   // A note has been plucked. If the pitch detector hears it clearly, how far off the A=440 the guitar
   // is gets remembered (a few cents sharp or flat is common), to look for the notes in the right place.
@@ -3798,17 +3936,84 @@ const Listener = {
     const base = st.hfh.length >= 6 ? st.hfh.slice(-6).reduce((a, v) => a + v, 0) / 6 : null;
     st.hfh.push(hf);
     if (st.hfh.length > 12) st.hfh.shift();
-    if (st.ev && now - st.ev.t0 >= 100) {
+    // Besides the sharpness of the attack, a pluck is a pitch that has grown a lot over the last
+    // ~100 ms (as for scales). Sharpness alone misses plucks over ringing strings and the dull
+    // thump of a muted string.
+    st.hist = st.hist || [];
+    const growth = this.trackGrowth(st, now);
+    let top = PLUCK_LOW;
+    let mean = 0;
+    for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++) {
+      if (growth.scores[p] > growth.scores[top]) top = p;
+      mean += growth.scores[p] / PLUCK_PITCHES;
+    }
+    const stands = growth.scores[top] >= 3 * mean; // it stands out of the background
+    const step = st.plan[st.step];
+    // Ringing strings beat against each other, which looks like small growth, so a small growth only
+    // counts for the note being waited for (or, for a muted string, any: a muted string only thumps).
+    const next = st.plan.slice(st.step).find(x => x.kind === 'note');
+    const wanted =
+      !!next &&
+      growth.scores[next.m] >= 0.003 &&
+      growth.scores[next.m] >= 0.55 * growth.scores[top] &&
+      growth.scores[next.m] >= 3 * mean;
+    const grew =
+      stands &&
+      (growth.scores[top] >= 0.012 ||
+        wanted ||
+        (step.kind === 'mute' && growth.scores[top] >= 0.003));
+    // a muted string is judged by how fast its thump dies away, so that one is looked at later
+    const wait = step && step.kind === 'mute' ? 250 : 100;
+    if (st.ev && now - st.ev.t0 >= wait) {
       const ev = st.ev;
       st.ev = null;
       this.chordEvent(ev);
       return;
     }
-    if (this.needSilence || st.ev || base === null) return;
-    if (hf > 2.5 * base + 0.0015 && now - (st.lastOnset || 0) > 350) {
-      st.ev = { t0: now };
+    if (this.needSilence || st.ev) return;
+    const sharp = base !== null && hf > 2.5 * base + 0.0015;
+    if ((sharp || grew) && now - (st.lastOnset || 0) > 150) {
+      st.ev = { t0: now, sharp };
       st.lastOnset = now;
     }
+  },
+  // How much has each pitch grown between two moments (old may be null)? A note's own pitch and its
+  // first harmonics, weighted, as in the scale listener. best is the pitch that has grown most.
+  growth(now, old) {
+    const sr = this.ctx.sampleRate;
+    const scores = {};
+    const own = {};
+    const upper = {};
+    let best = PLUCK_LOW;
+    for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++) {
+      scores[p] = 0;
+      upper[p] = 0;
+      for (let h = 1; h <= 4; h++) {
+        const f = S.refA * Math.pow(2, (p - 69) / 12) * h;
+        if (f >= sr / 2.4) continue;
+        const grown = Math.max(0, toneAmpWide(now, sr, f) - (old ? toneAmpWide(old, sr, f) : 0));
+        scores[p] += PLUCK_WEIGHTS[h - 1] * grown;
+        if (h === 1) own[p] = grown;
+        else if (h <= 3) upper[p] += grown;
+      }
+      if (scores[p] > scores[best]) best = p;
+    }
+    return { scores, own, upper, best };
+  },
+  // Is m the note that has just been plucked (g is the result of growth)?
+  landed(m, g, now, old) {
+    if (m < PLUCK_LOW || m >= PLUCK_LOW + PLUCK_PITCHES || g.scores[m] < PLUCK_MIN_EXPECTED)
+      return false;
+    if (m === g.best) return true;
+    // (its own pitch must have grown, not just its harmonics: the octave above it may have been played)
+    if (g.scores[m] < 0.55 * g.scores[g.best] || g.own[m] < 0.3 * g.own[g.best]) return false;
+    if (Math.abs(m - g.best) === 1) {
+      // neighboring semitones smear together low down: where the overtones sit decides
+      const off = this.partialOffset(g.best, now, old);
+      if (off !== null) return g.best + Math.round(off / 100) === m;
+      return g.scores[m] >= 0.9 * g.scores[g.best];
+    }
+    return true;
   },
   // A pluck was heard 100 ms ago. Is it the string we are waiting for, played right, or muted?
   chordEvent(ev) {
@@ -3822,46 +4027,91 @@ const Listener = {
       const lo = old ? toneAmp(old.buf, sr, hz(p)) : 0;
       if (hi > 0.0012 && hi > 2 * lo) risers.push(p);
     }
+    if (st.plan[st.step].kind === 'mute') {
+      // A muted string still gives a thump, which dies away fast. A string that rings does not: keep
+      // only the pitches that are still strong, and have lost little of their strength in the 150 ms
+      // since 100 ms after the pluck.
+      const early = st.frames.find(f => f.t >= ev.t0 + 80);
+      if (early)
+        for (let i = risers.length - 1; i >= 0; i--)
+          if (
+            !(
+              toneAmp(this.buf, sr, hz(risers[i])) >=
+              Math.max(0.004, 0.8 * toneAmp(early.buf, sr, hz(risers[i])))
+            )
+          )
+            risers.splice(i, 1);
+    }
     const r = yin(this.buf, sr);
     const heardNote = r && r.clarity >= 0.75 ? Math.round(freqToMidi(r.freq, S.refA)) : null;
+    // Which note has just been plucked? The pitch detector is fooled by strings that are still ringing,
+    // so the notes are judged like the scale listener does: by what has grown.
+    const g = this.growth(this.buf, old ? old.buf : null);
     // the two shortcut notes work in the middle of a chord too
-    if (heardNote !== null && (heardNote === BACK_CARD_NOTE || heardNote === FORWARD_CARD_NOTE))
-      if (risers.includes(heardNote) && this.shortcut(heardNote, true)) return;
-    const step = st.plan[st.step];
-    // The note on top of the sound must be the one expected, or one already heard ringing from an
-    // earlier string (a ringing string can win the pitch detector).
-    const ringing = st.okSteps.filter(x => x.kind === 'note').map(x => x.m);
-    const sameNote = heardNote === null || heardNote === step.m || ringing.includes(heardNote);
+    const isShortcut = n => n === BACK_CARD_NOTE || n === FORWARD_CARD_NOTE;
+    if (
+      isShortcut(g.best) &&
+      g.scores[g.best] >= SHORTCUT_MIN_SCORE &&
+      g.own[g.best] >= 0.5 * g.scores[g.best]
+    ) {
+      if (this.shortcut(g.best, true)) return;
+    } else if (heardNote !== null && isShortcut(heardNote) && risers.includes(heardNote)) {
+      if (this.shortcut(heardNote, true)) return;
+    }
+    let step = st.plan[st.step];
+    if (st.open && step.kind === 'mute') {
+      // In an open chord the muted strings are not required: a pluck that is the next string to play
+      // means the muted ones were simply left out, and they count as muted.
+      let j = st.step;
+      while (j < st.plan.length && st.plan[j].kind === 'mute') j++;
+      const next = st.plan[j];
+      if (next && this.landed(next.m, g, this.buf, old ? old.buf : null)) {
+        for (; st.step < j; st.step++) st.okSteps.push(st.plan[st.step]);
+        step = next;
+      }
+    }
     const sName = STRING_NAMES[step.s] + ' string';
     let result;
     if (step.kind === 'mute') result = risers.length ? 'ringing' : 'ok';
-    else if (risers.includes(step.m) && sameNote && r && r.at(hz(step.m)) < 0.5) result = 'ok';
-    else result = risers.length ? 'wrong' : 'dead';
+    else if (this.landed(step.m, g, this.buf, old ? old.buf : null)) result = 'ok';
+    else if (g.upper[g.best] >= 0.4 * g.own[g.best] && g.scores[g.best] >= PLUCK_MIN_SCORE)
+      result = 'wrong';
+    else result = 'dead'; // (a thump or a damped string is all low rumble: a note has overtones too)
+    const wrongNote = g.best;
     if (step.opt && result === 'dead') result = 'ok'; // an optional note may be left out
     if (result === 'ok') {
       st.okSteps.push(step);
       st.bads = st.bads.filter(x => x.s !== step.s);
       st.step++;
+      // in an open chord, muted strings after the last note to play do not need a pluck
+      while (
+        st.open &&
+        st.step < st.plan.length &&
+        st.plan.slice(st.step).every(x => x.kind === 'mute')
+      )
+        st.okSteps.push(st.plan[st.step++]);
       st.idx = st.step;
       st.msg = '';
       st.cls = '';
       if (st.step === st.plan.length) this.finish();
     } else if (result === 'dead') {
-      st.msg = `The ${sName} sounded dead: fret it cleanly and pluck it again`;
-      st.cls = 'hint';
+      // (a sharp attack that gave no note is a dead string; a small growth that came to nothing was
+      // only ringing strings beating, and is not worth a word)
+      if (ev.sharp || g.scores[g.best] >= 0.012) {
+        st.msg = `The ${sName} sounded dead: fret it cleanly and pluck it again`;
+        st.cls = 'hint';
+      } else st.lastOnset = 0;
     } else {
       st.mistakes++;
       if (result === 'ringing') {
         st.msg = `✗ The ${sName} is ringing: it should be muted`;
         st.log.push({ name: STRING_NAMES[step.s], m: 0, ok: false, note: 'ringing' });
       } else {
-        const nm = heardNote !== null ? noteLabel(heardNote, st.c) : 'a different note';
+        const nm = noteLabel(wrongNote, st.c);
         st.msg = `✗ ${nm.replace(/\d+$/, '')} on the ${sName} is not part of this voicing`;
-        st.log.push({ name: nm, m: heardNote, ok: false, note: '' });
-        if (heardNote !== null) {
-          st.bads = st.bads.filter(x => x.s !== step.s);
-          st.bads.push({ s: step.s, m: heardNote });
-        }
+        st.log.push({ name: nm, m: wrongNote, ok: false, note: '' });
+        st.bads = st.bads.filter(x => x.s !== step.s);
+        st.bads.push({ s: step.s, m: wrongNote });
       }
       st.cls = 'bad';
     }
@@ -4169,11 +4419,15 @@ function heardChordSVG(st) {
   return o + '</svg>';
 }
 let liveShown = null;
+let liveTimer = 0;
 function showLive(t) {
   if (t !== liveShown) {
     liveShown = t;
     $('hearNow').textContent = t || '—';
   }
+  // the note fades from the display a moment after it was heard, so "Now" means now
+  clearTimeout(liveTimer);
+  if (t) liveTimer = setTimeout(() => showLive(''), 750);
 }
 function renderListen() {
   const strip = $('listen');
@@ -4523,9 +4777,11 @@ $('resetBtn').addEventListener('click', () => {
   if (Listener.active) Listener.stop();
   if (Metro.running) Metro.stop();
   const aboutSeen = S.aboutSeen;
+  const changelogSeen = S.changelogSeen;
   for (const k of Object.keys(S)) delete S[k];
   Object.assign(S, JSON.parse(JSON.stringify(defaults)));
   S.aboutSeen = aboutSeen;
+  S.changelogSeen = changelogSeen;
   save();
   buildSettings();
   nextCard(true);
@@ -4534,6 +4790,7 @@ $('resetBtn').addEventListener('click', () => {
 buildSettings();
 nextCard();
 if (!S.aboutSeen) openAbout();
+else if (S.changelogSeen !== changelogRevision()) openChangelog();
 </script>
 </body>
 </html>

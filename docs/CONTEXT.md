@@ -33,7 +33,7 @@ Goal: follow a player at a normal playing speed (about 3 notes a second), includ
 - The test recording is of one player and one setup. The listener has *not* been validated across many guitars, amps and microphones. Recordings of failures are the best contribution anyone can make.
 - Thresholds are absolute amplitudes (scores of about 0.001–0.1 for real playing). A very quiet or very hot input may need them scaled; a possible future improvement is to scale them from the noise floor.
 - The per-tick cost is roughly 10 ms on a desktop browser. Keep it well under the 25 ms tick.
-- When a shortcut note (C6/D♭6) is detected, notes are ignored for 400 ms.
+- When a shortcut note (C6/C♯6) is detected, notes are ignored for 400 ms.
 - The microphone is requested once and shared by the listener and the tuner; tracks are disabled rather than stopped when idle, so the browser does not ask again. The browser's recording indicator stays on while the page is open.
 
 ## Printing
@@ -45,6 +45,10 @@ Goal: follow a player at a normal playing speed (about 3 notes a second), includ
 ## Settings behavior
 
 Changing a setting should never deal a new card unless the card no longer makes sense (for example, its type was switched off). Display settings re-render; "rebuild" settings (listening, all-roots, both-ways, repeat-top, swap, metronome) restart the attempt on the same card.
+
+## About and the changelog
+
+About opens on a first visit (`aboutSeen`). The changelog dialog is a copy of `CHANGELOG.md` embedded in `index.html` (a `text/plain` script block that `scripts/changelog.js` keeps in sync during `npm run format`). Its revision is a hash of the text, saved as `changelogSeen`; on a later visit with a different hash the dialog opens by itself. A first visit saves the current revision, so a new user sees About and not the history. "Reset defaults" keeps both flags.
 
 ## Ideas not done
 

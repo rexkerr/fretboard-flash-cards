@@ -17,4 +17,8 @@ if (external) {
   console.error('The page must stay self-contained, but it references:', external.join(', '));
   process.exit(1);
 }
+if (!require('./changelog').inSync()) {
+  console.error('The changelog copy in index.html is out of date. Run: npm run format');
+  process.exit(1);
+}
 console.log('index.html: script parses, no external resources.');
