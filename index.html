@@ -52,6 +52,8 @@ h1 {
   color: var(--muted);
   margin: 0 0 14px;
   display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   justify-content: space-between;
   align-items: baseline;
 }
@@ -958,8 +960,9 @@ button.ghost:hover {
 }
 .hr {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
 }
 .hr button {
   text-transform: none;
@@ -1388,6 +1391,7 @@ select {
 
   <div class="listen" id="listen" aria-label="Listening">
     <button class="ghost" id="listenBtn" type="button">Listen</button>
+    <button class="ghost" id="saveBtn" type="button" disabled title="Save the last minute and a half you played, with a log of what the page made of it (keyboard: S)">Save recording (S)</button>
     <div class="ldots" id="ldots" aria-hidden="true"></div>
     <span id="listenMsg" aria-live="polite"></span>
   </div>
@@ -1439,7 +1443,7 @@ select {
         <div class="row"><span>Metronome volume</span><input type="range" id="metroVol" min="0.1" max="1" step="0.05" style="width:110px"></div>
         <label><input type="checkbox" id="showFing"> Show fingering (small number on each note)</label>
         <label><input type="checkbox" id="showAlt"> Show alternative pattern</label>
-        <label><input type="checkbox" id="swapAlt"> Swap the two: play (and be checked against) the alternative pattern, with the main pattern as the alternative</label>
+        <label><input type="checkbox" id="swapAlt"> Swap primary/alternate scale patterns</label>
         <label><input type="checkbox" id="showFret"> Show root fret on card front</label>
         <label><input type="checkbox" id="showPos"> Also say "lower / higher position" in words (the octave number is always shown)</label>
       </fieldset>
@@ -1496,6 +1500,15 @@ select {
 # Changelog
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
+
+## Unreleased
+
+- Scales are now played up and down by default (Settings, "Require the scale up and down"). If you changed that setting before, your choice is kept.
+- The Heard box shows "Now:" on every card type, chords included: the note just heard and how many cents sharp (+) or flat (−) it was. On a muted string of a chord it says "muted ✕", or names the note that is still ringing.
+- Chord cards never use the 12th fret or higher, so a chord has one place on the neck and the same chord an octave up is no longer marked wrong. Shapes that only fit up there for a root are not asked for.
+- The setting for swapping the scale patterns now reads "Swap primary/alternate scale patterns".
+- Save recording (key **S**, or the button next to Listen): while you listen, the last 90 seconds of audio are kept in memory; pressing S downloads them with a log of what the listener heard and decided, as a zip. Nothing is sent anywhere. It is meant to be attached to a bug report.
+- On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0
 
@@ -2098,12 +2111,19 @@ const SHAPES = {
 };
 // Put a shape on the neck: the root fret is the one nearest the card's root fret that keeps every
 // required note on the fretboard (optional notes that would fall below the nut are dropped).
-function placeShape(shape, modeIdx, rootFret) {
+// With low set, only a placement with every note below the 12th fret is allowed (null if there is
+// none): the same chord an octave higher would sound as the same notes, and could not be told apart.
+function placeShape(shape, modeIdx, rootFret, low) {
   const mode = MODES[modeIdx];
   const rootPc = (4 + rootFret) % 12;
   const f0 = (((rootPc - OPEN[shape.rs]) % 12) + 12) % 12;
+  if (
+    low &&
+    (shape.notes.some(n => !n[3] && f0 + n[1] < 0) || shape.notes.some(n => f0 + n[1] > 11))
+  )
+    return null;
   let best = null;
-  for (const c of [f0, f0 + 12]) {
+  for (const c of low ? [f0] : [f0, f0 + 12]) {
     if (shape.notes.some(n => !n[3] && c + n[1] < 0)) continue;
     if (shape.notes.some(n => c + n[1] > 22)) continue;
     if (best === null || Math.abs(c - rootFret) < Math.abs(best - rootFret)) best = c;
@@ -2125,6 +2145,11 @@ function placeShape(shape, modeIdx, rootFret) {
     hi: Math.max(...notes.map(n => n.fret)),
   };
 }
+// Chord cards never go to the 12th fret or beyond, so a chord has only one place on the neck. (A shape
+// that has no such place for a root is not asked for; the fallback is only for odd callers.)
+function placeChord(shape, modeIdx, rootFret) {
+  return placeShape(shape, modeIdx, rootFret, true) || placeShape(shape, modeIdx, rootFret);
+}
 // The ways a chord can be played for a card: every shape for the chord quality, placed near the
 // card's root and an octave above it. Each candidate lists its sounding notes from the lowest
 // string up, as MIDI pitches (m); opt marks the optional notes.
@@ -2134,7 +2159,7 @@ function chordPlan(c) {
   const quality = c.type === 'triad' ? c.mode.triad : c.mode.tetrad;
   const shapes = SHAPES[c.type][quality];
   const shape = shapes[(c.pick || 0) % shapes.length];
-  const placed = placeShape(shape, c.modeIdx, c.rootFret);
+  const placed = placeChord(shape, c.modeIdx, c.rootFret);
   const plan = [0, 1, 2, 3, 4, 5].map(sIdx => {
     const n = placed.notes.find(x => x.s === sIdx);
     return n
@@ -2378,7 +2403,7 @@ const defaults = {
   checkMuted: true,
   allRoots: true,
   autoFlip: true,
-  bothWays: false,
+  bothWays: true,
   repeatTop: false,
   restartTone: true,
   skipBuzz: true,
@@ -2613,7 +2638,13 @@ function pickCard() {
     c.roots = roots;
     if (c.type === 'triad' || c.type === 'tetrad') {
       const quality = c.type === 'triad' ? c.mode.triad : c.mode.tetrad;
-      c.pick = rnd(SHAPES[c.type][quality].length); // which voicing is asked for
+      // which voicing is asked for: one that fits below the 12th fret for this root
+      const shapes = SHAPES[c.type][quality];
+      const fits = shapes
+        .map((sh, i) => i)
+        .filter(i => placeShape(shapes[i], c.modeIdx, c.rootFret, true));
+      if (!fits.length) continue;
+      c.pick = fits[rnd(fits.length)];
     }
     const id = c.modeIdx + '|' + c.rootFret + '|' + c.type + '|' + (c.pick || 0);
     if (id === last && tries < 190) continue;
@@ -2716,7 +2747,7 @@ function renderBack() {
     const group = (title, kind, q) => {
       const figs = SHAPES[kind][q]
         .map((sh, i) => {
-          const p = placeShape(sh, c.modeIdx, c.rootFret);
+          const p = placeChord(sh, c.modeIdx, c.rootFret);
           const fr = p.lo === p.hi ? `fret ${p.lo}` : `frets ${p.lo}–${p.hi}`;
           const asked = c.pick === i ? ' ★' : '';
           return `<figure><figcaption>${sh.name}${asked}<span>${fr}</span></figcaption>${chordSVG(c, p)}</figure>`;
@@ -2968,6 +2999,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'f' || e.key === 'F') act();
   else if (e.key === 'n' || e.key === 'N') newCard();
+  else if (e.key === 's' || e.key === 'S') saveRecording();
 });
 
 // ---------------------------------------------------------------------------
@@ -3344,12 +3376,13 @@ function buildHelp() {
     <h2>Listening to your playing</h2>
     <p>Press <b>Listen</b> and allow the microphone. Play one note at a time and let the card follow you.</p>
     <ul>
-      <li><b>Scales</b>: play up from the root (and back down, if you turned that on). Notes appear on the small fretboard as you play them: green is right, red is wrong. Skip a note and carry on and you get a buzz and a restart tone; play the root again to start over.</li>
+      <li><b>Scales</b>: play up from the root (and back down; you can switch that off in Settings). Notes appear on the small fretboard as you play them: green is right, red is wrong. Skip a note and carry on and you get a buzz and a restart tone; play the root again to start over.</li>
       <li><b>Parent and mode roots</b>: play each root at the pitch it has inside the scale. The same letter an octave outside the scale does not count. By default you must find every one.</li>
       <li><b>Chords</b>: pluck <b>the strings one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. On an open chord such as Am (the shape at the nut) the muted strings are optional: leave them out and they count as muted, or pluck them muted. You can switch the muted-string check off in Settings.</li>
       <li>The microphone hears pitch, not which string or finger you used, so it checks the notes, not the fingering.</li>
     </ul>
     <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) and <b>C♯6</b> (fret 21), and each button shows its note. On the front, C♯6 turns the card over and C6 deals a new card. On the back, C6 turns it back to replay it and C♯6 deals the next card. C6 also closes the tuner. If the card is about to ask for that exact note, it is played as a note and not taken as a shortcut.</p>
+    <p><b>Something went wrong?</b> While listening, the page keeps the last minute and a half of what the microphone heard in memory (nothing is stored or sent). Press <kbd>S</kbd> (or <b>Save recording</b>) and it downloads a zip with that audio and a log of what the page made of it, which is the most useful thing you can send with a report. Stopping and starting the listener throws the old recording away.</p>
     <p>Tips: for the best results, give the page a direct audio input instead of a room microphone, for example a USB audio interface or the amp's line-out or USB output. It is free of room noise and echo, so every note is heard cleanly. Use headphones if the metronome is on. If the browser keeps asking for the microphone, allow it once for the session.</p>
 
     <h2>Tuner</h2>
@@ -3568,6 +3601,208 @@ const Mic = {
       this.stream.getAudioTracks().forEach(t => (t.enabled = false));
   },
 };
+// ---------------------------------------------------------------------------
+// recorder: the last minute and a half of what the microphone heard, kept in memory while you listen,
+// with a log of what the page made of it. Nothing leaves the page unless you press S (or "Save
+// recording"), which downloads both as a zip. Meant for sending to whoever is fixing the listener.
+// ---------------------------------------------------------------------------
+const Recorder = {
+  SECONDS: 90,
+  active: false,
+  rate: 48000,
+  chunks: [], // Int16Array pieces of the recording
+  samples: 0, // how many samples have been captured since listening began
+  first: 0, // the sample number of the first one still kept
+  events: [], // what the listener did, with the time in seconds since listening began
+  node: null,
+  mute: null,
+  begin(rate) {
+    Object.assign(this, { active: true, rate, chunks: [], samples: 0, first: 0, events: [] });
+  },
+  attach(ctx, source) {
+    this.begin(ctx.sampleRate);
+    // (a script processor is old-fashioned but works everywhere without a separate file; it is
+    // connected to the speakers through a gain of zero because some browsers only run it that way)
+    const node = ctx.createScriptProcessor(4096, 1, 1);
+    node.onaudioprocess = e => this.feed(e.inputBuffer.getChannelData(0));
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    source.connect(node);
+    node.connect(mute);
+    mute.connect(ctx.destination);
+    this.node = node;
+    this.mute = mute;
+  },
+  detach() {
+    if (this.node) {
+      this.node.onaudioprocess = null;
+      this.node.disconnect();
+      this.mute.disconnect();
+    }
+    this.node = this.mute = null;
+    this.active = false; // what was recorded stays, to be saved
+  },
+  feed(data) {
+    if (!this.active) return;
+    const pcm = new Int16Array(data.length);
+    for (let i = 0; i < data.length; i++) pcm[i] = Math.max(-1, Math.min(1, data[i])) * 32767;
+    this.chunks.push(pcm);
+    this.samples += pcm.length;
+    const limit = this.SECONDS * this.rate;
+    while (this.chunks.length > 1 && this.samples - this.first - this.chunks[0].length >= limit)
+      this.first += this.chunks.shift().length;
+    const cut = this.first / this.rate;
+    const lastCard = [...this.events].reverse().find(e => e.type === 'card');
+    this.events = this.events.filter(e => e.t >= cut || e === lastCard);
+  },
+  note(type, data) {
+    if (!this.active) return;
+    this.events.push({ t: +(this.samples / this.rate).toFixed(3), type, ...data });
+  },
+  seconds() {
+    return (this.samples - this.first) / this.rate;
+  },
+  // the zip file: recording.wav and log.json (times in the log are seconds into the recording)
+  build() {
+    const n = this.samples - this.first;
+    const wav = new Uint8Array(44 + n * 2);
+    const dv = new DataView(wav.buffer);
+    const tag = (at, text) => [...text].forEach((ch, i) => (wav[at + i] = ch.charCodeAt(0)));
+    tag(0, 'RIFF');
+    dv.setUint32(4, 36 + n * 2, true);
+    tag(8, 'WAVEfmt ');
+    dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); // plain PCM
+    dv.setUint16(22, 1, true); // mono
+    dv.setUint32(24, this.rate, true);
+    dv.setUint32(28, this.rate * 2, true);
+    dv.setUint16(32, 2, true);
+    dv.setUint16(34, 16, true);
+    tag(36, 'data');
+    dv.setUint32(40, n * 2, true);
+    let at = 44;
+    for (const c of this.chunks) {
+      for (let i = 0; i < c.length; i++, at += 2) dv.setInt16(at, c[i], true);
+    }
+    const shift = this.first / this.rate;
+    const log = {
+      app: 'Fretboard Flash Cards',
+      version: appVersion(),
+      saved: new Date().toISOString(),
+      sampleRate: this.rate,
+      seconds: +this.seconds().toFixed(2),
+      browser: navigator.userAgent,
+      settings: S,
+      tuningOffsetCents: Listener.tune ? +Listener.tune.toFixed(1) : 0,
+      events: this.events.map(e => ({ ...e, t: +Math.max(0, e.t - shift).toFixed(3) })),
+    };
+    // (readable: one event to a line)
+    const { events, settings, ...head } = log;
+    const text =
+      JSON.stringify(head, null, 1).replace(/\n}$/, ',\n') +
+      ` "settings": ${JSON.stringify(settings)},\n "events": [\n${events.map(e => '  ' + JSON.stringify(e)).join(',\n')}\n ]\n}\n`;
+    const json = new TextEncoder().encode(text);
+    return makeZip([
+      { name: 'recording.wav', data: wav },
+      { name: 'log.json', data: json },
+    ]);
+  },
+};
+// The newest version named in the changelog
+function appVersion() {
+  const m = changelogText().match(/^## (.+)$/m);
+  return m ? m[1] : '';
+}
+// A zip file with the files stored as they are (no compression), which is all that is needed here
+function makeZip(files) {
+  const table = Array.from({ length: 256 }, (v, n) => {
+    for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1;
+    return n >>> 0;
+  });
+  const crc32 = bytes => {
+    let c = 0xffffffff;
+    for (const b of bytes) c = table[(c ^ b) & 255] ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const enc = new TextEncoder();
+  const now = new Date();
+  const time = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const date = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name);
+    const crc = crc32(f.data);
+    const head = new DataView(new ArrayBuffer(30));
+    head.setUint32(0, 0x04034b50, true);
+    head.setUint16(4, 20, true);
+    head.setUint16(10, time, true);
+    head.setUint16(12, date, true);
+    head.setUint32(14, crc, true);
+    head.setUint32(18, f.data.length, true);
+    head.setUint32(22, f.data.length, true);
+    head.setUint16(26, name.length, true);
+    parts.push(new Uint8Array(head.buffer), name, f.data);
+    const entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0, 0x02014b50, true);
+    entry.setUint16(4, 20, true);
+    entry.setUint16(6, 20, true);
+    entry.setUint16(12, time, true);
+    entry.setUint16(14, date, true);
+    entry.setUint32(16, crc, true);
+    entry.setUint32(20, f.data.length, true);
+    entry.setUint32(24, f.data.length, true);
+    entry.setUint16(28, name.length, true);
+    entry.setUint32(42, offset, true);
+    central.push(new Uint8Array(entry.buffer), name);
+    offset += 30 + name.length + f.data.length;
+  }
+  const size = central.reduce((a, b) => a + b.length, 0);
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, files.length, true);
+  end.setUint16(10, files.length, true);
+  end.setUint32(12, size, true);
+  end.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, new Uint8Array(end.buffer)], { type: 'application/zip' });
+}
+let savedMsg = '';
+let savedUntil = 0;
+function saveRecording() {
+  if (!Recorder.samples) {
+    say('Nothing to save yet: press Listen, play, then press S.', 'hint');
+    return;
+  }
+  const d = new Date();
+  const two = n => String(n).padStart(2, '0');
+  const name = `fretboard-recording-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.zip`;
+  const url = URL.createObjectURL(Recorder.build());
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  savedMsg = `Saved the last ${Math.round(Recorder.seconds())} seconds as ${name}`;
+  savedUntil = Date.now() + 6000;
+  renderListen();
+  setTimeout(renderListen, 6100);
+}
+// What the card is asking for, for the recording's log
+function describeAttempt(st) {
+  if (!st) return {};
+  const c = st.c || {};
+  return {
+    card: c.type,
+    mode: c.mode && c.mode.name,
+    rootFret: c.rootFret,
+    voicing: st.shape && st.shape.name,
+    expected: st.chord ? st.plan.map(x => (x.kind === 'note' ? x.m : 'muted')) : st.seq,
+    flipped,
+  };
+}
 const Listener = {
   muteUntil: 0,
   needSilence: false, // set after a shortcut note, until the string has gone quiet
@@ -3602,7 +3837,9 @@ const Listener = {
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 4096;
-    this.ctx.createMediaStreamSource(this.stream).connect(this.analyser); // not connected to the speakers
+    const source = this.ctx.createMediaStreamSource(this.stream);
+    source.connect(this.analyser); // not connected to the speakers
+    Recorder.attach(this.ctx, source);
     this.buf = new Float32Array(this.analyser.fftSize);
     this.active = true;
     this.timer = setInterval(() => this.tick(), 25);
@@ -3615,6 +3852,7 @@ const Listener = {
     this.timer = null;
     this.active = false;
     this.stream = null;
+    Recorder.detach();
     Mic.release();
     if (this.ctx) this.ctx.close().catch(() => {});
     this.ctx = null;
@@ -3630,6 +3868,10 @@ const Listener = {
   // Start a fresh attempt for this card. The expected notes are those of the primary (chart) fingering,
   // lowest to highest; with "up and down" required, the way back down follows (top note not repeated).
   reset(c) {
+    this.resetState(c);
+    Recorder.note('card', describeAttempt(this.st));
+  },
+  resetState(c) {
     const noise = this.st ? this.st.nf : null;
     this.st = {
       paused: true,
@@ -3701,6 +3943,11 @@ const Listener = {
     if (!fresh || performance.now() - flippedAt < 700) return false;
     if (!flipped && this.expects(m)) return false;
     this.needSilence = true;
+    Recorder.note('shortcut', {
+      note: m === BACK_CARD_NOTE ? 'C6' : 'C♯6',
+      m,
+      cardWasFlipped: flipped,
+    });
     if (!flipped) {
       if (m === FORWARD_CARD_NOTE) act();
       else newCard(); // nothing to go back to from the front, so C6 skips to a new card
@@ -3906,11 +4153,22 @@ const Listener = {
   heard(m) {
     const st = this.st;
     const r = yin(this.buf, this.ctx.sampleRate);
+    let cents = null; // how far sharp (+) or flat (-) the note was, when the pitch is clear enough to say
     if (r && r.clarity >= 0.75) {
       const off = (freqToMidi(r.freq, S.refA) - m) * 100;
-      if (Math.abs(off) < 40) this.tune = 0.7 * (this.tune || 0) + 0.3 * off;
+      if (Math.abs(off) < 40) {
+        this.tune = 0.7 * (this.tune || 0) + 0.3 * off;
+        cents = off;
+      }
     }
-    showLive(noteLabel(m, st.c));
+    showLive(noteLabel(m, st.c), cents);
+    Recorder.note('heard', {
+      note: noteLabel(m, st.c),
+      m,
+      cents: cents === null ? null : Math.round(cents),
+      expected: st.find ? st.targets : st.seq[st.idx],
+      ignored: this.needSilence || undefined,
+    });
     if (this.needSilence) return;
     if (this.shortcut(m, true)) return;
     if (!flipped) this.onNote(m, true); // on the back of the card only the shortcuts listen
@@ -4078,6 +4336,23 @@ const Listener = {
       result = 'wrong';
     else result = 'dead'; // (a thump or a damped string is all low rumble: a note has overtones too)
     const wrongNote = g.best;
+    Recorder.note('chordEvent', {
+      string: STRING_NAMES[step.s],
+      expected: step.kind === 'note' ? step.m : 'muted',
+      result,
+      strongest: g.best,
+      strength: +g.scores[g.best].toFixed(4),
+      sharp: !!ev.sharp,
+    });
+    // show the note that was heard, and how far off it was (a muted string has no note to show)
+    if (step.kind === 'note' && g.scores[g.best] >= PLUCK_MIN_EXPECTED) {
+      const shown = result === 'ok' ? step.m : g.best;
+      const off = this.partialOffset(shown, this.buf, old ? old.buf : null);
+      showLive(noteLabel(shown, st.c), off === null ? null : off);
+    } else if (step.kind === 'mute') {
+      // a muted string: say so, or name what is still ringing
+      showLive(result === 'ok' ? 'muted ✕' : noteLabel(g.best, st.c));
+    }
     if (step.opt && result === 'dead') result = 'ok'; // an optional note may be left out
     if (result === 'ok') {
       st.okSteps.push(step);
@@ -4278,6 +4553,7 @@ function noteLabel(m, c) {
   return name + oct;
 }
 function say(msg, cls) {
+  if (msg !== $('listenMsg').textContent) Recorder.note('message', { text: msg });
   $('listenMsg').textContent = msg;
   $('listenMsg').className = cls || '';
 }
@@ -4418,12 +4694,14 @@ function heardChordSVG(st) {
   }
   return o + '</svg>';
 }
+const fmtCents = c => `${c > 0.5 ? '+' : c < -0.5 ? '−' : '±'}${Math.abs(Math.round(c))}¢`;
 let liveShown = null;
 let liveTimer = 0;
-function showLive(t) {
-  if (t !== liveShown) {
-    liveShown = t;
-    $('hearNow').textContent = t || '—';
+function showLive(t, cents) {
+  const text = t && cents !== null && cents !== undefined ? `${t} ${fmtCents(cents)}` : t;
+  if (text !== liveShown) {
+    liveShown = text;
+    $('hearNow').textContent = text || '—';
   }
   // the note fades from the display a moment after it was heard, so "Now" means now
   clearTimeout(liveTimer);
@@ -4442,6 +4720,7 @@ function renderListen() {
   panel.hidden = !show;
   $('stage').classList.toggle('withHeard', show);
   strip.classList.toggle('live', Listener.active);
+  $('saveBtn').disabled = !Recorder.samples;
   $('listenBtn').textContent = Listener.active ? 'Stop listening' : 'Listen';
   if (!show) return;
   const total = isChord ? st.plan.length : isParent ? st.need : st ? st.seq.length : 0;
@@ -4463,7 +4742,8 @@ function renderListen() {
         ? 'ascending from the root, then back down'
         : 'ascending from the root';
   const play = isParent ? 'pluck' : isChord ? 'pluck' : 'play the scale';
-  if (!Listener.active) say(`Press Listen, then ${play} ${way}.`, '');
+  if (Date.now() < savedUntil) say(savedMsg, 'ok');
+  else if (!Listener.active) say(`Press Listen, then ${play} ${way}.`, '');
   else if (st && st.msg) say(st.msg, st.cls);
   else say(`Listening… ${play} ${way}.`, '');
   $('hdiagram').innerHTML = isChord ? heardChordSVG(st) : st && !isParent ? heardSVG(st) : '';
@@ -4496,6 +4776,7 @@ function syncListen() {
   Listener.reset(card);
   renderListen();
 }
+$('saveBtn').addEventListener('click', saveRecording);
 $('listenBtn').addEventListener('click', () => {
   if (Listener.active) Listener.stop();
   else Listener.start();

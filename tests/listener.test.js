@@ -7,6 +7,7 @@
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const path = require('path');
+const fs = require('fs');
 
 const SR = 48000;
 const PAGE = 'file://' + path.join(__dirname, '..', 'index.html');
@@ -100,7 +101,7 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
       }
       const st = Listener.st;
       Listener.active = false;
-      return { shortcuts, flipped, msg: st.msg, log: st.log.map(l => l.name + (l.note ? "(" + l.note + ")" : "")).join(" "), step: st.step, planLen: st.plan ? st.plan.length : 0, idx: st.idx, total: st.seq.length, done: st.done, mistakes: st.mistakes, restarts, found: st.found };
+      return { now: document.getElementById('hearNow').textContent, shortcuts, flipped, msg: st.msg, log: st.log.map(l => l.name + (l.note ? "(" + l.note + ")" : "")).join(" "), step: st.step, planLen: st.plan ? st.plan.length : 0, idx: st.idx, total: st.seq.length, done: st.done, mistakes: st.mistakes, restarts, found: st.found };
     },
     { arr: Array.from(samples), mode, fret, type, startIdx, pick, SR }
   );
@@ -198,6 +199,88 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
     });
     const r = await run(page, shortcuts, { mode: 3, fret: 9, type: 'scale', startIdx: Math.max(probe.idx, 0), pick: 1 });
     add('C♯6 mid-scale flips the card while C♯4 is next', probe.has && r.shortcuts >= 1 && r.mistakes === 0, `${r.shortcuts} shortcuts, ${r.mistakes} mistakes, ${r.msg}`);
+  }
+
+  {
+    // The Heard box names the note just heard and how far off it was
+    const shape = /^[A-G][♯♭]?\d [+−±]\d+¢$/;
+    let r = await run(page, clip, { mode: 6, fret: 3, type: 'scale', pick: 0 });
+    add('Heard "Now" shows a scale note with cents', /[A-G]/.test(r.now), `shows "${r.now}"`);
+    const cents = await page.evaluate(() => (showLive('G3', 12), document.getElementById('hearNow').textContent + ' | ' + (showLive('A3', -7), document.getElementById('hearNow').textContent)));
+    add('Heard "Now" formats cents with a sign', cents === 'G3 +12¢ | A3 −7¢', cents);
+    // every kind of card that has a Heard box shows what was just heard
+    const pluck = midis => {
+      const x = new Float32Array((midis.length + 2) * SR);
+      midis.forEach((m, i) => addNote(x, m, 0.5 + i * 0.9, 0.25, 2.5));
+      return x;
+    };
+    for (const [type, samples, mode, fret] of [
+      ['scale', clip, 6, 3],
+      ['parent', clip, 6, 3],
+      ['roots', clip, 6, 3],
+      ['tetrad', pluck([40, 51, 56, 59]), 0, 0],
+    ]) {
+      r = await run(page, samples, { mode, fret, type, pick: 0 });
+      add(`Heard "Now" shows a note on a ${type} card`, /[A-G]/.test(r.now), `shows "${r.now}"`);
+    }
+    r = await run(page, loadClip('D_minor_root_on_A.mp3'), { mode: 1, fret: 10, type: 'triad', pick: 1 });
+    add('Heard "Now" shows a chord note with cents', shape.test(r.now), `shows "${r.now}"`);
+  }
+
+  {
+    // Chord cards never ask for anything on the 12th fret or higher, and both ways is on by default
+    const bad = await page.evaluate(() => {
+      const out = [];
+      for (const type of ['triad', 'tetrad'])
+        for (let mi = 0; mi < 7; mi++)
+          for (let rf = 0; rf <= 19; rf++) {
+            const q = type === 'triad' ? MODES[mi].triad : MODES[mi].tetrad;
+            SHAPES[type][q].forEach((sh, i) => {
+              if (!placeShape(sh, mi, rf, true)) return; // such a shape is never picked for this root
+              const cp = chordPlan({ ...makeCard(mi, rf, type), pick: i });
+              if (cp.placed.hi > 11) out.push(`${type} ${mi} ${rf} ${sh.name}`);
+            });
+          }
+      for (let i = 0; i < 3000; i++) {
+        const c = pickCard();
+        if (c.type !== 'scale' && c.type !== 'tetrad' && c.type !== 'triad') continue;
+        if (c.type === 'scale') continue;
+        const cp = chordPlan(c);
+        if (cp.placed.hi > 11) out.push(`picked ${c.type} ${c.modeIdx} ${c.rootFret}`);
+      }
+      return out;
+    });
+    add('chord cards stay below the 12th fret', bad.length === 0, bad.slice(0, 3).join('; '));
+    add('scale up and down is on by default', await page.evaluate(() => defaults.bothWays === true), '');
+  }
+
+  {
+    // The recorder keeps the last 90 seconds with a log, and saves them as a valid zip
+    const b64 = await page.evaluate(async () => {
+      Recorder.begin(48000);
+      const chunk = new Float32Array(4096).fill(0.1);
+      Recorder.note('card', { card: 'scale' });
+      for (let i = 0; i < Math.ceil((100 * 48000) / 4096); i++) {
+        if (i === 100) Recorder.note('heard', { note: 'E2' });
+        Recorder.feed(chunk);
+      }
+      Recorder.note('heard', { note: 'A2' });
+      const buf = new Uint8Array(await Recorder.build().arrayBuffer());
+      let s = '';
+      for (const v of buf) s += String.fromCharCode(v);
+      return { data: btoa(s), seconds: Recorder.seconds(), events: Recorder.events.length };
+    });
+    const zipPath = path.join(require('os').tmpdir(), 'recorder-test.zip');
+    fs.writeFileSync(zipPath, Buffer.from(b64.data, 'base64'));
+    let tested = '';
+    try {
+      tested = execFileSync('unzip', ['-t', zipPath]).toString();
+    } catch (e) {
+      tested = String(e);
+    }
+    const list = execFileSync('unzip', ['-l', zipPath]).toString();
+    const log = JSON.parse(execFileSync('unzip', ['-p', zipPath, 'log.json']).toString());
+    add('recorder keeps 90 seconds and saves a valid zip', b64.seconds > 89 && b64.seconds <= 90.1 && /No errors/.test(tested) && /recording.wav/.test(list) && /log.json/.test(list) && log.events.some(e => e.type === 'heard' && e.note === 'A2') && log.events.some(e => e.type === 'card'), `${b64.seconds.toFixed(1)} s, ${b64.events} events, ${tested.trim().split('\n').pop()}`);
   }
 
   add('no errors in the page', errors.length === 0, errors.join('; '));

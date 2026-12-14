@@ -22,9 +22,9 @@ I'm a professional developer of native-application medical devices in C++, which
 - Labels as note names, scale degrees or finger numbers. Pick which modes and card types appear, and the range of starting frets (0–19, for a 24-fret neck).
 
 **Listening** (microphone or a direct input)
-- Follows a scale up (and back down, if you like) and marks each note right or wrong on a small fretboard.
+- Follows a scale up and back down (you can switch the way back down off) and marks each note right or wrong on a small fretboard.
 - Parent-root and mode-root cards: play each root at its pitch inside the pattern.
-- Chord cards: pluck the strings one at a time, low E to high e. The fret box fills in as you go, and it can tell a correctly muted string from one that rings. For open chords such as Am, muted strings are optional: leave them out and they count as muted.
+- Chord cards (always below the 12th fret, so a chord has one place on the neck): pluck the strings one at a time, low E to high e. The fret box fills in as you go, and it can tell a correctly muted string from one that rings. For open chords such as Am, muted strings are optional: leave them out and they count as muted.
 - Two high notes act as buttons, so you never have to put the guitar down: **C♯6** (high e, fret 21) flips the card or moves on, and **C6** (fret 20) goes back or deals a new card.
 - Copes with a guitar that is a little sharp or flat, with strings still ringing underneath, and with quiet high notes.
 
@@ -65,12 +65,12 @@ It is one self-contained file, so a saved copy works without an internet connect
 - **A direct input is ideal**: a USB audio interface, or the line-out or USB output of an amp. There is no room noise or echo, so every note is heard cleanly. A microphone in a quiet room works too.
 - Play one note at a time and let it ring a moment. Strings ringing underneath are fine.
 - Use headphones if the metronome is on, so the page does not hear itself.
-- The microphone is analyzed on your device only. Nothing is recorded or sent anywhere, and there is nothing to send it to.
+- The microphone is analyzed on your device only. Nothing is sent anywhere, and there is nothing to send it to. While you listen, the page keeps the last minute and a half of audio in memory, and only if you press <kbd>S</kbd> (**Save recording**) does it save that, with a log of what the listener decided, as a zip on your own computer. It is there for sending with a bug report.
 - It checks **which notes** you play, not which string or finger you used.
 
 ## Honest limitations
 
-- The listener has been developed against synthetic audio and one real recording of me playing (included as a test), not a wide range of guitars, amps and microphones. It will make mistakes on some setups. If it does, **an issue with a short recording of the problem is the most useful thing you can send.**
+- The listener has been developed against synthetic audio and one real recording of me playing (included as a test), not a wide range of guitars, amps and microphones. It will make mistakes on some setups. If it does, **an issue with a short recording of the problem is the most useful thing you can send.** (While listening, press <kbd>S</kbd> to save the last minute and a half with a log of what the listener decided.)
 - Built and tested with Chromium. Other modern browsers should work; Safari's treatment of microphones and local files is the thing I'd check first.
 - Cards assume a six-string guitar in standard tuning with a 24-fret neck (the tuner has other tunings).
 
