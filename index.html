@@ -498,17 +498,39 @@ button.ghost:hover {
   fill: #111;
 }
 /* printable flash cards: letter paper, portrait, 4 x 4 cards per sheet */
-#helpOverlay,
-#aboutOverlay {
+#helpOverlay {
   position: fixed;
   inset: 0;
   z-index: 50;
   background: var(--bg);
   overflow: auto;
 }
-#helpOverlay[hidden],
+#helpOverlay[hidden] {
+  display: none;
+}
+/* About is a dialog floating over the dimmed page, not a full page */
+#aboutOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
 #aboutOverlay[hidden] {
   display: none;
+}
+#aboutOverlay .helpbox {
+  margin: 0;
+  max-height: 100%;
+  overflow: auto;
+  padding: 18px 22px 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
 }
 .helpbox {
   max-width: 720px;
@@ -538,6 +560,9 @@ button.ghost:hover {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+.helpbox a {
+  color: var(--accent);
 }
 #cardsOverlay {
   position: fixed;
@@ -1453,7 +1478,7 @@ select {
     <div class="helpbox" id="helpBox"></div>
   </div>
 
-  <div id="aboutOverlay" hidden>
+  <div id="aboutOverlay" hidden role="dialog" aria-modal="true" aria-label="About">
     <div class="helpbox" id="aboutBox"></div>
   </div>
 
@@ -3308,12 +3333,15 @@ function openAbout() {
     <p>I had this created for myself, as a fairly new player, so I could practice the modes of the
     major scale instead of looking things up. I'm sharing it in case it helps other people learning
     the same material.</p>
-    <p>It is 100% vibe coded: built in conversation with an AI assistant, because the goal was to get
-    practicing. It works well for me, but treat it as a practice aid rather than a polished product.</p>
+    <p>Even though I'm a professional C++ developer, this page is 100% vibe coded (built in
+    conversation with an AI assistant) because it uses tools I'm unfamiliar with and the goal was to
+    get practicing, not learn new tools. It works well for me, but treat it as a practice aid rather
+    than a polished product.</p>
     <p>It's free to take, change and share. It is in the public domain, and no credit is needed. The
-    source, and a place to report problems, is at github.com/rexkerr/fretboard-flash-cards. If the
-    listener misreads your playing, a short recording of the problem is the most useful thing you
-    can send.</p>
+    source, and a place to report problems, is at
+    <a href="https://github.com/rexkerr/fretboard-flash-cards">github.com/rexkerr/fretboard-flash-cards</a>.
+    If the listener misreads your playing, a short recording of the problem is the most useful thing
+    you can send.</p>
     <p>If you're in the Burlington, Vermont area and would like to practice together, I'd enjoy that.
     Reach out through GitHub.</p>`;
   $('aboutOverlay').hidden = false;
@@ -3330,6 +3358,10 @@ function closeAbout() {
   $('aboutOverlay').hidden = true;
 }
 $('aboutBtn').addEventListener('click', openAbout);
+// a click on the dimmed page outside the dialog closes it
+$('aboutOverlay').addEventListener('click', e => {
+  if (e.target === $('aboutOverlay')) closeAbout();
+});
 
 $('sheetBtn').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);

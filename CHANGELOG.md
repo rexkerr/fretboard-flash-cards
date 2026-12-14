@@ -2,6 +2,11 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## 1.1.1
+
+- The About screen is now a dialog over the page instead of a full page. Click outside it, press Esc or use Close to dismiss it.
+- About wording updated.
+
 ## 1.1.0
 
 - About screen (who, what, why, and an invitation to practice together). It opens on the first visit and from the About button.

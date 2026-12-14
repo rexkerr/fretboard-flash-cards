@@ -9,7 +9,10 @@ try {
   console.error('Syntax error in the embedded script:', e.message);
   process.exit(1);
 }
-const external = html.match(/(src|href)=["']https?:\/\/[^"']+/g);
+// Ordinary links (<a href>) are fine: they only load something when clicked. Anything the page
+// loads by itself (scripts, stylesheets, images, frames, media) must not come from the network.
+const loaders = /<(?:script|img|iframe|link|source|audio|video|embed|object|input)\b[^>]*\b(?:src|href|data)=["']?(?:https?:)?\/\/[^"'\s>]+/gi;
+const external = html.match(loaders);
 if (external) {
   console.error('The page must stay self-contained, but it references:', external.join(', '));
   process.exit(1);
