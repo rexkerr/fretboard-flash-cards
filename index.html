@@ -1,0 +1,4476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fretboard Flash Cards</title>
+<style>
+:root {
+  --bg: #13151a;
+  --panel: #1c1f26;
+  --panel2: #232733;
+  --ink: #ece9e2;
+  --muted: #98a0ab;
+  --line: #353b47;
+  --accent: #f0b23e;
+  --accent-ink: #1a1405;
+  --chord: #4fb8a6;
+  --seventh: #b48cf2;
+  --parent: #7cc4ff;
+  --dim: #465064;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 20px 14px 48px;
+}
+main {
+  width: 100%;
+  max-width: 860px;
+}
+h1 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.counter {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.scene {
+  perspective: 1600px;
+}
+.card {
+  display: grid;
+  min-height: 380px;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.card.flipped {
+  transform: rotateY(180deg);
+}
+.face {
+  grid-area: 1/1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+.face.back {
+  transform: rotateY(180deg);
+  background: var(--panel2);
+}
+
+.badge {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  padding: 3px 11px;
+  margin-bottom: 10px;
+}
+.root {
+  font-size: clamp(3.6rem, 15vw, 6rem);
+  font-weight: 700;
+  line-height: 1;
+}
+.root sub {
+  font-size: 0.34em;
+  font-weight: 600;
+  color: var(--muted);
+  vertical-align: baseline;
+  position: relative;
+  top: 0.12em;
+  margin-left: 0.04em;
+}
+.mode {
+  font-size: clamp(1.5rem, 6vw, 2.2rem);
+  font-weight: 500;
+  margin-bottom: 14px;
+}
+.task {
+  font-size: clamp(1.05rem, 3.6vw, 1.3rem);
+  max-width: 30ch;
+}
+.sub {
+  font-size: 0.95rem;
+  color: var(--muted);
+  min-height: 1.3em;
+  margin-top: 2px;
+}
+
+.ans-title {
+  font-size: clamp(1.25rem, 5vw, 1.7rem);
+  font-weight: 650;
+}
+.ans-sym {
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.8em;
+}
+.notes {
+  font-size: clamp(1.05rem, 4vw, 1.35rem);
+  letter-spacing: 0.06em;
+  margin: 2px 0;
+}
+.formula {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.chordline {
+  width: 100%;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-top: 4px;
+}
+.chordline b {
+  font-weight: 650;
+}
+.chordline .n {
+  letter-spacing: 0.06em;
+  margin-left: 6px;
+}
+.chordline .f {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 1px;
+}
+.fbs {
+  width: 100%;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: center;
+}
+.fbs figure {
+  margin: 0;
+  flex: 1 1 270px;
+  max-width: 390px;
+}
+.fbs figcaption {
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.fbs svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.shapes-title {
+  width: 100%;
+  text-align: left;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 12px 0 2px;
+}
+.shapes {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  justify-content: center;
+}
+.shapes figure {
+  margin: 0;
+  flex: 0 1 150px;
+  min-width: 132px;
+}
+.shapes figcaption {
+  font-size: 0.78rem;
+  color: var(--ink);
+  line-height: 1.25;
+}
+.shapes figcaption span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.shapes svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.mute {
+  fill: #c97b7b;
+  font-size: 12px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.open {
+  fill: none;
+  stroke: #aab3c2;
+  stroke-width: 1.6;
+}
+.open.oroot {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+.barre {
+  stroke: #ffffff22;
+  stroke-width: 22;
+  stroke-linecap: round;
+}
+.optn {
+  stroke: var(--ink);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+  opacity: 0.8;
+}
+.nlab.sm {
+  font-size: 10.5px;
+}
+.fbadge {
+  fill: #0e1014;
+  stroke: #aab3c2;
+  stroke-width: 1;
+}
+.ftxt {
+  font-size: 9.5px;
+  font-weight: 700;
+  fill: #ffffff;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.fnum.cf {
+  font-size: 10px;
+}
+.bpm {
+  margin-top: 10px;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.metro {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.metro.on {
+  display: flex;
+}
+.beats {
+  display: flex;
+  gap: 8px;
+}
+.beats i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--line);
+  transition:
+    background 0.06s,
+    transform 0.06s;
+}
+.beats i.hit {
+  background: var(--ink);
+  transform: scale(1.25);
+}
+.beats i.hit.down {
+  background: var(--accent);
+}
+button.ghost {
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+button.ghost:hover {
+  border-color: var(--muted);
+}
+
+/* printable reference sheet */
+@page {
+  size: letter;
+  margin: 0.4in;
+}
+#sheetOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #d9dbe1;
+  overflow: auto;
+  color: #111;
+}
+#sheetOverlay[hidden] {
+  display: none;
+}
+#sheetOverlay .bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #1c1f26;
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+#sheetOverlay .bar .primary {
+  min-width: 0;
+  padding: 8px 20px;
+  font-size: 0.95rem;
+}
+.sheet {
+  background: #fff;
+  color: #111;
+  max-width: 8.5in;
+  margin: 14px auto;
+  padding: 0.45in;
+  font:
+    12px/1.35 system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.sheet h1 {
+  font-size: 17px;
+  margin: 0 0 3px;
+  display: block;
+  color: #111;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.sheet .sub2 {
+  color: #444;
+  font-size: 11px;
+  margin: 0 0 4px;
+}
+.sheet h2 {
+  font-size: 13px;
+  margin: 14px 0 6px;
+  border-bottom: 1.5px solid #222;
+  padding-bottom: 2px;
+  break-after: avoid;
+}
+.sheet h3 {
+  font-size: 12px;
+  margin: 9px 0 2px;
+  break-after: avoid;
+}
+.sheet h3 span {
+  font-weight: 400;
+  color: #555;
+  margin-left: 6px;
+  font-size: 11px;
+}
+.sgrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px 10px;
+}
+.sgrid figure {
+  margin: 0;
+  break-inside: avoid;
+  text-align: center;
+}
+.sgrid figcaption {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.sgrid figcaption small {
+  display: block;
+  font-weight: 400;
+  color: #555;
+  font-size: 10px;
+}
+.sgrid svg {
+  width: 100%;
+  max-width: 144px;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+.sheet h2.pb {
+  break-before: page;
+}
+.sheet .note2 {
+  font-size: 10px;
+  color: #555;
+  margin: 2px 0 0;
+}
+.s-line {
+  stroke: #444;
+  stroke-width: 1;
+}
+.s-top {
+  stroke: #111;
+  stroke-width: 3.4;
+}
+.s-dot {
+  fill: #111;
+}
+.s-txt {
+  fill: #fff;
+  font:
+    700 11px system-ui,
+    sans-serif;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.s-ring {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1.8;
+}
+.s-box {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1.8;
+}
+.s-barre {
+  fill: none;
+  stroke: #111;
+  stroke-width: 1.2;
+}
+.s-x {
+  font:
+    700 12px system-ui,
+    sans-serif;
+  text-anchor: middle;
+  fill: #111;
+}
+.s-opt {
+  fill: #fff;
+  stroke: #111;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 2;
+}
+.s-txt.dk {
+  fill: #111;
+}
+/* printable flash cards: letter paper, portrait, 4 x 4 cards per sheet */
+#helpOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--bg);
+  overflow: auto;
+}
+#helpOverlay[hidden] {
+  display: none;
+}
+.helpbox {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 18px 20px 60px;
+  line-height: 1.5;
+}
+.helpbox h2 {
+  margin: 22px 0 6px;
+  font-size: 1.05rem;
+  color: var(--accent);
+}
+.helpbox ul {
+  margin: 4px 0;
+  padding-left: 20px;
+}
+.helpbox li {
+  margin: 3px 0;
+}
+.helpbox kbd {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 5px;
+  font-size: 0.85em;
+}
+.helpbox .top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+#cardsOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: #d9dbe1;
+  overflow: auto;
+  color: #111;
+}
+#cardsOverlay[hidden] {
+  display: none;
+}
+#cardsOverlay .bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: center;
+  padding: 10px 14px;
+  background: #1c1f26;
+  color: var(--ink);
+  font-size: 0.85rem;
+}
+#cardsOverlay .bar .primary {
+  min-width: 0;
+  padding: 8px 20px;
+  font-size: 0.95rem;
+}
+#cardsOverlay .bar label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.clabel {
+  max-width: 7.7in;
+  margin: 12px auto 4px;
+  font:
+    600 12px system-ui,
+    sans-serif;
+  color: #444;
+}
+.cpage {
+  box-sizing: border-box;
+  width: 7.7in;
+  height: 10.18in;
+  margin: 0 auto 6px;
+  display: grid;
+  background: #fff;
+  color: #111;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  break-after: page;
+}
+.ccard {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 0.1in 0.12in 0.18in;
+  overflow: hidden;
+}
+.ccard.has {
+  border: 0.5pt dashed #aaa;
+}
+.ccard .cl {
+  font-size: 9.5pt;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #555;
+}
+.ccard .cbig {
+  font-size: 48pt;
+  font-weight: 700;
+  line-height: 1.05;
+}
+.ccard .cmode {
+  font-size: 19pt;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.ccard .cask {
+  margin-top: 5pt;
+  font-size: 9.5pt;
+  color: #555;
+}
+.ccard .cchord {
+  margin-top: 8pt;
+  font-size: 15pt;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.ccard .cchord small {
+  display: block;
+  font-size: 9pt;
+  font-weight: 400;
+  color: #555;
+}
+.ccard svg {
+  width: 1.5in;
+  height: auto;
+  display: block;
+  margin: 3pt auto 0;
+}
+.ccard .ctag {
+  position: absolute;
+  bottom: 0.05in;
+  left: 0;
+  right: 0;
+  font-size: 6.5pt;
+  color: #999;
+}
+@media print {
+  html,
+  body {
+    background: #fff !important;
+  }
+  body {
+    display: block;
+    padding: 0;
+    min-height: 0;
+  }
+  main {
+    display: none !important;
+  }
+  #helpOverlay {
+    display: none !important;
+  }
+  #sheetOverlay,
+  #cardsOverlay {
+    position: static;
+    overflow: visible;
+    background: #fff;
+  }
+  #sheetOverlay .bar,
+  #cardsOverlay .bar,
+  .clabel {
+    display: none;
+  }
+  .cpage {
+    margin: 0;
+  }
+  .sheet {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+}
+.listen {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin: 12px 0 0;
+  font-size: 0.92rem;
+}
+.listen.on {
+  display: flex;
+}
+.ldots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  max-width: 300px;
+}
+.ldots i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.ldots i.got {
+  background: var(--ok);
+}
+#listenMsg {
+  min-width: 12ch;
+  color: var(--muted);
+}
+#listenMsg.ok {
+  color: var(--ok);
+  font-weight: 650;
+}
+#listenMsg.bad {
+  color: var(--no);
+}
+#listenMsg.hint {
+  color: var(--accent);
+}
+.listen.live #listenBtn {
+  border-color: var(--chord);
+  color: var(--chord);
+}
+.stage {
+  display: block;
+}
+.stage.withHeard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 900px) {
+  .stage.withHeard {
+    grid-template-columns: minmax(0, 1fr) 250px;
+    align-items: start;
+  }
+}
+.heard {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.heard[hidden] {
+  display: none;
+}
+.heard {
+  position: relative;
+  overflow: hidden;
+}
+.heard > *:not(.harrow) {
+  position: relative;
+  z-index: 1;
+}
+.harrow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  color: var(--ink);
+  opacity: 0.07;
+}
+.harrow.on {
+  display: flex;
+}
+.harrow svg {
+  width: 68%;
+  height: 82%;
+  fill: currentColor;
+  transition: transform 0.35s ease;
+}
+.harrow.down svg {
+  transform: rotate(180deg);
+}
+.hhead {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.hnow {
+  margin: 6px 0 8px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.hnow b {
+  color: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.hdiagram svg {
+  width: 100%;
+  max-width: 260px;
+  display: block;
+  margin: 0 auto;
+}
+.hoff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.hok {
+  fill: var(--ok);
+}
+.hbad {
+  fill: var(--no);
+}
+.halt {
+  fill: var(--ok);
+  opacity: 0.3;
+}
+.hdup {
+  fill: none;
+  stroke: var(--ok);
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+}
+.hxm {
+  fill: var(--ok);
+  font-size: 17px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.hring {
+  fill: none;
+  stroke: var(--no);
+  stroke-width: 2.4;
+}
+.hc {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 99px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.hc i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 10px;
+  line-height: 1;
+  color: #fff;
+}
+.hc.ok i {
+  background: var(--ok);
+}
+.hc.ok i::after {
+  content: '✓';
+  font-weight: 700;
+}
+.hc.ok {
+  border-color: var(--ok);
+}
+.hc.no {
+  border-color: var(--no);
+}
+.hc.no i {
+  background: var(--no);
+}
+.hc.no i::after {
+  content: '×';
+  font-weight: 700;
+}
+.hc small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+:root {
+  --ok: #4fc46a;
+  --no: #e5584f;
+}
+.resetrow {
+  margin-top: 10px;
+  text-align: right;
+}
+.resetrow button {
+  background: none;
+  border: 0;
+  padding: 2px 0;
+  font: inherit;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  letter-spacing: 0;
+  text-transform: none;
+  min-width: 0;
+}
+.resetrow button:hover {
+  color: var(--ink);
+}
+.hr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.hr button {
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 4px 12px;
+  font-size: 0.85rem;
+}
+#tunerOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(8, 9, 12, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  overflow: auto;
+}
+#tunerOverlay[hidden] {
+  display: none;
+}
+.tbox {
+  width: 100%;
+  max-width: 440px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px 18px 20px;
+  text-align: center;
+}
+.thead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.tnote {
+  font-size: clamp(4rem, 18vw, 6.2rem);
+  font-weight: 700;
+  line-height: 1;
+  min-height: 1em;
+  transition: color 0.15s;
+}
+.tnote sup {
+  font-size: 0.28em;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: 4px;
+  vertical-align: top;
+  position: relative;
+  top: 0.35em;
+}
+.tread {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+  margin: 2px 4px 8px;
+}
+.tmeter {
+  position: relative;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  background-image: repeating-linear-gradient(
+    90deg,
+    transparent 0,
+    transparent calc(10% - 1px),
+    #ffffff1a calc(10% - 1px),
+    #ffffff1a 10%
+  );
+}
+.tzone {
+  position: absolute;
+  left: 45%;
+  width: 10%;
+  top: 0;
+  bottom: 0;
+  background: #4fc46a33;
+  border-left: 1px solid #4fc46a88;
+  border-right: 1px solid #4fc46a88;
+}
+.tneedle {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--muted);
+  transition:
+    left 0.25s ease-out,
+    background 0.15s;
+}
+.tscale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin: 4px 2px 0;
+}
+.tstatus {
+  margin: 10px 0 12px;
+  min-height: 1.4em;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tstatus.ok {
+  color: var(--ok);
+}
+.tstatus.near {
+  color: var(--accent);
+}
+.tstatus.far {
+  color: var(--no);
+}
+.tnote.ok {
+  color: var(--ok);
+}
+.tneedle.ok {
+  background: var(--ok);
+}
+.tneedle.near {
+  background: var(--accent);
+}
+.tneedle.far {
+  background: var(--no);
+}
+.tstrings {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tstrings button {
+  min-width: 46px;
+  padding: 9px 0;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel2);
+  color: var(--ink);
+  font-weight: 650;
+  position: relative;
+}
+.tstrings button.cur {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px #f0b23e44;
+}
+.tstrings button.done {
+  border-color: var(--ok);
+}
+.tstrings button.done::after {
+  content: '✓';
+  position: absolute;
+  top: -7px;
+  right: -4px;
+  font-size: 0.7rem;
+  background: var(--ok);
+  color: #0b1a0f;
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  line-height: 15px;
+}
+.tnote2 {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 6px 0 12px;
+}
+.trow {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+  color: var(--muted);
+}
+.tbox .primary {
+  min-width: 0;
+  width: 100%;
+}
+.tkey {
+  display: block;
+  margin-top: 6px;
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+@media print {
+  #tunerOverlay {
+    display: none !important;
+  }
+}
+.legend {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.7;
+}
+.lg {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  vertical-align: -1px;
+  margin: 0 3px 0 8px;
+}
+.lg.sq {
+  border-radius: 2px;
+  background: none;
+  border: 2px solid var(--parent);
+  width: 12px;
+  height: 12px;
+}
+.lg.ring {
+  background: var(--accent);
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin: 18px 0 6px;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+}
+button.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 12px;
+  padding: 13px 34px;
+  font-weight: 650;
+  font-size: 1.05rem;
+  min-width: 200px;
+}
+button.primary:hover {
+  filter: brightness(1.08);
+}
+button.primary:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.act {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  max-width: 230px;
+}
+.act small {
+  text-align: center;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.actions {
+  align-items: flex-start;
+}
+.actions button.ghost {
+  padding: 12px 22px;
+  font-size: 1rem;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+details.settings {
+  margin-top: 22px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 4px 16px;
+}
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  padding: 6px 0 14px;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin: 0;
+  padding: 8px 12px 10px;
+}
+legend {
+  padding: 0 6px;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.92rem;
+}
+select {
+  background: var(--panel2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 6px;
+  font: inherit;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 0;
+  font-size: 0.92rem;
+}
+
+/* vertical fretboard svg */
+.fret-line {
+  stroke: #5a6475;
+  stroke-width: 1.3;
+}
+.nut {
+  stroke: #c9ccd2;
+  stroke-width: 5;
+}
+.str {
+  stroke: #8d97a8;
+}
+.inlay {
+  fill: #2c3342;
+}
+.fnum {
+  fill: #7d8696;
+  font-size: 12px;
+  text-anchor: end;
+  dominant-baseline: central;
+}
+.slab {
+  fill: #7d8696;
+  font-size: 13px;
+  text-anchor: middle;
+}
+.n-root {
+  fill: var(--accent);
+}
+.n-chord {
+  fill: var(--chord);
+}
+.n-seventh {
+  fill: var(--seventh);
+}
+.n-scale {
+  fill: #2f3748;
+  stroke: #7d8aa3;
+  stroke-width: 1.2;
+}
+.n-dim {
+  fill: var(--dim);
+}
+.ring {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+.pbox {
+  fill: none;
+  stroke: var(--parent);
+  stroke-width: 2.6;
+}
+.nlab {
+  font-size: 12.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: #fff;
+}
+.nlab.dark {
+  fill: var(--accent-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><span class="counter" id="counter"></span></span></h1>
+
+  <div class="stage" id="stage">
+    <div class="scene">
+      <div class="card" id="card">
+        <section class="face front" id="front" aria-live="polite"></section>
+        <section class="face back" id="back" aria-hidden="true"></section>
+      </div>
+    </div>
+    <aside class="heard" id="heard" hidden aria-label="Notes heard">
+      <div class="harrow" id="harrow" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><path d="M50 4 L94 52 H66 V96 H34 V52 H6 Z"/></svg></div>
+      <div class="hhead"><span>Heard</span><span id="hcount"></span></div>
+      <div class="hnow">Now: <b id="hearNow">—</b></div>
+      <div class="hdiagram" id="hdiagram"></div>
+      <div class="hoff" id="hoff"></div>
+    </aside>
+  </div>
+
+  <div class="metro" id="metro" aria-label="Metronome">
+    <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
+    <span id="metroText"></span>
+    <button class="ghost" id="metroBtn" type="button">Start</button>
+  </div>
+
+  <div class="listen" id="listen" aria-label="Listening">
+    <button class="ghost" id="listenBtn" type="button">Listen</button>
+    <div class="ldots" id="ldots" aria-hidden="true"></div>
+    <span id="listenMsg" aria-live="polite"></span>
+  </div>
+
+  <div class="actions">
+    <div class="act">
+      <button class="primary" id="go" type="button">Flip card</button>
+      <small id="goKey"></small>
+    </div>
+    <div class="act">
+      <button class="ghost" id="newBtn" type="button">New card</button>
+      <small id="newKey"></small>
+    </div>
+  </div>
+
+  <details class="settings">
+    <summary>Settings</summary>
+    <div class="grid">
+      <fieldset><legend>Card types</legend><div id="typeBoxes"></div></fieldset>
+      <fieldset><legend>Modes</legend><div id="modeBoxes"></div></fieldset>
+      <fieldset><legend>Reference</legend>
+        <button class="ghost" id="sheetBtn" type="button">Print reference sheet…</button>
+        <button class="ghost" id="cardsBtn" type="button" style="margin-top:6px">Print flash cards…</button>
+        <div class="sub" style="margin-top:6px">The reference sheet shows all modes and chord shapes in a generic movable position. The flash cards print double-sided, 16 to a sheet.</div></fieldset>
+      <fieldset><legend>Listening</legend>
+        <label><input type="checkbox" id="listenOn"> Listen to my playing on scale, parent-root, mode-root and chord cards (microphone)</label>
+        <label><input type="checkbox" id="listenChords"> Triad and 4-part chord cards: pluck the strings one at a time, low E to high e</label>
+        <label><input type="checkbox" id="checkMuted"> Chord cards: pluck all six strings and check that the muted ones sound muted</label>
+        <label><input type="checkbox" id="allRoots"> Parent-root and mode-root cards: require every one of them in the scale to be found</label>
+        <label><input type="checkbox" id="bothWays"> Require the scale up and down</label>
+        <label><input type="checkbox" id="repeatTop"> Up and down: play the top note twice when turning around</label>
+        <label><input type="checkbox" id="skipBuzz"> Buzz and restart if I skip a note and carry on</label>
+        <label><input type="checkbox" id="restartTone"> Play a tone when listening restarts (new card or starting over)</label>
+        <label><input type="checkbox" id="autoFlip"> Flip the card when played correctly</label>
+        <div class="sub" style="margin-top:6px">Stays on this device. Checked against your primary (chart) fingering. Play one note at a time (on a chord card, pluck the strings one after another, low E first, and let them ring). On a parent-root or mode-root card, play the note at the pitch it has within the scale (the one before the root or past the top does not count). Use headphones if the metronome is on.</div>
+      </fieldset>
+      <fieldset><legend>Root range (low E string)</legend>
+        <div class="row"><span>Lowest starting fret</span><select id="fretMin"></select></div>
+        <div class="row"><span>Highest starting fret</span><select id="fretMax"></select></div>
+        <div class="legend" style="margin:4px 0 0">Supports up to a 24-fret neck, so the highest starting fret is 19 (the scale box spans 5 frets). If a note can be played at more than one fret in this range, the card optionally says lower / higher.</div>
+      </fieldset>
+      <fieldset><legend>Fretboard</legend>
+        <div class="row"><span>Labels</span>
+          <select id="labelMode">
+            <option value="notes">Note names</option>
+            <option value="degrees">Scale degrees</option>
+            <option value="fingers">Finger numbers</option>
+          </select></div>
+        <label><input type="checkbox" id="metroOn"> Metronome on scale cards (80–140 BPM, 4/4)</label>
+        <div class="row"><span>Metronome volume</span><input type="range" id="metroVol" min="0.1" max="1" step="0.05" style="width:110px"></div>
+        <label><input type="checkbox" id="showFing"> Show fingering (small number on each note)</label>
+        <label><input type="checkbox" id="showAlt"> Show alternative pattern</label>
+        <label><input type="checkbox" id="swapAlt"> Swap the two: play (and be checked against) the alternative pattern, with your chart as the alternative</label>
+        <label><input type="checkbox" id="showFret"> Show root fret on card front</label>
+        <label><input type="checkbox" id="showPos"> Also say "lower / higher position" in words (the octave number is always shown)</label>
+      </fieldset>
+    </div>
+    <div class="resetrow"><button type="button" id="resetBtn">Reset defaults</button></div>
+  </details>
+</main>
+
+  <div id="tunerOverlay" hidden role="dialog" aria-modal="true" aria-label="Tuner">
+    <div class="tbox">
+      <div class="thead"><b>Tuner</b></div>
+      <div class="tnote"><span id="tNote">–</span><sup id="tOct"></sup></div>
+      <div class="tread"><span id="tCents">Pluck a string</span><span id="tHz"></span></div>
+      <div class="tmeter" id="tMeter"><div class="tzone"></div><div class="tneedle" id="tNeedle"></div></div>
+      <div class="tscale"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+      <div class="tstatus" id="tStatus" aria-live="polite">Listening… pluck a string.</div>
+      <div class="tstrings" id="tStrings"></div>
+      <div class="tnote2">Tap a string to hear its pitch.</div>
+      <div class="trow">
+        <label>Tuning <select id="tTuning"></select></label>
+        <label>A4 <select id="tRef"></select></label>
+      </div>
+      <button class="primary" id="tunerClose" type="button">Close</button>
+      <small class="tkey" id="tunerKey"></small>
+    </div>
+  </div>
+
+  <div id="cardsOverlay" hidden>
+    <div class="bar"><button class="primary" id="cardsPrint" type="button">Print</button>
+      <button class="ghost" id="cardsClose" type="button">Close</button>
+      <label><input type="checkbox" data-deck="parent" checked> Major parent root</label>
+      <label><input type="checkbox" data-deck="chords" checked> Associated chords</label>
+      <label><input type="checkbox" data-deck="name" checked> Name the mode</label>
+      <label><input type="checkbox" data-deck="scale" checked> Scale</label>
+      <span>Letter, portrait, 16 portrait cards per sheet (4 × 4). Print double-sided, flip on the long edge: each page of fronts is followed by its page of backs. Each card type starts on a new sheet, so any selection can be printed or reprinted later and still line up.</span></div>
+    <div id="cardpages"></div>
+  </div>
+
+  <div id="helpOverlay" hidden>
+    <div class="helpbox" id="helpBox"></div>
+  </div>
+
+  <div id="sheetOverlay" hidden>
+    <div class="bar"><button class="primary" id="sheetPrint" type="button">Print</button>
+      <button class="ghost" id="sheetClose" type="button">Close</button>
+      <span>Letter paper, portrait. Shapes are movable: slide each one so the circled note sits on your root.</span></div>
+    <div class="sheet" id="sheet"></div>
+  </div>
+
+
+<script>
+/*
+ * Fretboard Flash Cards: a single-file, offline guitar practice tool.
+ *
+ * Layout of this script:
+ *   1. Music data and pure logic (between the LOGIC-START / LOGIC-END markers; no DOM access,
+ *      so it can be loaded and tested in Node on its own)
+ *        modes, spelling, scale patterns, chord shapes, pitch detection, tunings
+ *   2. Settings (saved in localStorage)
+ *   3. Cards: picking, rendering the front/back, fretboard and chord diagrams
+ *   4. Metronome
+ *   5. Printable reference sheet
+ *   6. Listening: microphone scale checking and the "Heard" panel
+ *   7. Tuner
+ *   8. Reset and start-up
+ *
+ * Fretboard coordinates: strings are numbered 0-5 from low E to high e, and a note is
+ * { s: string, fret: fret }. Patterns are stored as fret offsets from the root fret.
+ */
+
+// ==LOGIC-START==
+const LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const NAT = [0, 2, 4, 5, 7, 9, 11];
+const MAJOR = [0, 2, 4, 5, 7, 9, 11];
+const ROOT_NAMES = {
+  0: ['C'],
+  1: ['D♭', 'C♯'],
+  2: ['D'],
+  3: ['E♭', 'D♯'],
+  4: ['E'],
+  5: ['F'],
+  6: ['F♯', 'G♭'],
+  7: ['G'],
+  8: ['A♭', 'G♯'],
+  9: ['A'],
+  10: ['B♭', 'A♯'],
+  11: ['B'],
+};
+const OPEN = [40, 45, 50, 55, 59, 64]; // E A D G B e (MIDI)
+// Listening shortcuts: two high notes that scale and chord cards almost never ask for. D♭6 means
+// "forward" (front: turn the card over; back: new card) and C6 means "back" (back: turn it over
+// again to play it again; on the front there is nothing to go back to).
+const BACK_CARD_NOTE = 84; // C6: high e string, fret 20
+const FORWARD_CARD_NOTE = 85; // D♭6: high e string, fret 21
+const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
+
+// Fret offsets from the root fret (low E string), per string low E -> high e.
+// Transcribed from the hand-drawn "Major Scale Modes" chart: every scale note in the
+// 5-fret box starting at the root fret, with the B-string/G-string duplicate pitch shown once.
+const PATTERNS = [
+  /* Ionian     */ [
+    [0, 2, 4],
+    [0, 2, 4],
+    [1, 2, 4],
+    [1, 2, 4],
+    [2, 4],
+    [0, 2, 4],
+  ],
+  /* Dorian     */ [
+    [0, 2, 3],
+    [0, 2, 4],
+    [0, 2, 4],
+    [0, 2],
+    [0, 2, 3],
+    [0, 2, 3],
+  ],
+  /* Phrygian   */ [
+    [0, 1, 3],
+    [0, 2, 3],
+    [0, 2, 3],
+    [0, 2],
+    [0, 1, 3],
+    [0, 1, 3],
+  ],
+  /* Lydian     */ [
+    [0, 2, 4],
+    [1, 2, 4],
+    [1, 2, 4],
+    [1, 3, 4],
+    [2, 4],
+    [0, 2, 4],
+  ],
+  /* Mixolydian */ [
+    [0, 2, 4],
+    [0, 2, 4],
+    [0, 2, 4],
+    [1, 2],
+    [0, 2, 3],
+    [0, 2, 4],
+  ],
+  /* Aeolian    */ [
+    [0, 2, 3],
+    [0, 2, 3],
+    [0, 2, 4],
+    [0, 2],
+    [0, 1, 3],
+    [0, 2, 3],
+  ],
+  /* Locrian    */ [
+    [0, 1, 3],
+    [0, 1, 3],
+    [0, 2, 3],
+    [0, 2, 3],
+    [1, 3],
+    [0, 1, 3],
+  ],
+];
+// Finger numbers written on the chart: fret offset -> finger
+const FINGERS = [
+  { 0: 1, 1: 1, 2: 2, 4: 4 },
+  { 0: 1, 2: 3, 3: 4, 4: 4 },
+  { 0: 1, 1: 2, 2: 3, 3: 4 },
+  { 0: 1, 1: 1, 2: 2, 3: 3, 4: 4 },
+  { 0: 1, 1: 2, 2: 3, 3: 4, 4: 4 },
+  { 0: 1, 1: 2, 2: 3, 3: 4, 4: 4 },
+  { 0: 1, 1: 2, 2: 3, 3: 4 },
+];
+
+const MODES = [
+  { name: 'Ionian', num: 'I', iv: [0, 2, 4, 5, 7, 9, 11], triad: 'Major', tetrad: 'Maj7' },
+  { name: 'Dorian', num: 'II', iv: [0, 2, 3, 5, 7, 9, 10], triad: 'minor', tetrad: 'min7' },
+  { name: 'Phrygian', num: 'III', iv: [0, 1, 3, 5, 7, 8, 10], triad: 'minor', tetrad: 'min7' },
+  { name: 'Lydian', num: 'IV', iv: [0, 2, 4, 6, 7, 9, 11], triad: 'Major', tetrad: 'Maj7' },
+  { name: 'Mixolydian', num: 'V', iv: [0, 2, 4, 5, 7, 9, 10], triad: 'Major', tetrad: 'Dom7' },
+  { name: 'Aeolian', num: 'VI', iv: [0, 2, 3, 5, 7, 8, 10], triad: 'minor', tetrad: 'min7' },
+  {
+    name: 'Locrian',
+    num: 'VII',
+    iv: [0, 1, 3, 5, 6, 8, 10],
+    triad: 'diminished',
+    tetrad: 'min7♭5',
+  },
+];
+const TRIADS = {
+  Major: { formula: 'Maj 3 + min 3', sym: '' },
+  minor: { formula: 'min 3 + Maj 3', sym: 'm' },
+  diminished: { formula: 'min 3 + min 3', sym: 'dim' },
+};
+const TETRADS = {
+  Maj7: { formula: 'Maj 3 + min 3 + Maj 3', sym: 'maj7' },
+  min7: { formula: 'min 3 + Maj 3 + min 3', sym: 'm7' },
+  Dom7: { formula: 'Maj 3 + min 3 + min 3', sym: '7' },
+  'min7♭5': { formula: 'min 3 + min 3 + Maj 3', sym: 'm7♭5' },
+};
+const TYPES = {
+  scale: { label: 'Scale', task: 'Play the scale' },
+  triad: { label: 'Triad', task: 'Name and play the associated triad' },
+  tetrad: { label: '4-part chord', task: 'Name and play the associated 4-part chord' },
+  parent: { label: 'Major parent root', task: 'Name and find the major parent root' },
+  roots: { label: 'Mode roots', task: 'Find the mode root in the scale' },
+};
+const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+
+function accStr(a) {
+  return a === 0
+    ? ''
+    : a === 1
+      ? '♯'
+      : a === -1
+        ? '♭'
+        : a === 2
+          ? '𝄪'
+          : a === -2
+            ? '𝄫'
+            : a > 0
+              ? '♯'.repeat(a)
+              : '♭'.repeat(-a);
+}
+function spellFrom(rootName, iv) {
+  const li = LET.indexOf(rootName[0]);
+  const ra = rootName[1] === '♯' ? 1 : rootName[1] === '♭' ? -1 : 0;
+  const rootPc = (NAT[li] + ra + 12) % 12;
+  let cost = 0;
+  const names = [];
+  for (let i = 0; i < 7; i++) {
+    const l = (li + i) % 7;
+    const pc = (rootPc + iv[i]) % 12;
+    let d = (pc - NAT[l] + 12) % 12;
+    if (d > 6) d -= 12;
+    cost += Math.abs(d) > 1 ? 10 : Math.abs(d);
+    names.push(LET[l] + accStr(d));
+  }
+  return { names, cost };
+}
+function bestSpelling(pc, iv) {
+  let best = null;
+  for (const rn of ROOT_NAMES[pc]) {
+    const r = spellFrom(rn, iv);
+    if (!best || r.cost < best.cost) best = { rootName: rn, names: r.names, cost: r.cost };
+  }
+  return best;
+}
+function degLabel(mode, i) {
+  const d = mode.iv[i] - MAJOR[i];
+  return (d === -1 ? '♭' : d === 1 ? '♯' : '') + (i + 1);
+}
+function buildPattern(modeIdx, rootFret) {
+  const mode = MODES[modeIdx];
+  const rootPc = (4 + rootFret) % 12;
+  const parentPc = (((rootPc - MAJOR[modeIdx]) % 12) + 12) % 12;
+  const notes = [];
+  PATTERNS[modeIdx].forEach((offs, s) =>
+    offs.forEach(o => {
+      const fret = rootFret + o;
+      const pc = (OPEN[s] + fret) % 12;
+      const deg = mode.iv.findIndex(v => (rootPc + v) % 12 === pc);
+      notes.push({
+        s,
+        off: o,
+        fret,
+        pc,
+        deg,
+        finger: FINGERS[modeIdx][o],
+        parent: pc === parentPc,
+      });
+    })
+  );
+  return notes;
+}
+// Alternative: the "6-2" position (string-finger naming: root on the 6th string under the 2nd finger).
+// The hand is anchored with the index on the fret just below the root; the pattern is every scale
+// note from that index fret to one fret past the pinky (root-1 .. root+3). On the low E string only
+// notes from the root upward are used. Ionian in G (root fret 3): E 3,5 / A 2,3,5 / D 2,4,5 /
+// G 2,4,5 / B 3,5 / e 2,3,5. Offsets are relative to the root fret and the same for every root.
+function altOffsets(modeIdx) {
+  const iv = MODES[modeIdx].iv;
+  const out = [];
+  for (let s = 0; s < 6; s++)
+    for (let o = -1; o <= 3; o++) {
+      if (s === 0 && o < 0) continue;
+      const rel = (((OPEN[s] + o - 40) % 12) + 12) % 12; // semitones above the root
+      const deg = iv.indexOf(rel);
+      if (deg >= 0) out.push({ s, off: o, deg });
+    }
+  return out;
+}
+const ALT_OFFS = MODES.map((_, i) => altOffsets(i));
+// Fingering: one finger per fret from the anchored index fret p (index p, middle p+1, ring p+2,
+// pinky p+3). A string never uses the same finger twice: where it would (for example frets p+3 and
+// p+4 together) the hand shifts up one fret on that string, giving the familiar 1-3-4. The pinky may
+// stretch one fret (p+4) when nothing else on the string needs it.
+function assignFingers(notes, p0) {
+  const byString = {};
+  notes.forEach(n => (byString[n.s] = byString[n.s] || []).push(n));
+  Object.values(byString).forEach(row => {
+    const frets = row.map(n => n.fret);
+    let fingers = null;
+    for (const p of [p0, p0 + 1, p0 + 2]) {
+      // strict: every note lands on its own finger 1-4
+      const f = frets.map(x => x - p + 1);
+      if (f.every(v => v >= 1 && v <= 4)) {
+        fingers = f;
+        break;
+      }
+    }
+    if (!fingers) {
+      // allow one pinky stretch to p+4
+      const f = frets.map(x => x - p0 + 1);
+      if (f.every(v => v >= 1 && v <= 5) && f.filter(v => v >= 4).length === 1)
+        fingers = f.map(v => Math.min(v, 4));
+    }
+    if (!fingers) fingers = frets.map(x => Math.max(1, Math.min(4, x - Math.min(...frets) + 1)));
+    row.forEach((n, k) => {
+      n.finger = fingers[k];
+    });
+  });
+}
+function buildAlt(modeIdx, rootFret) {
+  const rootPc = (4 + rootFret) % 12;
+  const parentPc = (((rootPc - MAJOR[modeIdx]) % 12) + 12) % 12;
+  const minOff = Math.min(...ALT_OFFS[modeIdx].map(n => n.off));
+  const up = rootFret + minOff < 0; // would need fret -1: use the 12th-fret octave
+  const base = rootFret + (up ? 12 : 0);
+  const notes = ALT_OFFS[modeIdx].map(n => {
+    const fret = base + n.off;
+    const pc = (OPEN[n.s] + fret) % 12;
+    return { s: n.s, fret, deg: n.deg, pc, parent: pc === parentPc, finger: 0 };
+  });
+  assignFingers(notes, base - 1);
+  const lo = Math.min(...notes.map(n => n.fret));
+  const hi = Math.max(...notes.map(n => n.fret));
+  return { notes, up, lo, hi };
+}
+function makeCard(modeIdx, rootFret, type) {
+  const mode = MODES[modeIdx];
+  const rootPc = (4 + rootFret) % 12;
+  const sp = bestSpelling(rootPc, mode.iv);
+  const parentIdx = (7 - modeIdx) % 7;
+  return {
+    mode,
+    modeIdx,
+    rootFret,
+    type,
+    rootName: sp.rootName,
+    names: sp.names,
+    parentIdx,
+    parentName: sp.names[parentIdx],
+    parentScale: [0, 1, 2, 3, 4, 5, 6].map(i => sp.names[(parentIdx + i) % 7]),
+    pattern: buildPattern(modeIdx, rootFret),
+    alt: buildAlt(modeIdx, rootFret),
+    // fret range of the primary diagram, and where the secondary one starts
+    patLo: rootFret,
+    patHi: rootFret + 4,
+  };
+}
+// ---------------------------------------------------------------------------
+// Chord shapes (transcribed from ChordShapes_MajorMinor.pdf and ChordShapes_7ths.pdf)
+// ---------------------------------------------------------------------------
+// Each note: [string 0-5 (E A D G B e), fret offset from the root fret, finger, optional?]
+// rs = the string the root is on. Strings not listed are muted.
+const SHAPES = {
+  triad: {
+    Major: [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 1],
+          [1, 2, 3],
+          [2, 2, 4],
+          [3, 1, 2],
+          [4, 0, 1],
+          [5, 0, 1],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 2, 3],
+          [3, 2, 3],
+          [4, 2, 3],
+          [5, 0, 1],
+        ],
+      },
+    ],
+    minor: [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 1],
+          [1, 2, 3],
+          [2, 2, 4],
+          [3, 0, 1],
+          [4, 0, 1],
+          [5, 0, 1],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 2, 3],
+          [3, 2, 4],
+          [4, 1, 2],
+          [5, 0, 1],
+        ],
+      },
+    ],
+    diminished: [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 2],
+          [1, 1, 4],
+          [3, 0, 3],
+          [4, -1, 1],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 1, 2],
+          [3, 2, 4],
+          [4, 1, 3],
+        ],
+      },
+      {
+        name: 'Root on D',
+        rs: 2,
+        notes: [
+          [2, 0, 1],
+          [3, 1, 2],
+          [4, 3, 4],
+          [5, 1, 3],
+        ],
+      },
+    ],
+  },
+  tetrad: {
+    Maj7: [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 1],
+          [2, 1, 3],
+          [3, 1, 4],
+          [4, 0, 2],
+          [5, -1, 1, true],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 2, 3],
+          [3, 1, 2],
+          [4, 2, 4],
+          [5, 0, 1],
+        ],
+      },
+      {
+        name: 'Root on D',
+        rs: 2,
+        notes: [
+          [2, 0, 1],
+          [3, 2, 3],
+          [4, 2, 3],
+          [5, 2, 3],
+        ],
+      },
+    ],
+    Dom7: [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 1],
+          [2, 0, 2],
+          [3, 1, 4],
+          [4, 0, 3],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 2, 3],
+          [3, 0, 1],
+          [4, 2, 4],
+          [5, 0, 1],
+        ],
+      },
+      {
+        name: 'Root on D',
+        rs: 2,
+        notes: [
+          [2, 0, 1],
+          [3, 2, 3],
+          [4, 1, 2],
+          [5, 2, 4],
+        ],
+      },
+      {
+        name: 'Root on E · alt',
+        rs: 0,
+        notes: [
+          [0, 0, 1],
+          [1, 2, 3],
+          [2, 0, 1],
+          [3, 1, 2],
+          [4, 0, 1],
+          [5, 0, 1],
+        ],
+      },
+    ],
+    min7: [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 2],
+          [2, 0, 3],
+          [3, 0, 3],
+          [4, 0, 3],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 2, 3],
+          [3, 0, 1],
+          [4, 1, 2],
+          [5, 0, 1],
+        ],
+      },
+      {
+        name: 'Root on D',
+        rs: 2,
+        notes: [
+          [2, 0, 1],
+          [3, 2, 4],
+          [4, 1, 2],
+          [5, 1, 3],
+        ],
+      },
+      {
+        name: 'Root on E · alt',
+        rs: 0,
+        notes: [
+          [0, 0, 1],
+          [1, 2, 3],
+          [2, 0, 1],
+          [3, 0, 1],
+          [4, 0, 1],
+          [5, 0, 1],
+        ],
+      },
+    ],
+    'min7♭5': [
+      {
+        name: 'Root on E',
+        rs: 0,
+        notes: [
+          [0, 0, 2],
+          [2, 0, 3],
+          [3, 0, 4],
+          [4, -1, 1],
+        ],
+      },
+      {
+        name: 'Root on A',
+        rs: 1,
+        notes: [
+          [1, 0, 1],
+          [2, 1, 3],
+          [3, 0, 2],
+          [4, 1, 4],
+        ],
+      },
+      {
+        name: 'Root on D',
+        rs: 2,
+        notes: [
+          [2, 0, 1],
+          [3, 1, 3],
+          [4, 1, 3],
+          [5, 1, 3],
+        ],
+      },
+    ],
+  },
+};
+// Put a shape on the neck: the root fret is the one nearest the card's root fret that keeps every
+// required note on the fretboard (optional notes that would fall below the nut are dropped).
+function placeShape(shape, modeIdx, rootFret) {
+  const mode = MODES[modeIdx];
+  const rootPc = (4 + rootFret) % 12;
+  const f0 = (((rootPc - OPEN[shape.rs]) % 12) + 12) % 12;
+  let best = null;
+  for (const c of [f0, f0 + 12]) {
+    if (shape.notes.some(n => !n[3] && c + n[1] < 0)) continue;
+    if (shape.notes.some(n => c + n[1] > 22)) continue;
+    if (best === null || Math.abs(c - rootFret) < Math.abs(best - rootFret)) best = c;
+  }
+  if (best === null) best = f0 + 12;
+  const notes = shape.notes
+    .filter(n => best + n[1] >= 0)
+    .map(n => {
+      const fret = best + n[1];
+      const pc = (OPEN[n[0]] + fret) % 12;
+      const deg = mode.iv.findIndex(v => (rootPc + v) % 12 === pc);
+      return { s: n[0], fret, finger: n[2], opt: !!n[3], pc, deg };
+    });
+  return {
+    name: shape.name,
+    rootFret: best,
+    notes,
+    lo: Math.min(...notes.map(n => n.fret)),
+    hi: Math.max(...notes.map(n => n.fret)),
+  };
+}
+// The ways a chord can be played for a card: every shape for the chord quality, placed near the
+// card's root and an octave above it. Each candidate lists its sounding notes from the lowest
+// string up, as MIDI pitches (m); opt marks the optional notes.
+// The shape a chord card asks for, placed on the neck, and what each string should do from the low E
+// to the high e: a note to play (optional ones may also be left muted) or a string to keep muted.
+function chordPlan(c) {
+  const quality = c.type === 'triad' ? c.mode.triad : c.mode.tetrad;
+  const shapes = SHAPES[c.type][quality];
+  const shape = shapes[(c.pick || 0) % shapes.length];
+  const placed = placeShape(shape, c.modeIdx, c.rootFret);
+  const plan = [0, 1, 2, 3, 4, 5].map(sIdx => {
+    const n = placed.notes.find(x => x.s === sIdx);
+    return n
+      ? { s: sIdx, kind: 'note', fret: n.fret, m: OPEN[sIdx] + n.fret, opt: n.opt }
+      : { s: sIdx, kind: 'mute' };
+  });
+  return { shape, placed, plan };
+}
+
+// ---------------------------------------------------------------------------
+// Listening: pitch detection (YIN) and the notes a scale should produce
+// ---------------------------------------------------------------------------
+// YIN (de Cheveigne & Kawahara, 2002): difference function, cumulative mean normalisation,
+// absolute threshold, parabolic interpolation. Returns {freq, clarity} or null.
+function yin(x, sr, fmin, fmax, thresh) {
+  fmin = fmin || 75;
+  fmax = fmax || 1400;
+  thresh = thresh || 0.12;
+  const W = x.length >> 1;
+  const tauMax = Math.min(W - 1, Math.floor(sr / fmin));
+  const tauMin = Math.max(2, Math.floor(sr / fmax));
+  const dp = new Float32Array(tauMax + 2);
+  const d = new Float32Array(tauMax + 2);
+  let run = 0;
+  dp[0] = 1;
+  for (let tau = 1; tau <= tauMax; tau++) {
+    let sum = 0;
+    for (let j = 0; j < W; j++) {
+      const df = x[j] - x[j + tau];
+      sum += df * df;
+    }
+    d[tau] = sum;
+    run += sum;
+    dp[tau] = run > 0 ? (sum * tau) / run : 1;
+  }
+  let tau = -1;
+  for (let t = tauMin; t <= tauMax; t++) {
+    if (dp[t] < thresh) {
+      while (t + 1 <= tauMax && dp[t + 1] < dp[t]) t++;
+      tau = t;
+      break;
+    }
+  }
+  if (tau < 0) {
+    // no dip under the threshold: take the deepest one
+    let best = tauMin;
+    for (let t = tauMin; t <= tauMax; t++) if (dp[t] < dp[best]) best = t;
+    if (dp[best] > 0.3) return null;
+    tau = best;
+  }
+  let t0 = tau;
+  if (tau > 1 && tau < tauMax) {
+    const a = dp[tau - 1];
+    const b = dp[tau];
+    const c = dp[tau + 1];
+    const den = a - 2 * b + c;
+    if (den !== 0) t0 = tau + (a - c) / (2 * den);
+  }
+  // How periodic is the signal at the period of another pitch? 0 = perfectly, about 1 = not at all.
+  const at = f => {
+    const lag = sr / f;
+    const lo = Math.max(tauMin, Math.floor(lag * 0.97));
+    const hi = Math.min(tauMax, Math.ceil(lag * 1.03));
+    let best = Infinity;
+    for (let t = lo; t <= hi; t++) best = Math.min(best, dp[t]);
+    return best;
+  };
+  return { freq: sr / t0, clarity: 1 - dp[tau], at };
+}
+// How strong the sound is at one pitch (a Goertzel filter over a Hann-windowed buffer), taking the
+// best of three frequencies within 1% so a slightly out-of-tune string still counts.
+const hannCache = {};
+function toneAmp(x, sr, freq) {
+  let hann = hannCache[x.length];
+  if (!hann) {
+    hann = hannCache[x.length] = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++)
+      hann[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (x.length - 1));
+  }
+  let best = 0;
+  for (const k of [0.99, 1, 1.01]) {
+    const w = (2 * Math.PI * freq * k) / sr;
+    const c = 2 * Math.cos(w);
+    let s1 = 0;
+    let s2 = 0;
+    for (let i = 0; i < x.length; i++) {
+      const s = x[i] * hann[i] + c * s1 - s2;
+      s2 = s1;
+      s1 = s;
+    }
+    best = Math.max(best, Math.sqrt(s1 * s1 + s2 * s2 - c * s1 * s2));
+  }
+  return best / x.length;
+}
+// Plucks. A note's score is the growth of its first four harmonics since just before the pluck,
+// the lower ones counting for more, so that a note beats the octave above it (which lacks its
+// fundamental) and the octave below it (which lacks half of its own harmonics).
+const PLUCK_WEIGHTS = [1, 0.85, 0.7, 0.55];
+const PLUCK_MIN_EXPECTED = 0.0012; // growth needed to take a sound for the note being waited for
+const PLUCK_MIN_SCORE = 0.02; // and for some other note
+const PLUCK_LOW = 36; // the lowest and highest pitches listened for: C2 to F6
+const PLUCK_PITCHES = 54;
+// Like toneAmp, but over a wider range (about 45 cents either side) so a guitar that is not quite in
+// tune is still found; which of two neighbouring semitones it is gets settled by the pitch detector.
+function toneAmpWide(x, sr, freq) {
+  let hann = hannCache[x.length];
+  if (!hann) {
+    hann = hannCache[x.length] = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++)
+      hann[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (x.length - 1));
+  }
+  let best = 0;
+  for (const k of [0.974, 0.987, 1, 1.013, 1.026]) {
+    const w = (2 * Math.PI * freq * k) / sr;
+    const c = 2 * Math.cos(w);
+    let s1 = 0;
+    let s2 = 0;
+    for (let i = 0; i < x.length; i++) {
+      const s = x[i] * hann[i] + c * s1 - s2;
+      s2 = s1;
+      s1 = s;
+    }
+    best = Math.max(best, Math.sqrt(s1 * s1 + s2 * s2 - c * s1 * s2));
+  }
+  return best / x.length;
+}
+// The strength of one exact frequency in a buffer (Goertzel over a Hann window).
+function toneAt(x, sr, freq) {
+  let hann = hannCache[x.length];
+  if (!hann) {
+    hann = hannCache[x.length] = new Float32Array(x.length);
+    for (let i = 0; i < x.length; i++)
+      hann[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (x.length - 1));
+  }
+  const w = (2 * Math.PI * freq) / sr;
+  const c = 2 * Math.cos(w);
+  let s1 = 0;
+  let s2 = 0;
+  for (let i = 0; i < x.length; i++) {
+    const s = x[i] * hann[i] + c * s1 - s2;
+    s2 = s1;
+    s1 = s;
+  }
+  return Math.sqrt(s1 * s1 + s2 * s2 - c * s1 * s2) / x.length;
+}
+// A note this many semitones (frets) or more past the expected one counts as a skipped note.
+const MIN_SKIP_SEMITONES = 3;
+const freqToMidi = (f, a4) => 69 + 12 * Math.log2(f / (a4 || 440));
+const SHARP_NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+// The pitches (MIDI numbers) of a pattern, lowest to highest, each once. Two strings can give the
+// same pitch at the edge of a box, and the microphone cannot tell which one you used.
+function scaleSeq(notes) {
+  return [...new Set(notes.map(n => OPEN[n.s] + n.fret))].sort((a, b) => a - b);
+}
+// ---------------------------------------------------------------------------
+// Tuner
+// ---------------------------------------------------------------------------
+const TUNINGS = {
+  standard: {
+    name: 'Standard · E A D G B e',
+    midi: [40, 45, 50, 55, 59, 64],
+    labels: ['E', 'A', 'D', 'G', 'B', 'e'],
+  },
+  dropD: {
+    name: 'Drop D · D A D G B e',
+    midi: [38, 45, 50, 55, 59, 64],
+    labels: ['D', 'A', 'D', 'G', 'B', 'e'],
+  },
+  halfDown: {
+    name: 'Half step down · E♭ A♭ D♭ G♭ B♭ e♭',
+    midi: [39, 44, 49, 54, 58, 63],
+    labels: ['E♭', 'A♭', 'D♭', 'G♭', 'B♭', 'e♭'],
+  },
+  wholeDown: {
+    name: 'Whole step down · D G C F A d',
+    midi: [38, 43, 48, 53, 57, 62],
+    labels: ['D', 'G', 'C', 'F', 'A', 'd'],
+  },
+  dadgad: {
+    name: 'DADGAD',
+    midi: [38, 45, 50, 55, 57, 62],
+    labels: ['D', 'A', 'D', 'G', 'A', 'd'],
+  },
+  chromatic: { name: 'Chromatic (any note)', midi: null, labels: null },
+};
+// Which string (or note) is being tuned, and how many cents off it is. A string is only chosen if the
+// pitch is within four semitones of it; otherwise the reading falls back to the nearest note.
+function tunerRead(midiF, tuning) {
+  if (tuning) {
+    let best = 0;
+    tuning.forEach((t, i) => {
+      if (Math.abs(midiF - t) < Math.abs(midiF - tuning[best])) best = i;
+    });
+    if (Math.abs(midiF - tuning[best]) <= 4)
+      return { idx: best, midi: tuning[best], cents: (midiF - tuning[best]) * 100 };
+  }
+  const m = Math.round(midiF);
+  return { idx: -1, midi: m, cents: (midiF - m) * 100 };
+}
+// Root frets (on the low E string) allowed for a mode within [lo,hi]: the chart pattern and its
+// alternative must both fit on a 24-fret neck.
+const NECK = 24;
+const MAX_START = 19; // a scale box spans 5 frets, so on a 24-fret neck 19 is the highest sensible starting fret
+function validRoots(modeIdx, lo, hi) {
+  const out = [];
+  for (let f = lo; f <= hi; f++) {
+    const c = { pattern: buildPattern(modeIdx, f), alt: buildAlt(modeIdx, f) };
+    if (Math.max(...c.pattern.map(n => n.fret)) > NECK) continue;
+    if (c.alt.hi > NECK) continue;
+    out.push(f);
+  }
+  return out;
+}
+// Spoiler-free hint when the same note could be played at more than one of the allowed frets.
+function positionTag(frets, f) {
+  const same = frets.filter(x => (x - f) % 12 === 0).sort((a, b) => a - b);
+  if (same.length < 2) return '';
+  const i = same.indexOf(f);
+  if (i === 0) return '↓ lower position';
+  if (i === same.length - 1) return '↑ higher position';
+  return '↕ middle position';
+}
+// ==LOGIC-END==
+
+// ---------------------------------------------------------------------------
+// settings
+// ---------------------------------------------------------------------------
+const KEY = 'fretFlash.v2';
+const defaults = {
+  types: { scale: true, triad: true, tetrad: true, parent: true, roots: true },
+  modes: MODES.map(() => true),
+  labels: 'notes',
+  showFret: false,
+  showPos: false,
+  showAlt: true,
+  swapAlt: false,
+  showFing: true,
+  metro: false,
+  metroVol: 0.6,
+  listen: false,
+  listenChords: true,
+  checkMuted: true,
+  allRoots: true,
+  autoFlip: false,
+  bothWays: false,
+  repeatTop: false,
+  restartTone: true,
+  skipBuzz: true,
+  refA: 440,
+  tuning: 'standard',
+  fretMin: 0,
+  fretMax: 15,
+};
+const S = JSON.parse(JSON.stringify(defaults));
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+  if (saved) {
+    for (const k of Object.keys(S.types))
+      if (saved.types && typeof saved.types[k] === 'boolean') S.types[k] = saved.types[k];
+    // older versions had a single "triad + 4-part chord" card type
+    if (saved.types && typeof saved.types.chord === 'boolean' && saved.types.triad === undefined)
+      S.types.triad = S.types.tetrad = saved.types.chord;
+    if (Array.isArray(saved.modes) && saved.modes.length === 7) S.modes = saved.modes.map(Boolean);
+    if (['notes', 'degrees', 'fingers'].includes(saved.labels)) S.labels = saved.labels;
+    S.showFret = !!saved.showFret;
+    if (typeof saved.showPos === 'boolean') S.showPos = saved.showPos;
+    if (typeof saved.showAlt === 'boolean') S.showAlt = saved.showAlt;
+    if (typeof saved.swapAlt === 'boolean') S.swapAlt = saved.swapAlt;
+    if (typeof saved.showFing === 'boolean') S.showFing = saved.showFing;
+    if (typeof saved.metro === 'boolean') S.metro = saved.metro;
+    if (typeof saved.listen === 'boolean') S.listen = saved.listen;
+    if (typeof saved.listenChords === 'boolean') S.listenChords = saved.listenChords;
+    if (typeof saved.checkMuted === 'boolean') S.checkMuted = saved.checkMuted;
+    if (typeof saved.allRoots === 'boolean') S.allRoots = saved.allRoots;
+    if (typeof saved.autoFlip === 'boolean') S.autoFlip = saved.autoFlip;
+    if (typeof saved.bothWays === 'boolean') S.bothWays = saved.bothWays;
+    if (typeof saved.repeatTop === 'boolean') S.repeatTop = saved.repeatTop;
+    if (typeof saved.skipBuzz === 'boolean') S.skipBuzz = saved.skipBuzz;
+    if (typeof saved.restartTone === 'boolean') S.restartTone = saved.restartTone;
+    if (
+      Number.isInteger(saved.fretMin) &&
+      Number.isInteger(saved.fretMax) &&
+      saved.fretMin >= 0 &&
+      saved.fretMin <= saved.fretMax
+    ) {
+      S.fretMin = Math.min(saved.fretMin, MAX_START);
+      S.fretMax = Math.min(saved.fretMax, MAX_START);
+    }
+    if (typeof saved.refA === 'number' && saved.refA >= 415 && saved.refA <= 466)
+      S.refA = saved.refA;
+    if (typeof saved.tuning === 'string' && TUNINGS[saved.tuning]) S.tuning = saved.tuning;
+    if (typeof saved.metroVol === 'number' && saved.metroVol >= 0.1 && saved.metroVol <= 1)
+      S.metroVol = saved.metroVol;
+  }
+} catch (e) {}
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(S));
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------------------
+// UI
+// ---------------------------------------------------------------------------
+const $ = id => document.getElementById(id);
+const cardEl = $('card');
+const frontEl = $('front');
+const backEl = $('back');
+const goBtn = $('go');
+const newBtn = $('newBtn');
+let card = null;
+let flipped = false;
+let flippedAt = 0; // when the card was last turned over
+let count = 0;
+let last = '';
+
+function buildSettings() {
+  $('typeBoxes').innerHTML = Object.entries(TYPES)
+    .map(
+      ([k, t]) =>
+        `<label><input type="checkbox" data-type="${k}" ${S.types[k] ? 'checked' : ''}> ${t.label}</label>`
+    )
+    .join('');
+  $('modeBoxes').innerHTML = MODES.map(
+    (m, i) =>
+      `<label><input type="checkbox" data-mode="${i}" ${S.modes[i] ? 'checked' : ''}> ${m.num} · ${m.name}</label>`
+  ).join('');
+  const fo = Array.from(
+    { length: MAX_START + 1 },
+    (_, i) => `<option value="${i}">${i === 0 ? '0 (open)' : i}</option>`
+  ).join('');
+  $('fretMin').innerHTML = fo;
+  $('fretMax').innerHTML = fo;
+  $('fretMin').value = S.fretMin;
+  $('fretMax').value = S.fretMax;
+  $('labelMode').value = S.labels;
+  $('showFret').checked = S.showFret;
+  $('showPos').checked = S.showPos;
+  $('showAlt').checked = S.showAlt;
+  $('swapAlt').checked = S.swapAlt;
+  $('showFing').checked = S.showFing;
+  $('metroOn').checked = S.metro;
+  $('listenOn').checked = S.listen;
+  $('listenChords').checked = S.listenChords;
+  $('checkMuted').checked = S.checkMuted;
+  $('allRoots').checked = S.allRoots;
+  renderKeys();
+  $('autoFlip').checked = S.autoFlip;
+  $('restartTone').checked = S.restartTone;
+  $('skipBuzz').checked = S.skipBuzz;
+  $('repeatTop').checked = S.repeatTop;
+  $('bothWays').checked = S.bothWays;
+  $('metroVol').value = S.metroVol;
+}
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.type) S.types[t.dataset.type] = t.checked;
+  else if (t.dataset.mode) S.modes[+t.dataset.mode] = t.checked;
+  else if (t.id === 'fretMin') {
+    S.fretMin = +t.value;
+    if (S.fretMax < S.fretMin) {
+      S.fretMax = S.fretMin;
+      $('fretMax').value = S.fretMax;
+    }
+  } else if (t.id === 'fretMax') {
+    S.fretMax = +t.value;
+    if (S.fretMin > S.fretMax) {
+      S.fretMin = S.fretMax;
+      $('fretMin').value = S.fretMin;
+    }
+  } else if (t.id === 'labelMode') S.labels = t.value;
+  else if (t.id === 'showFret') S.showFret = t.checked;
+  else if (t.id === 'showPos') S.showPos = t.checked;
+  else if (t.id === 'showAlt') S.showAlt = t.checked;
+  else if (t.id === 'swapAlt') S.swapAlt = t.checked;
+  else if (t.id === 'showFing') S.showFing = t.checked;
+  else if (t.id === 'metroOn') S.metro = t.checked;
+  else if (t.id === 'listenOn') S.listen = t.checked;
+  else if (t.id === 'listenChords') S.listenChords = t.checked;
+  else if (t.id === 'checkMuted') S.checkMuted = t.checked;
+  else if (t.id === 'allRoots') S.allRoots = t.checked;
+  else if (t.id === 'autoFlip') S.autoFlip = t.checked;
+  else if (t.id === 'bothWays') S.bothWays = t.checked;
+  else if (t.id === 'repeatTop') S.repeatTop = t.checked;
+  else if (t.id === 'restartTone') {
+    S.restartTone = t.checked;
+    save();
+    return;
+  } else if (t.id === 'skipBuzz') {
+    S.skipBuzz = t.checked;
+    save();
+    return;
+  } else if (t.id === 'metroVol') {
+    S.metroVol = +t.value;
+    save();
+    return;
+  } else return;
+  save();
+  applySettingChange(t);
+});
+
+// A setting only deals a new card when the current one no longer fits it (its type or mode was
+// switched off, or its root fret is outside the range). Settings that change what the card asks,
+// or how it is listened to, rebuild the same card; display settings just redraw it.
+const REBUILD_SETTINGS = [
+  'listenOn',
+  'listenChords',
+  'checkMuted',
+  'allRoots',
+  'bothWays',
+  'repeatTop',
+  'swapAlt',
+  'metroOn',
+];
+function cardStillFits() {
+  return (
+    !!card &&
+    !!S.types[card.type] &&
+    !!S.modes[card.modeIdx] &&
+    validRoots(card.modeIdx, S.fretMin, S.fretMax).includes(card.rootFret)
+  );
+}
+function applySettingChange(t) {
+  if (!cardStillFits()) {
+    nextCard(true);
+    return;
+  }
+  card.roots = validRoots(card.modeIdx, S.fretMin, S.fretMax);
+  if (REBUILD_SETTINGS.includes(t.id)) {
+    const old = card;
+    card = applyLayoutSwap(makeCard(old.modeIdx, old.rootFret, old.type));
+    card.roots = old.roots;
+    card.pick = old.pick;
+    if (S.metro && card.type === 'scale') card.bpm = old.bpm || 80 + 10 * rnd(7);
+    renderFront();
+    if (flipped) renderBack();
+    syncMetro();
+    syncListen();
+  } else {
+    renderFront();
+    if (flipped) renderBack();
+  }
+}
+
+function rnd(n) {
+  return Math.floor(Math.random() * n);
+}
+
+// With "swap" on, the alternative pattern becomes the primary one (shown first and checked by the
+// listener) and the chart pattern becomes the alternative. An alternative that had to be moved up an
+// octave stays secondary, since it no longer starts on the card's root.
+function applyLayoutSwap(c) {
+  if (!S.swapAlt || c.alt.up || sameShape(c.pattern, c.alt.notes)) return c;
+  const chart = c.pattern;
+  c.pattern = c.alt.notes;
+  c.patLo = c.alt.lo;
+  c.patHi = c.alt.hi;
+  c.alt = {
+    notes: chart,
+    up: false,
+    lo: c.rootFret,
+    hi: c.rootFret + 4,
+  };
+  c.swapped = true;
+  return c;
+}
+
+function pickCard() {
+  const types = Object.keys(TYPES).filter(k => S.types[k]);
+  const modes = S.modes.map((on, i) => (on ? i : -1)).filter(i => i >= 0);
+  if (!types.length || !modes.length) return null;
+  for (let tries = 0; tries < 200; tries++) {
+    const mi = modes[rnd(modes.length)];
+    const roots = validRoots(mi, S.fretMin, S.fretMax);
+    if (!roots.length) continue;
+    const c = applyLayoutSwap(makeCard(mi, roots[rnd(roots.length)], types[rnd(types.length)]));
+    c.roots = roots;
+    if (c.type === 'triad' || c.type === 'tetrad') {
+      const quality = c.type === 'triad' ? c.mode.triad : c.mode.tetrad;
+      c.pick = rnd(SHAPES[c.type][quality].length); // which voicing is asked for
+    }
+    const id = c.modeIdx + '|' + c.rootFret + '|' + c.type + '|' + (c.pick || 0);
+    if (id === last && tries < 190) continue;
+    last = id;
+    if (S.metro && c.type === 'scale') c.bpm = 80 + 10 * rnd(7); // 80, 90 ... 140
+    return c;
+  }
+  return null;
+}
+
+// If the same note exists at more than one allowed fret, say which one is wanted without giving the fret.
+// Scientific pitch octave of the root on the low E string (open E = E2).
+function rootOctave(c) {
+  return Math.floor((40 + c.rootFret) / 12) - 1;
+}
+function octaveTag(c) {
+  return positionTag(c.roots || [c.rootFret], c.rootFret);
+}
+// Skip the alternative when it lands on exactly the same notes as the chart pattern.
+const sameShape = (a, b) =>
+  a.length === b.length && a.every(n => b.some(m => m.s === n.s && m.fret === n.fret));
+
+// With listening on and "every root" required, root cards ask for all of them.
+function taskText(c) {
+  const every = S.listen && S.allRoots;
+  if (c.type === 'parent' && every) return 'Name and find every major parent root in the scale';
+  if (c.type === 'roots' && every) return 'Find every mode root in the scale';
+  return TYPES[c.type].task;
+}
+
+function renderFront() {
+  if (!card) {
+    frontEl.innerHTML = `<div class="task">Nothing to show.</div>
+      <div class="sub">Enable at least one card type and one mode in Settings, and check the root range.</div>`;
+    backEl.innerHTML = '';
+    return;
+  }
+  const t = TYPES[card.type];
+  const isChord = card.type === 'triad' || card.type === 'tetrad';
+  let fretInfo = S.showFret
+    ? `Low E string, fret ${card.rootFret}`
+    : S.showPos
+      ? octaveTag(card)
+      : '';
+  if (isChord) {
+    // the voicing is part of the question; its octave depends on it, so no octave number here
+    const cp = chordPlan(card);
+    fretInfo = `Voicing: ${cp.shape.name}${S.showFret ? ` · root at fret ${cp.placed.rootFret}` : ''}`;
+  }
+  frontEl.innerHTML = `
+    <div class="badge">${t.label}</div>
+    <div class="root">${card.rootName}${isChord ? '' : `<sub>${rootOctave(card)}</sub>`}</div>
+    <div class="mode">${card.mode.name}</div>
+    <div class="task">${taskText(card)}</div>
+    <div class="sub">${fretInfo}</div>
+    ${card.bpm ? `<div class="bpm">♩ = ${card.bpm} BPM · 4/4</div>` : ''}`;
+}
+
+function renderBack() {
+  if (!card) return;
+  const c = card;
+  const m = c.mode;
+  const r = c.rootName;
+  const nm = i => c.names[i];
+  let html = '';
+  let mode = 'scale';
+  if (c.type === 'scale') {
+    html = `
+      <div class="ans-title">${r} ${m.name} scale</div>
+      <div class="notes">${c.names.join('  ')}</div>
+      <div class="formula">${ORD[c.modeIdx]} mode of ${c.parentName} major</div>`;
+  } else if (c.type === 'triad') {
+    mode = 'chord';
+    const ti = TRIADS[m.triad];
+    html = `
+      <div class="chordline"><b>Triad:</b> ${r} ${m.triad} <span class="ans-sym">(${r}${ti.sym})</span>
+        <span class="n">${[0, 2, 4].map(nm).join('  ')}</span>
+        <span class="f">${ti.formula}</span></div>`;
+  } else if (c.type === 'tetrad') {
+    mode = 'chord';
+    const qi = TETRADS[m.tetrad];
+    html = `
+      <div class="chordline"><b>4-part chord:</b> ${r} ${m.tetrad} <span class="ans-sym">(${r}${qi.sym})</span>
+        <span class="n">${[0, 2, 4, 6].map(nm).join('  ')}</span>
+        <span class="f">${qi.formula}</span></div>`;
+  } else if (c.type === 'roots') {
+    mode = 'roots';
+    html = `
+      <div class="ans-title">${r} is the root of ${r} ${m.name}</div>
+      <div class="notes">${c.names.join('  ')}</div>
+      <div class="formula">Every ${r} in the pattern is circled</div>`;
+  } else {
+    mode = 'parent';
+    html = `
+      <div class="ans-title">${c.parentName} major</div>
+      <div class="notes">${c.parentScale.join('  ')}</div>
+      <div class="formula">${r} ${m.name} is the ${ORD[c.modeIdx]} mode of ${c.parentName} major</div>`;
+  }
+  if (mode === 'chord') {
+    const group = (title, kind, q) => {
+      const figs = SHAPES[kind][q]
+        .map((sh, i) => {
+          const p = placeShape(sh, c.modeIdx, c.rootFret);
+          const fr = p.lo === p.hi ? `fret ${p.lo}` : `frets ${p.lo}–${p.hi}`;
+          const asked = c.pick === i ? ' ★' : '';
+          return `<figure><figcaption>${sh.name}${asked}<span>${fr}</span></figcaption>${chordSVG(c, p)}</figure>`;
+        })
+        .join('');
+      return `<div class="shapes-title">${title}</div><div class="shapes">${figs}</div>`;
+    };
+    html += `<div class="sub">★ = the voicing asked for</div>`;
+    html +=
+      (c.type === 'triad'
+        ? group('Triad shapes', 'triad', m.triad)
+        : group('4-part chord shapes', 'tetrad', m.tetrad)) + legend(mode);
+    backEl.innerHTML = html;
+    return;
+  }
+  const primaryName = c.swapped ? 'Alternative' : 'Your chart';
+  const chartFig = `<figure><figcaption>${primaryName} · frets ${Math.max(c.patLo, 0)}–${c.patHi}</figcaption>${fretboardSVG(c, c.pattern, mode, c.patLo)}</figure>`;
+  const secondaryName = c.swapped ? 'Your chart' : 'Alternative';
+  const altFig =
+    S.showAlt && !sameShape(c.pattern, c.alt.notes)
+      ? `<figure><figcaption>${secondaryName} · frets ${c.alt.lo}–${c.alt.hi}${c.alt.up ? ' (12th-fret octave)' : ''}</figcaption>${fretboardSVG(c, c.alt.notes, mode, c.alt.lo)}</figure>`
+      : '';
+  html += `<div class="fbs">${chartFig}${altFig}</div>${legend(mode)}`;
+  backEl.innerHTML = html;
+}
+
+function legend(mode) {
+  const fing =
+    S.labels === 'fingers'
+      ? ' · numbers are fingers'
+      : S.showFing
+        ? ' · small numbers are fingers'
+        : '';
+  if (mode === 'chord')
+    return (
+      `<div class="legend">Strings left to right: E A D G B e${fing}<br>
+      <span class="lg ring"></span>root (circled)<span class="lg" style="background:var(--chord)"></span>chord tone` +
+      `<span class="lg" style="background:var(--seventh)"></span>7th · ✕ muted · ○ open · (dotted) optional</div>`
+    );
+  return `<div class="legend">Root on low E string, fret ${card.rootFret}${fing}<br>
+    <span class="lg ring"></span>mode root (circled)<span class="lg sq"></span>major parent root (boxed)</div>`;
+}
+
+// Small finger-number badge at the upper right of a note.
+function fingerBadge(x, y, r, n) {
+  if (!S.showFing || S.labels === 'fingers' || !n.finger) return '';
+  return `<circle class="fbadge" cx="${x + r * 0.8}" cy="${y - r * 0.8}" r="6.5"/><text class="ftxt" x="${x + r * 0.8}" y="${y - r * 0.8}">${n.finger}</text>`;
+}
+
+// Compact chord box: strings are columns (low E at left), nut at the top.
+function chordSVG(c, p) {
+  const N = p.notes;
+  const start = Math.max(1, p.lo);
+  const rows = Math.max(4, p.hi - start + 1);
+  const colW = 26;
+  const rowH = 30;
+  const L = 36;
+  const top = 28;
+  const xs = s => L + s * colW;
+  const yOf = f => top + (f - start + 0.5) * rowH;
+  const W = L + 5 * colW + 14;
+  const H = top + rows * rowH + 6;
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.name} chord shape">`;
+  for (let i = 0; i <= rows; i++)
+    o += `<line class="${i === 0 && start === 1 ? 'nut' : 'fret-line'}" x1="${xs(0)}" x2="${xs(5)}" y1="${top + i * rowH}" y2="${top + i * rowH}"/>`;
+  for (let s = 0; s < 6; s++) {
+    o += `<line class="str" stroke-width="${[2.4, 2, 1.7, 1.4, 1.1, 0.9][s]}" x1="${xs(s)}" x2="${xs(s)}" y1="${top}" y2="${top + rows * rowH}"/>`;
+    const n = N.find(n => n.s === s);
+    if (!n) o += `<text class="mute" x="${xs(s)}" y="${top - 9}">✕</text>`;
+    else if (n.fret === 0) o += `<circle class="open" cx="${xs(s)}" cy="${top - 11}" r="5"/>`;
+  }
+  for (let r = 0; r < rows; r++)
+    o += `<text class="fnum cf" x="${xs(0) - 20}" y="${top + (r + 0.5) * rowH}">${start + r}</text>`;
+  // barres: same finger, same fret, three or more... or two for the index finger
+  const groups = {};
+  N.forEach(n => {
+    if (n.fret > 0)
+      (groups[n.finger + '|' + n.fret] = groups[n.finger + '|' + n.fret] || []).push(n);
+  });
+  Object.values(groups).forEach(g => {
+    if (g.length >= 3 || (g.length >= 2 && g[0].finger === 1)) {
+      const a = Math.min(...g.map(n => n.s));
+      const b = Math.max(...g.map(n => n.s));
+      o += `<line class="barre" x1="${xs(a)}" x2="${xs(b)}" y1="${yOf(g[0].fret)}" y2="${yOf(g[0].fret)}"/>`;
+    }
+  });
+  const label = n =>
+    S.labels === 'degrees'
+      ? degLabel(c.mode, n.deg)
+      : S.labels === 'fingers'
+        ? String(n.finger)
+        : c.names[n.deg];
+  for (const n of N) {
+    const x = xs(n.s);
+    const y = n.fret === 0 ? top - 11 : yOf(n.fret);
+    const isRoot = n.deg === 0;
+    if (n.fret === 0) {
+      // open string: colour the ring instead of drawing a fretted dot
+      o += `<circle class="open ${isRoot ? 'oroot' : ''}" cx="${x}" cy="${y}" r="5"/>`;
+      continue;
+    }
+    const cls = isRoot ? 'n-root' : n.deg === 6 ? 'n-seventh' : 'n-chord';
+    if (isRoot) o += `<circle class="ring" cx="${x}" cy="${y}" r="13.5"/>`;
+    o += `<circle class="${cls}${n.opt ? ' optn' : ''}" cx="${x}" cy="${y}" r="10.5"/>`;
+    o += `<text class="nlab sm${isRoot ? ' dark' : ''}" x="${x}" y="${y}">${label(n)}</text>`;
+    o += fingerBadge(x, y, 10.5, n);
+  }
+  return o + '</svg>';
+}
+
+// Vertical diagram: strings run top to bottom as columns (low E at left), nut at the top.
+function fretboardSVG(c, P, mode, lo) {
+  const top = Math.max(lo, 1);
+  const bottom = lo + 4;
+  const rows = bottom - top + 1;
+  const colW = 62;
+  const rowH = 50;
+  const L = 50;
+  const gridTop = 58;
+  const xs = s => L + s * colW;
+  const W = L + 5 * colW + 30;
+  const H = gridTop + rows * rowH + 14;
+  const yOf = f => (f === 0 ? gridTop - 18 : gridTop + (f - top + 0.5) * rowH);
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fretboard pattern">`;
+  // inlays
+  const single = [3, 5, 7, 9, 15, 17, 19];
+  const dbl = [12];
+  for (let f = top; f <= bottom; f++) {
+    const cy = yOf(f);
+    if (single.includes(f))
+      o += `<circle class="inlay" cx="${(xs(2) + xs(3)) / 2}" cy="${cy}" r="7"/>`;
+    if (dbl.includes(f))
+      o += `<circle class="inlay" cx="${(xs(1) + xs(2)) / 2}" cy="${cy}" r="7"/><circle class="inlay" cx="${(xs(3) + xs(4)) / 2}" cy="${cy}" r="7"/>`;
+  }
+  // fret lines
+  for (let i = 0; i <= rows; i++) {
+    const y = gridTop + i * rowH;
+    o += `<line class="${i === 0 && top === 1 ? 'nut' : 'fret-line'}" x1="${xs(0)}" x2="${xs(5)}" y1="${y}" y2="${y}"/>`;
+  }
+  // strings + labels
+  for (let s = 0; s < 6; s++) {
+    o += `<line class="str" stroke-width="${[2.8, 2.3, 1.9, 1.5, 1.2, 1][s]}" x1="${xs(s)}" x2="${xs(s)}" y1="${gridTop}" y2="${gridTop + rows * rowH}"/>`;
+    o += `<text class="slab" x="${xs(s)}" y="14">${STRING_NAMES[s]}</text>`;
+  }
+  for (let f = top; f <= bottom; f++)
+    o += `<text class="fnum" x="${xs(0) - 30}" y="${yOf(f)}">${f}</text>`;
+  // notes
+  const chordDegs = mode === 'chord' ? [0, 2, 4, 6] : null;
+  const label = n =>
+    S.labels === 'degrees'
+      ? degLabel(c.mode, n.deg)
+      : S.labels === 'fingers'
+        ? String(n.finger)
+        : c.names[n.deg];
+  for (const n of P) {
+    const x = xs(n.s);
+    const y = yOf(n.fret);
+    const isRoot = n.deg === 0;
+    if (chordDegs && !chordDegs.includes(n.deg)) {
+      o += `<circle class="n-dim" cx="${x}" cy="${y}" r="5"/>`;
+      if (n.parent)
+        o += `<rect class="pbox" x="${x - 17}" y="${y - 17}" width="34" height="34" rx="4"/>`;
+      continue;
+    }
+    const cls = isRoot ? 'n-root' : chordDegs ? (n.deg === 6 ? 'n-seventh' : 'n-chord') : 'n-scale';
+    if (n.parent) {
+      const h = isRoot ? 22 : 18;
+      o += `<rect class="pbox" x="${x - h}" y="${y - h}" width="${2 * h}" height="${2 * h}" rx="4"/>`;
+    }
+    if (isRoot) o += `<circle class="ring" cx="${x}" cy="${y}" r="19"/>`;
+    o += `<circle class="${cls}" cx="${x}" cy="${y}" r="14"/>`;
+    o += `<text class="nlab${isRoot ? ' dark' : ''}" x="${x}" y="${y}">${label(n)}</text>`;
+    o += fingerBadge(x, y, 14, n);
+  }
+  return o + '</svg>';
+}
+
+function setFlipped(v) {
+  flipped = v;
+  flippedAt = performance.now();
+  cardEl.classList.toggle('flipped', v);
+  backEl.setAttribute('aria-hidden', String(!v));
+  goBtn.textContent = v ? '↺ Flip back' : 'Flip card';
+  // the button that is the natural next step is the filled one
+  goBtn.className = v ? 'ghost' : 'primary';
+  newBtn.className = v ? 'primary' : 'ghost';
+  renderKeys();
+  if (v && Listener.active) Listener.st.lastAtk = 0;
+  renderListen();
+}
+// The keyboard key, and while listening the note, that does what each button does.
+function renderKeys() {
+  const forward = ' · or pluck D♭6 (forward: high e, fret 21)';
+  const back = ' · or pluck C6 (back: high e, fret 20)';
+  $('goKey').textContent = 'Space' + (S.listen ? (flipped ? back : forward) : '');
+  $('newKey').textContent = 'Enter' + (S.listen && flipped ? forward : '');
+}
+function nextCard(force) {
+  card = pickCard();
+  if (!force) count++;
+  renderFront();
+  $('counter').textContent = card ? `Card ${Math.max(count, 1)}` : '';
+  setFlipped(false);
+  syncMetro();
+  syncListen();
+}
+// Space: turn the card over, in either direction. Flipping back to the front plays the same card
+// again (listening and metronome too).
+function act() {
+  if (!card) {
+    nextCard(true);
+    return;
+  }
+  if (!flipped) {
+    renderBack();
+    setFlipped(true);
+  } else {
+    setFlipped(false);
+    syncMetro();
+    syncListen();
+  }
+}
+// Enter: a new card.
+function newCard() {
+  nextCard(!card);
+}
+goBtn.addEventListener('click', () => {
+  act();
+  goBtn.blur(); // so the keys keep working: Space and Enter should not re-press this button
+});
+newBtn.addEventListener('click', () => {
+  newCard();
+  newBtn.blur();
+});
+document.addEventListener('keydown', e => {
+  if (e.target.closest('input,select,textarea')) return;
+  if (!$('sheetOverlay').hidden || !$('cardsOverlay').hidden || !$('helpOverlay').hidden) return;
+  if (tunerIsOpen()) return;
+  if ((e.key === 't' || e.key === 'T') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    openTuner();
+    return;
+  }
+  if (e.target.closest('button,summary')) return; // Space and Enter belong to a focused button
+  if (e.key === ' ') {
+    e.preventDefault();
+    act();
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    newCard();
+  }
+});
+
+// ---------------------------------------------------------------------------
+// metronome
+// ---------------------------------------------------------------------------
+// Web Audio click track with a look-ahead scheduler. Beat 1 of each bar is a higher, louder click.
+const Metro = {
+  ctx: null,
+  timer: null,
+  next: 0,
+  beat: 0,
+  bpm: 100,
+  running: false,
+  start(bpm) {
+    this.stop();
+    this.bpm = bpm;
+    try {
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (this.ctx.state === 'suspended') this.ctx.resume();
+    } catch (e) {
+      return false;
+    }
+    this.beat = 0;
+    this.next = this.ctx.currentTime + 0.12;
+    this.running = true;
+    this.timer = setInterval(() => this.pump(), 25);
+    this.pump();
+    ui();
+    return true;
+  },
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.running = false;
+    ui(-1);
+  },
+  pump() {
+    while (this.next < this.ctx.currentTime + 0.15) {
+      const accent = this.beat === 0;
+      const b = this.beat;
+      const t = this.next;
+      this.click(t, accent);
+      setTimeout(
+        () => {
+          this.lastClickMs = performance.now();
+          if (this.running) ui(b);
+        },
+        Math.max(0, (t - this.ctx.currentTime) * 1000)
+      );
+      this.next += 60 / this.bpm;
+      this.beat = (this.beat + 1) % 4;
+    }
+  },
+  click(t, accent) {
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = 'square';
+    o.frequency.value = accent ? 1568 : 988; // G6 on the downbeat, B5 on 2-3-4
+    const peak = (accent ? 1 : 0.55) * S.metroVol * 0.5;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (accent ? 0.07 : 0.045));
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t);
+    o.stop(t + 0.09);
+  },
+};
+let gesture = false;
+['pointerdown', 'keydown'].forEach(ev =>
+  addEventListener(
+    ev,
+    () => {
+      gesture = true;
+    },
+    true
+  )
+);
+
+function ui(hit) {
+  const dots = document.querySelectorAll('#beats i');
+  dots.forEach((d, i) => {
+    d.classList.toggle('hit', i === hit);
+    d.classList.toggle('down', i === hit && i === 0);
+  });
+  $('metroBtn').textContent = Metro.running ? 'Stop' : 'Start';
+  if (hit !== undefined && hit >= 0)
+    setTimeout(() => dots[hit] && dots[hit].classList.remove('hit', 'down'), 110);
+}
+function syncMetro() {
+  const strip = $('metro');
+  if (card && card.bpm) {
+    strip.classList.add('on');
+    $('metroText').textContent = `${card.bpm} BPM`;
+    if (gesture) Metro.start(card.bpm);
+    else {
+      Metro.stop();
+    }
+  } else {
+    strip.classList.remove('on');
+    Metro.stop();
+  }
+}
+$('metroBtn').addEventListener('click', () => {
+  if (Metro.running) Metro.stop();
+  else if (card && card.bpm) Metro.start(card.bpm);
+});
+
+// ---------------------------------------------------------------------------
+// printable reference sheet
+// ---------------------------------------------------------------------------
+function sheetScaleSVG(notes) {
+  // notes: {s,row,finger,deg,parent}; row 0 = first fret of the box
+  const colW = 22;
+  const rowH = 26;
+  const L = 16;
+  const T = 24;
+  const rows = 5;
+  const W = L * 2 + 5 * colW;
+  const H = T + rows * rowH + 8;
+  const xs = s => L + s * colW;
+  const ys = r => T + (r + 0.5) * rowH;
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let i = 0; i <= rows; i++)
+    o += `<line class="${i === 0 ? 's-top' : 's-line'}" x1="${xs(0)}" x2="${xs(5)}" y1="${T + i * rowH}" y2="${T + i * rowH}"/>`;
+  for (let s = 0; s < 6; s++)
+    o += `<line class="s-line" x1="${xs(s)}" x2="${xs(s)}" y1="${T}" y2="${T + rows * rowH}"/>`;
+  for (const n of notes) {
+    const x = xs(n.s);
+    const y = ys(n.row);
+    if (n.parent)
+      o += `<rect class="s-box" x="${x - 12.5}" y="${y - 12.5}" width="25" height="25"/>`;
+    if (n.deg === 0)
+      o += `<circle class="s-ring" cx="${x}" cy="${y}" r="${n.parent ? 14.5 : 12}"/>`;
+    o += `<circle class="s-dot" cx="${x}" cy="${y}" r="8.5"/><text class="s-txt" x="${x}" y="${y}">${n.finger}</text>`;
+  }
+  return o + '</svg>';
+}
+function sheetChordSVG(sh) {
+  const N = sh.notes.map(([s, off, f, opt]) => ({ s, off, f, opt: !!opt }));
+  const start = Math.min(0, ...N.map(n => n.off));
+  const rows = 5;
+  const colW = 22;
+  const rowH = 26;
+  const L = 16;
+  const T = 24;
+  const W = L * 2 + 5 * colW;
+  const H = T + rows * rowH + 8;
+  const xs = s => L + s * colW;
+  const ys = r => T + (r + 0.5) * rowH;
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for (let i = 0; i <= rows; i++)
+    o += `<line class="${i === 0 ? 's-top' : 's-line'}" x1="${xs(0)}" x2="${xs(5)}" y1="${T + i * rowH}" y2="${T + i * rowH}"/>`;
+  for (let s = 0; s < 6; s++) {
+    o += `<line class="s-line" x1="${xs(s)}" x2="${xs(s)}" y1="${T}" y2="${T + rows * rowH}"/>`;
+    if (!N.some(n => n.s === s)) o += `<text class="s-x" x="${xs(s)}" y="${T - 8}">✕</text>`;
+  }
+  const grp = {};
+  N.forEach(n => {
+    (grp[n.f + '|' + n.off] = grp[n.f + '|' + n.off] || []).push(n);
+  });
+  Object.values(grp).forEach(g => {
+    if (g.length >= 3 || (g.length >= 2 && g[0].f === 1)) {
+      const a = Math.min(...g.map(n => n.s));
+      const b = Math.max(...g.map(n => n.s));
+      const y = ys(g[0].off - start);
+      o += `<rect class="s-barre" x="${xs(a) - 12}" y="${y - 12}" width="${xs(b) - xs(a) + 24}" height="24" rx="12"/>`;
+    }
+  });
+  for (const n of N) {
+    const x = xs(n.s);
+    const y = ys(n.off - start);
+    const isRoot = (((OPEN[n.s] + n.off - OPEN[sh.rs]) % 12) + 12) % 12 === 0;
+    if (isRoot) o += `<circle class="s-ring" cx="${x}" cy="${y}" r="12"/>`;
+    o += `<circle class="${n.opt ? 's-opt' : 's-dot'}" cx="${x}" cy="${y}" r="8.5"/><text class="s-txt${n.opt ? ' dk' : ''}" x="${x}" y="${y}">${n.f}</text>`;
+  }
+  return o + '</svg>';
+}
+function buildSheet() {
+  const fig = (t, sub, svg) =>
+    `<figure><figcaption>${t}${sub ? `<small>${sub}</small>` : ''}</figcaption>${svg}</figure>`;
+  const usedBy = (key, val) =>
+    MODES.filter(m => m[key] === val)
+      .map(m => `${m.num} ${m.name}`)
+      .join(' · ');
+  const rf = 5; // any root fret works; the diagrams are drawn without fret numbers
+  let h = `<h1>Major Scale Modes &amp; Chord Shapes</h1>
+    <p class="sub2">Movable shapes, strings left to right: low E A D G B high e. Numbers are fingers.
+    ◯ circled = mode / chord root &nbsp;·&nbsp; ▢ boxed = major parent root &nbsp;·&nbsp; ✕ = muted string &nbsp;·&nbsp; dashed = optional note.</p>`;
+  h += `<h2>Major scale modes</h2><div class="sgrid">`;
+  MODES.forEach((m, i) => {
+    const c = makeCard(i, rf, 'scale');
+    h += fig(
+      `${m.num} · ${m.name}`,
+      `triad ${m.triad} · ${m.tetrad}`,
+      sheetScaleSVG(c.pattern.map(n => ({ ...n, row: n.fret - rf })))
+    );
+  });
+  h += `</div><h2>Major scale modes · alternative patterns</h2><div class="sgrid">`;
+  MODES.forEach((m, i) => {
+    const c = makeCard(i, rf, 'scale');
+    if (sameShape(c.pattern, c.alt.notes)) return; // identical to the chart pattern
+    h += fig(
+      `${m.num} · ${m.name}`,
+      'alternative',
+      sheetScaleSVG(c.alt.notes.map(n => ({ ...n, row: n.fret - c.alt.lo })))
+    );
+  });
+  h += `</div><h2 class="pb">Triads (3-note chords)</h2>`;
+  for (const q of ['Major', 'minor', 'diminished']) {
+    h += `<h3>${q}<span>${usedBy('triad', q)}</span></h3><div class="sgrid">`;
+    SHAPES.triad[q].forEach(sh => {
+      h += fig(sh.name, '', sheetChordSVG(sh));
+    });
+    h += `</div>`;
+  }
+  h += `<h2 class="pb">4-part chords</h2>`;
+  for (const q of ['Maj7', 'Dom7', 'min7', 'min7♭5']) {
+    h += `<h3>${q}<span>${usedBy('tetrad', q)}</span></h3><div class="sgrid">`;
+    SHAPES.tetrad[q].forEach(sh => {
+      h += fig(sh.name, '', sheetChordSVG(sh));
+    });
+    h += `</div>`;
+  }
+  return h;
+}
+function openSheet() {
+  $('sheet').innerHTML = buildSheet();
+  $('sheetOverlay').hidden = false;
+  $('sheetOverlay').scrollTop = 0;
+}
+function closeSheet() {
+  $('sheetOverlay').hidden = true;
+}
+// ---------------------------------------------------------------------------
+// printable flash cards
+// ---------------------------------------------------------------------------
+// Letter paper, portrait, a fixed 4 x 4 grid (16 portrait cards of about 1.9 x 2.5 in: the fret box
+// needs height more than width, and all the text still fits at a comfortable size). The grid never changes with the
+// selection, and each card type starts on a new sheet, so a deck printed on its own lines up exactly
+// like the same deck printed with the others. Every card is a movable position, printed once.
+const CARD_COLS = 4;
+const CARD_ROWS = 4;
+function printDecks() {
+  const cardFace = (label, big, mode, ask) =>
+    `<div class="cl">${label}</div>${big ? `<div class="cbig">${big}</div>` : ''}` +
+    `${mode ? `<div class="cmode">${mode}</div>` : ''}${ask ? `<div class="cask">${ask}</div>` : ''}`;
+  const parent = [];
+  for (const letter of ['A', 'B', 'C', 'D', 'E', 'F', 'G']) {
+    const majorNotes = spellFrom(letter, MAJOR).names;
+    MODES.forEach((m, i) =>
+      parent.push({
+        tag: `Parent root · ${letter} ${m.name}`,
+        front: cardFace('Major parent root', letter, m.name, 'Name the mode root'),
+        back: cardFace(
+          `${letter} major · ${m.name}`,
+          majorNotes[i],
+          '',
+          `is the root of ${m.name}`
+        ),
+      })
+    );
+  }
+  const chords = MODES.map(m => {
+    const ti = TRIADS[m.triad];
+    const qi = TETRADS[m.tetrad];
+    return {
+      tag: `Chords · ${m.name}`,
+      front: cardFace('Associated chords', '', m.name, 'Triad and 4-part chord'),
+      back:
+        `<div class="cl">${m.name}</div>` +
+        `<div class="cchord">${m.triad} (${ti.sym || 'maj'})<small>triad · ${ti.formula}</small></div>` +
+        `<div class="cchord">${m.tetrad} (${qi.sym})<small>4-part chord · ${qi.formula}</small></div>`,
+    };
+  });
+  const names = MODES.map((m, i) => ({
+    tag: `Name the mode · ${m.num}`,
+    front: cardFace('Name the mode', m.num, '', ''),
+    back: cardFace(`${m.num} · ${ORD[i]} mode`, '', m.name, 'of the major scale'),
+  }));
+  const scales = MODES.map((m, i) => {
+    const c = applyLayoutSwap(makeCard(i, 5, 'scale')); // the primary pattern, as selected in Settings
+    const svg = sheetScaleSVG(c.pattern.map(n => ({ ...n, row: n.fret - c.patLo })));
+    return {
+      tag: `Scale · ${m.name}`,
+      front: cardFace('Scale', '', m.name, 'Play the scale pattern'),
+      back: `<div class="cl">${m.name}</div>${svg}`,
+    };
+  });
+  return [
+    { key: 'parent', cards: parent },
+    { key: 'chords', cards: chords },
+    { key: 'name', cards: names },
+    { key: 'scale', cards: scales },
+  ];
+}
+// Each sheet is a page of fronts and then its page of backs. The backs run right to left, so with
+// the paper flipped on its long edge each back sits behind its own front.
+function buildCardPages(selected) {
+  const perPage = CARD_COLS * CARD_ROWS;
+  const slot = (card, side, n, total) =>
+    card
+      ? `<div class="ccard has">${card[side]}<div class="ctag">${card.tag} · ${n}/${total}</div></div>`
+      : '<div class="ccard"></div>';
+  const gridStyle = `grid-template-columns:repeat(${CARD_COLS},1fr);grid-template-rows:repeat(${CARD_ROWS},1fr)`;
+  let h = '';
+  let sheet = 0;
+  for (const deck of printDecks()) {
+    if (!selected[deck.key]) continue;
+    for (let start = 0; start < deck.cards.length; start += perPage) {
+      const chunk = Array.from({ length: perPage }, (_, i) => deck.cards[start + i]);
+      sheet++;
+      let fronts = '';
+      let backs = '';
+      chunk.forEach((card, i) => {
+        const n = start + i + 1;
+        fronts += slot(card, 'front', n, deck.cards.length);
+        const row = Math.floor(i / CARD_COLS);
+        const col = CARD_COLS - 1 - (i % CARD_COLS);
+        const mirrored = chunk[row * CARD_COLS + col];
+        const mn = start + row * CARD_COLS + col + 1;
+        backs += slot(mirrored, 'back', mn, deck.cards.length);
+      });
+      h += `<div class="clabel">Sheet ${sheet} · fronts</div><div class="cpage" style="${gridStyle}">${fronts}</div>`;
+      h += `<div class="clabel">Sheet ${sheet} · backs (columns reversed)</div><div class="cpage" style="${gridStyle}">${backs}</div>`;
+    }
+  }
+  return h || '<div class="clabel">Pick at least one card type.</div>';
+}
+function renderCardPages() {
+  const selected = {};
+  document.querySelectorAll('[data-deck]').forEach(b => (selected[b.dataset.deck] = b.checked));
+  $('cardpages').innerHTML = buildCardPages(selected);
+}
+function openCards() {
+  renderCardPages();
+  $('cardsOverlay').hidden = false;
+  $('cardsOverlay').scrollTop = 0;
+}
+$('cardsBtn').addEventListener('click', openCards);
+$('cardsClose').addEventListener('click', () => ($('cardsOverlay').hidden = true));
+$('cardsPrint').addEventListener('click', () => window.print());
+document
+  .querySelectorAll('[data-deck]')
+  .forEach(b => b.addEventListener('change', renderCardPages));
+
+// ---------------------------------------------------------------------------
+// instructions
+// ---------------------------------------------------------------------------
+function buildHelp() {
+  return `
+    <div class="top"><h1 style="margin:0">How to use the flash cards</h1>
+      <button class="primary" id="helpClose" type="button">Close</button></div>
+    <p>Practice cards for the seven modes of the major scale on guitar. Everything runs in this page:
+    nothing is sent anywhere, and the microphone is only analysed on your device.</p>
+
+    <h2>The cards</h2>
+    <ul>
+      <li><b>Scale</b>: play the scale pattern for the mode, starting on the root. The back shows your chart pattern and an alternative position.</li>
+      <li><b>Triad</b> and <b>4-part chord</b>: the card names a root, a mode and a <em>voicing</em> (for example "root on A"). Play that shape. The back shows every voicing, with ★ on the one asked for.</li>
+      <li><b>Major parent root</b>: name the major scale the mode belongs to, and find that note in the scale.</li>
+      <li><b>Mode roots</b>: find the root of the mode everywhere it appears in the pattern.</li>
+    </ul>
+    <p>Press <kbd>Space</kbd> (or Flip card) to turn the card over, and again to turn it back to the front.
+    <kbd>Enter</kbd> (or New card) deals the next card. <kbd>T</kbd> opens the tuner.</p>
+
+    <h2>Settings</h2>
+    <ul>
+      <li>Choose which card types and modes appear, and the range of starting frets on the low E string (0 to 19, for a 24-fret neck).</li>
+      <li>Labels can be note names, scale degrees or finger numbers. You can show the alternative ("6-2") pattern, or swap it with your chart so it becomes the one you play.</li>
+      <li>A metronome can play on scale cards. Changing a setting keeps the current card unless it no longer fits.</li>
+      <li>Reset defaults is at the bottom of Settings.</li>
+    </ul>
+
+    <h2>Listening to your playing</h2>
+    <p>Turn on <b>Listen</b> and allow the microphone. Play one note at a time and let the card follow you.</p>
+    <ul>
+      <li><b>Scales</b>: play up from the root (and back down, if you turned that on). Notes appear on the small fretboard as you play them: green is right, red is wrong. Skip a note and carry on and you get a buzz and a restart tone; play the root again to start over.</li>
+      <li><b>Parent and mode roots</b>: play each root at the pitch it has inside the scale. The same letter an octave outside the scale does not count. By default you must find every one.</li>
+      <li><b>Chords</b>: pluck <b>all six strings, one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. You can switch the muted-string check off in Settings.</li>
+      <li>The microphone hears pitch, not which string or finger you used, so it checks the notes, not the fingering.</li>
+    </ul>
+    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) for "back" and <b>D♭6</b> (fret 21) for "forward": on the front D♭6 turns the card over; on the back C6 turns it back to replay it, and D♭6 deals the next card. C6 also closes the tuner. A note that the card is about to ask for is never taken as a shortcut.</p>
+    <p>Tips: for the best results, give the page a direct audio input instead of a room microphone, for example a USB audio interface or the amp's line-out or USB output. It is free of room noise and echo, so every note is heard cleanly. Use headphones if the metronome is on. If the browser keeps asking for the microphone, allow it once for the session.</p>
+
+    <h2>Tuner</h2>
+    <p>Open it with the Tuner button or <kbd>T</kbd>. It starts listening straight away. Pluck a string; the needle shows how many cents sharp or flat. Choose a tuning and the A4 reference at the bottom, tap a string to hear its pitch, and close it with Close, <kbd>Esc</kbd> or by plucking C6.</p>
+
+    <h2>Using it offline</h2>
+    <p>The whole app is this one page, with no other files to fetch, so a saved copy works with no internet connection.</p>
+    <ul>
+      <li><b>Keep a copy</b>: use your browser's Save page as (Ctrl/Cmd+S) and choose "Webpage, HTML only" or similar, or download the file if the site offers it. Open the saved file in your browser any time.</li>
+      <li><b>Microphone</b>: browsers only allow it on a secure page: https, localhost, or a file opened from your own computer. If a saved copy cannot reach the microphone (Safari can be strict about this), open the page from the website instead, or serve the folder locally.</li>
+      <li><b>Settings are per copy</b>: they are stored in the browser, separately for each address or file, and are not carried between a saved copy and the website, or between browsers and devices. Use a single copy to keep them together.</li>
+      <li><b>Updates</b>: a saved copy stays as it was when you saved it. Save a fresh copy to get newer versions.</li>
+    </ul>
+
+    <h2>Printing</h2>
+    <ul>
+      <li><b>Reference sheet</b> (Settings, Reference): three letter pages with every mode and chord shape in a movable position, drawn in identical fret boxes.</li>
+      <li><b>Flash cards</b>: choose any of four card types. They print sixteen to a letter sheet (4 × 4), each type starting on a new sheet. Print double-sided, flipping on the long edge: every page of fronts is followed by its page of backs, with the columns reversed so each back sits behind its front. The layout never changes with your selection, so sets printed at different times still match.</li>
+    </ul>`;
+}
+function openHelp() {
+  $('helpBox').innerHTML = buildHelp();
+  $('helpOverlay').hidden = false;
+  $('helpOverlay').scrollTop = 0;
+  $('helpClose').addEventListener('click', closeHelp);
+}
+function closeHelp() {
+  $('helpOverlay').hidden = true;
+}
+$('helpBtn').addEventListener('click', openHelp);
+
+$('sheetBtn').addEventListener('click', openSheet);
+$('sheetClose').addEventListener('click', closeSheet);
+$('sheetPrint').addEventListener('click', () => window.print());
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('sheetOverlay').hidden) closeSheet();
+  if (e.key === 'Escape' && !$('cardsOverlay').hidden) $('cardsOverlay').hidden = true;
+  if (e.key === 'Escape' && !$('helpOverlay').hidden) closeHelp();
+});
+
+// ---------------------------------------------------------------------------
+// listening (microphone)
+// ---------------------------------------------------------------------------
+// Everything happens in this page: the microphone stream goes to an analyser node only (never to the
+// speakers and never over the network). Every 25 ms the latest 4096 samples are run through YIN.
+// A note counts once the same semitone has been heard for three frames in a row.
+// A short rising two-note chime so you know a new attempt has begun without looking at the screen.
+// The listener ignores the microphone while it plays (and briefly after) so it cannot hear itself.
+const Chime = {
+  ctx: null,
+  plays: 0,
+  play() {
+    if (!S.restartTone) return;
+    try {
+      if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const c = this.ctx;
+      if (c.state === 'suspended') c.resume();
+      const t0 = c.currentTime + 0.02;
+      [
+        [660, 0],
+        [990, 0.14],
+      ].forEach(([f, dt]) => {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + dt);
+        g.gain.exponentialRampToValueAtTime(0.07, t0 + dt + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.2);
+        o.connect(g).connect(c.destination);
+        o.start(t0 + dt);
+        o.stop(t0 + dt + 0.22);
+      });
+      this.plays++;
+      Listener.muteUntil = performance.now() + 700;
+    } catch (e) {}
+  },
+};
+Chime.buzz = function () {
+  // a short, soft, falling tone: noticeable without being startling
+  try {
+    if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const c = this.ctx;
+    if (c.state === 'suspended') c.resume();
+    const t0 = c.currentTime + 0.02;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, t0);
+    osc.frequency.exponentialRampToValueAtTime(130, t0 + 0.28);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(0.09, t0 + 0.06);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+    osc.connect(gain).connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + 0.32);
+    this.buzzes = (this.buzzes || 0) + 1;
+  } catch (e) {}
+};
+// One microphone stream for the whole page, shared by the listener and the tuner. Opened (and asked
+// for) the first time, then only switched off while nothing uses it, so a page opened from a file
+// does not ask for permission again each time the tuner or listener starts.
+const Mic = {
+  stream: null,
+  async open() {
+    const live = this.stream && this.stream.getAudioTracks().some(t => t.readyState === 'live');
+    if (!live) {
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      });
+    }
+    this.stream.getAudioTracks().forEach(t => (t.enabled = true));
+    return this.stream;
+  },
+  release() {
+    if (this.stream && !Listener.active && !Tuner.active)
+      this.stream.getAudioTracks().forEach(t => (t.enabled = false));
+  },
+};
+const Listener = {
+  muteUntil: 0,
+  needSilence: false, // set after a shortcut note, until the string has gone quiet
+  stream: null,
+  ctx: null,
+  analyser: null,
+  buf: null,
+  timer: null,
+  active: false,
+  st: null,
+  async start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      say(
+        'Microphone access needs a secure page (https or a local file) and a browser that supports it.',
+        'bad'
+      );
+      return;
+    }
+    try {
+      this.stream = await Mic.open();
+    } catch (e) {
+      say(
+        e && e.name === 'NotAllowedError'
+          ? 'Microphone permission was denied.'
+          : 'Could not open a microphone.',
+        'bad'
+      );
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 4096;
+    this.ctx.createMediaStreamSource(this.stream).connect(this.analyser); // not connected to the speakers
+    this.buf = new Float32Array(this.analyser.fftSize);
+    this.active = true;
+    this.timer = setInterval(() => this.tick(), 25);
+    this.reset(card);
+    renderListen();
+  },
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.active = false;
+    this.stream = null;
+    Mic.release();
+    if (this.ctx) this.ctx.close().catch(() => {});
+    this.ctx = null;
+    this.analyser = null;
+    renderListen();
+  },
+  // Start a fresh attempt for this card. The expected notes are those of the primary (chart) fingering,
+  // lowest to highest; with "up and down" required, the way back down follows (top note not repeated).
+  reset(c) {
+    const noise = this.st ? this.st.nf : null;
+    this.st = {
+      paused: true,
+      nf: noise,
+      quiet: 99,
+      cand: null,
+      count: 0,
+      bad: 0,
+      last: null,
+      msg: '',
+      cls: '',
+      live: '',
+      seq: [],
+      upLen: 0,
+      idx: 0,
+      mistakes: 0,
+      log: [],
+      done: false,
+      c,
+    };
+    if (c && (c.type === 'parent' || c.type === 'roots')) {
+      // Find the major parent roots (or the mode roots) that lie within the scale pattern, each one at
+      // the pitch it has there. The same note name an octave below or above the pattern does not count.
+      const wanted = n => (c.type === 'parent' ? n.parent : n.deg === 0);
+      const targets = [...new Set(c.pattern.filter(wanted).map(n => OPEN[n.s] + n.fret))].sort(
+        (a, b) => a - b
+      );
+      this.st.find = true;
+      this.st.targets = targets;
+      this.st.seq = targets;
+      this.st.need = S.allRoots ? targets.length : 1;
+      this.st.found = [];
+      this.st.paused = false;
+      return;
+    }
+    if (c && (c.type === 'triad' || c.type === 'tetrad')) {
+      // pluck the strings one at a time from the low E to the high e: each string is either a note of
+      // the voicing on the card or a string that should stay muted
+      if (!S.listenChords) return;
+      const cp = chordPlan(c);
+      this.st.chord = true;
+      this.st.shape = cp.shape;
+      this.st.placed = cp.placed;
+      this.st.plan = S.checkMuted ? cp.plan : cp.plan.filter(x => x.kind === 'note');
+      this.st.step = 0;
+      this.st.okSteps = [];
+      this.st.bads = [];
+      this.st.frames = [];
+      this.st.hfh = [];
+      this.st.ev = null;
+      this.st.paused = false;
+      return;
+    }
+    if (!c || c.type !== 'scale') return;
+    const up = scaleSeq(c.pattern);
+    this.st.upLen = up.length;
+    this.st.seq = S.bothWays
+      ? up.concat((S.repeatTop ? up : up.slice(0, -1)).slice().reverse())
+      : up;
+    this.st.paused = false;
+  },
+  // C6 is "back" and D♭6 is "forward" (see above). Only a fresh pluck counts, a moment after the card
+  // last turned over, so the last note of a scale cannot trigger one. On the front, a note the card
+  // is about to ask for (in any octave, in case it was heard an octave out) is played as part of the
+  // scale or chord instead.
+  shortcut(m, fresh) {
+    if (m !== BACK_CARD_NOTE && m !== FORWARD_CARD_NOTE) return false;
+    if (!fresh || performance.now() - flippedAt < 700) return false;
+    if (!flipped && this.expects(m)) return false;
+    this.needSilence = true;
+    if (!flipped) {
+      if (m === FORWARD_CARD_NOTE) act(); // C6 on the front is swallowed: nothing to go back to
+    } else if (m === BACK_CARD_NOTE) act();
+    else newCard();
+    return true;
+  },
+  expects(m) {
+    const st = this.st;
+    const same = n => [m - 24, m - 12, m, m + 12, m + 24].includes(n);
+    if (st.find) return st.targets.some(t => (((t - m) % 12) + 12) % 12 === 0);
+    if (st.chord) return st.plan.some(x => x.kind === 'note' && same(x.m));
+    return st.seq.slice(st.idx, st.idx + 3).some(same);
+  },
+  tick() {
+    const st = this.st;
+    if (!this.active || !st || tunerIsOpen()) return;
+    // The microphone keeps listening when the attempt is finished (or was never started) because the
+    // open-string and D♭6 shortcuts still work then.
+    if (performance.now() < this.muteUntil) {
+      st.ev = null;
+      st.mags = [];
+      st.flux = [];
+      return;
+    } // chime playing
+    this.analyser.getFloatTimeDomainData(this.buf);
+    let sum = 0;
+    for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    const rms = Math.sqrt(sum / this.buf.length);
+    // adaptive noise floor: follows quiet moments down, creeps up slowly
+    st.nf = st.nf === null ? rms : Math.min(st.nf * 1.003, rms);
+    // ignore frames that contain a metronome click
+    if (Metro.running && performance.now() - (Metro.lastClickMs || 0) < 150) return;
+    // A chord card that is being played is followed string by string (see chordTick).
+    if (st.chord && !st.done && !flipped) {
+      this.chordTick(rms);
+      return;
+    }
+    this.pluckTick(rms);
+  },
+  // Scales and root-finding cards. Every note is a pluck, so what is listened for is the pitch that
+  // has *grown* over the last tenth of a second. A string that is merely still ringing has not grown,
+  // so it can neither hide a new note (not even one an octave or a twelfth above it) nor be taken
+  // for one.
+  pluckTick(rms) {
+    const st = this.st;
+    const now = performance.now();
+    const sr = this.ctx.sampleRate;
+    if (rms < 0.003) {
+      st.hist = [];
+      st.cand = null;
+      st.count = 0;
+      return;
+    }
+    st.hist = st.hist || [];
+    // After a shortcut note, wait a moment before listening for notes again (the string is still ringing)
+    if (this.needSilence) {
+      st.nsAt = st.nsAt || now;
+      if (now - st.nsAt > 400) this.needSilence = false;
+    } else st.nsAt = 0;
+    const tune = this.tune || 0;
+    const hz = n => S.refA * Math.pow(2, (n - 69 + tune / 100) / 12);
+    const amps = new Float32Array(PLUCK_PITCHES * 4);
+    for (let p = 0; p < PLUCK_PITCHES; p++)
+      for (let h = 1; h <= 4; h++) {
+        const f = hz(p + PLUCK_LOW) * h;
+        if (f < sr / 2.4) amps[p * 4 + h - 1] = toneAmpWide(this.buf, sr, f);
+      }
+    st.hist.push({ t: now, amps });
+    if (st.hist.length > 8) st.hist.shift();
+    const old = st.hist.filter(x => x.t <= now - 90).pop();
+    const before = old ? old.amps : new Float32Array(amps.length);
+    const scores = {};
+    const own = {}; // growth of each pitch's own fundamental
+    const upper = {}; // and of its second and third harmonics
+    for (let p = 0; p < PLUCK_PITCHES; p++) {
+      let sc = 0;
+      for (let h = 0; h < 4; h++) {
+        const g = Math.max(0, amps[p * 4 + h] - before[p * 4 + h]);
+        sc += PLUCK_WEIGHTS[h] * g;
+        if (h === 0) own[p + PLUCK_LOW] = g;
+        if (h === 1 || h === 2) upper[p + PLUCK_LOW] = (upper[p + PLUCK_LOW] || 0) + g;
+      }
+      scores[p + PLUCK_LOW] = sc;
+    }
+    const m =
+      now < (st.hold || 0)
+        ? null
+        : this.judgePluck(scores, own, upper, this.buf, old ? old.buf : null);
+    if (m !== null && m === st.cand) st.count++;
+    else {
+      st.cand = m;
+      st.count = m === null ? 0 : 1;
+    }
+    if (st.count !== 2) return;
+    st.hold = now + 160; // the rest of this pluck's growth is not another note
+    st.cand = null;
+    st.count = 0;
+    this.heard(m);
+  },
+  // Where, in cents either side of a note, is the sound that has just grown? The third and fourth
+  // harmonics of a low note are far enough apart (a semitone is more than a bin of the spectrum there)
+  // that their peak can be located, even where the fundamental of one note smears into the next one's.
+  // Returns null if no peak stands out.
+  partialOffset(p, now, old) {
+    const sr = this.ctx.sampleRate;
+    const f0 = S.refA * Math.pow(2, (p - 69) / 12);
+    let sum = 0;
+    let weight = 0;
+    for (let h = 2; h <= 4; h++) {
+      if (f0 * h * 1.07 > sr / 2.4) continue;
+      let top = 0;
+      let at = 0;
+      const g = [];
+      for (let off = -110; off <= 110; off += 5) {
+        const f = f0 * h * Math.pow(2, off / 1200);
+        const v = Math.max(0, toneAt(now, sr, f) - (old ? toneAt(old, sr, f) : 0));
+        g.push(v);
+        if (v > top) {
+          top = v;
+          at = g.length - 1;
+        }
+      }
+      if (top <= 0) continue;
+      let cents = -110 + 5 * at;
+      if (at > 0 && at < g.length - 1) {
+        // parabolic interpolation between the scan points
+        const den = g[at - 1] - 2 * g[at] + g[at + 1];
+        if (den < 0) cents += (2.5 * (g[at - 1] - g[at + 1])) / den;
+      }
+      sum += cents * top;
+      weight += top;
+    }
+    return weight > 0 ? sum / weight : null;
+  },
+  // Which note do these scores say was plucked? Null if none (yet). A note that is being waited for
+  // needs less evidence than a different one, which is marked wrong.
+  judgePluck(scores, own, upper, now, old) {
+    const st = this.st;
+    let best = PLUCK_LOW;
+    for (let p = PLUCK_LOW + 1; p < PLUCK_LOW + PLUCK_PITCHES; p++)
+      if (scores[p] > scores[best]) best = p;
+    if (scores[best] < PLUCK_MIN_EXPECTED) return null;
+    // a note stands out of the background; scattered growth (a bump, a breath) does not
+    let mean = 0;
+    for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++) mean += scores[p] / PLUCK_PITCHES;
+    if (scores[best] < 3 * mean) return null;
+    // Low down the spectrum can hardly tell neighbouring semitones apart; where the harmonics sit decides.
+    const crowded = p => scores[p] >= 0.8 * scores[best];
+    let located = false;
+    let frac = 0; // semitones from the strongest candidate to where the harmonics put the note
+    const raw = best;
+    if (crowded(best - 1) || crowded(best + 1)) {
+      const off = this.partialOffset(best, now, old);
+      if (off !== null) {
+        frac = (off - (this.tune || 0)) / 100;
+        best += Math.round(frac);
+        located = true;
+      }
+    }
+    // is it the note being waited for?
+    const wanted = st.find ? st.targets.filter(t => !st.found.includes(t)) : [st.seq[st.idx]];
+    let m = null;
+    for (const e of wanted) {
+      if (e === undefined || e < PLUCK_LOW || e >= PLUCK_LOW + PLUCK_PITCHES) continue;
+      if (e !== best) {
+        if (scores[e] < 0.55 * scores[best]) continue;
+        // (a note that sits between two semitones is given to the one being waited for)
+        if (located && Math.abs(e - best) === 1 && Math.abs(e - raw - frac) >= 0.75) continue;
+        // its own pitch must have grown, not just its harmonics (the octave above it was played)
+        if (own[e] < 0.3 * own[best]) continue;
+      }
+      if (m === null || scores[e] > scores[m]) m = e;
+    }
+    if (m !== null) return m;
+    // some other note: it has to be clearly pitched to be told it is wrong
+    let second = 0;
+    for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++)
+      if (Math.abs(p - best) > 1 && Math.abs(p - best) !== 12) second = Math.max(second, scores[p]);
+    // (a thump or a damped string is all low rumble: a note has overtones too)
+    const pitched = upper[best] >= 0.4 * own[best];
+    return pitched && scores[best] >= PLUCK_MIN_SCORE && scores[best] >= 1.15 * second
+      ? best
+      : null;
+  },
+  // A note has been plucked. If the pitch detector hears it clearly, how far off the A=440 the guitar
+  // is gets remembered (a few cents sharp or flat is common), to look for the notes in the right place.
+  heard(m) {
+    const st = this.st;
+    const r = yin(this.buf, this.ctx.sampleRate);
+    if (r && r.clarity >= 0.75) {
+      const off = (freqToMidi(r.freq, S.refA) - m) * 100;
+      if (Math.abs(off) < 40) this.tune = 0.7 * (this.tune || 0) + 0.3 * off;
+    }
+    showLive(noteLabel(m, st.c));
+    if (this.needSilence) return;
+    if (this.shortcut(m, true)) return;
+    if (!flipped) this.onNote(m, true); // on the back of the card only the shortcuts listen
+  },
+  // Chord cards. The strings are plucked one after another and keep ringing, so one pitch detector
+  // cannot follow them. Each pluck is found as a jump in sharpness (onset); a moment later the
+  // sound is compared with the sound just before it to see which pitches have grown.
+  chordTick(rms) {
+    const st = this.st;
+    const now = performance.now();
+    const b = this.buf;
+    st.frames.push({ t: now, buf: b.slice() });
+    if (st.frames.length > 14) st.frames.shift();
+    if (rms < 0.006) {
+      if (++st.quiet >= 6) this.needSilence = false;
+    } else st.quiet = 0;
+    let d = 0;
+    for (let i = b.length - 1023; i < b.length; i++) {
+      const x = b[i] - b[i - 1];
+      d += x * x;
+    }
+    const hf = Math.sqrt(d / 1023);
+    const base = st.hfh.length >= 6 ? st.hfh.slice(-6).reduce((a, v) => a + v, 0) / 6 : null;
+    st.hfh.push(hf);
+    if (st.hfh.length > 12) st.hfh.shift();
+    if (st.ev && now - st.ev.t0 >= 100) {
+      const ev = st.ev;
+      st.ev = null;
+      this.chordEvent(ev);
+      return;
+    }
+    if (this.needSilence || st.ev || base === null) return;
+    if (hf > 2.5 * base + 0.0015 && now - (st.lastOnset || 0) > 350) {
+      st.ev = { t0: now };
+      st.lastOnset = now;
+    }
+  },
+  // A pluck was heard 100 ms ago. Is it the string we are waiting for, played right, or muted?
+  chordEvent(ev) {
+    const st = this.st;
+    const sr = this.ctx.sampleRate;
+    const hz = n => S.refA * Math.pow(2, (n - 69) / 12);
+    const old = st.frames.filter(f => f.t <= ev.t0 - 30).pop();
+    const risers = []; // pitches that have grown since just before the pluck
+    for (let p = 38; p <= 88; p++) {
+      const hi = toneAmp(this.buf, sr, hz(p));
+      const lo = old ? toneAmp(old.buf, sr, hz(p)) : 0;
+      if (hi > 0.0012 && hi > 2 * lo) risers.push(p);
+    }
+    const r = yin(this.buf, sr);
+    const heardNote = r && r.clarity >= 0.75 ? Math.round(freqToMidi(r.freq, S.refA)) : null;
+    // the two shortcut notes work in the middle of a chord too
+    if (heardNote !== null && (heardNote === BACK_CARD_NOTE || heardNote === FORWARD_CARD_NOTE))
+      if (risers.includes(heardNote) && this.shortcut(heardNote, true)) return;
+    const step = st.plan[st.step];
+    // The note on top of the sound must be the one expected, or one already heard ringing from an
+    // earlier string (a ringing string can win the pitch detector).
+    const ringing = st.okSteps.filter(x => x.kind === 'note').map(x => x.m);
+    const sameNote = heardNote === null || heardNote === step.m || ringing.includes(heardNote);
+    const sName = STRING_NAMES[step.s] + ' string';
+    let result;
+    if (step.kind === 'mute') result = risers.length ? 'ringing' : 'ok';
+    else if (risers.includes(step.m) && sameNote && r && r.at(hz(step.m)) < 0.5) result = 'ok';
+    else result = risers.length ? 'wrong' : 'dead';
+    if (step.opt && result === 'dead') result = 'ok'; // an optional note may be left out
+    if (result === 'ok') {
+      st.okSteps.push(step);
+      st.bads = st.bads.filter(x => x.s !== step.s);
+      st.step++;
+      st.idx = st.step;
+      st.msg = '';
+      st.cls = '';
+      if (st.step === st.plan.length) this.finish();
+    } else if (result === 'dead') {
+      st.msg = `The ${sName} sounded dead: fret it cleanly and pluck it again`;
+      st.cls = 'hint';
+    } else {
+      st.mistakes++;
+      if (result === 'ringing') {
+        st.msg = `✗ The ${sName} is ringing: it should be muted`;
+        st.log.push({ name: STRING_NAMES[step.s], m: 0, ok: false, note: 'ringing' });
+      } else {
+        const nm = heardNote !== null ? noteLabel(heardNote, st.c) : 'a different note';
+        st.msg = `✗ ${nm.replace(/\d+$/, '')} on the ${sName} is not part of this voicing`;
+        st.log.push({ name: nm, m: heardNote, ok: false, note: '' });
+        if (heardNote !== null) {
+          st.bads = st.bads.filter(x => x.s !== step.s);
+          st.bads.push({ s: step.s, m: heardNote });
+        }
+      }
+      st.cls = 'bad';
+    }
+    renderListen();
+  },
+  finish() {
+    const st = this.st;
+    if (!st || st.done) return;
+    st.done = true;
+    const n = st.mistakes;
+    const wrong = n ? ` (${n} wrong note${n > 1 ? 's' : ''})` : '';
+    st.msg = st.chord
+      ? `✓ ${st.c.type === 'triad' ? 'Triad' : '4-part chord'} (${st.shape.name}) played correctly${wrong}`
+      : `✓ Scale played correctly${S.bothWays ? ' up and down' : ''}${wrong}`;
+    st.cls = 'ok';
+    renderListen();
+    if (S.autoFlip && !flipped) {
+      renderBack();
+      setFlipped(true);
+    }
+  },
+  // fresh = a pluck was heard just before this note. A wrong pitch without one is a ringing string, not a mistake, and is ignored.
+  onNote(m, fresh) {
+    const st = this.st;
+    if (!st || st.done || st.chord || !st.seq.length) return;
+    if (st.find) {
+      this.onFindNote(m, fresh);
+      return;
+    }
+    const nm = noteLabel(m, st.c);
+    const exp = st.seq[st.idx];
+    if (fresh === false && m !== exp) return;
+    const log = (ok, note) => {
+      st.log.push({ name: nm, m, ok, note: note || '' });
+      if (st.log.length > 200) st.log.shift();
+    };
+    if (m === exp) {
+      st.idx++;
+      log(true);
+      if (st.idx === st.seq.length) {
+        this.finish();
+        return;
+      }
+      if (S.bothWays && st.idx === st.upLen) {
+        // reached the top: forget what was heard so the way down is from memory, but if the top
+        // note will not be played again keep it on the diagram, faintly
+        st.log = [];
+        st.topMark = S.repeatTop ? undefined : st.seq[st.upLen - 1];
+      }
+      st.msg =
+        S.bothWays && st.idx >= st.upLen
+          ? S.repeatTop && st.idx === st.upLen
+            ? 'Top reached — play it again, then back down…'
+            : 'Now back down…'
+          : '';
+      st.cls = '';
+    } else if (st.idx > 1 && m === st.seq[0]) {
+      // played the root again after more than the root: start over. (With only the root heard,
+      // hearing it again falls through to the "same note heard again" case below and is ignored.)
+      st.idx = 1;
+      st.log = [];
+      log(true);
+      st.msg = 'Starting over';
+      st.cls = 'hint';
+      Chime.play();
+    } else if (st.idx > 0 && m === st.seq[st.idx - 1]) {
+      return; // same note heard again
+    } else if (
+      S.skipBuzz &&
+      st.idx > 0 &&
+      m - exp >= MIN_SKIP_SEMITONES &&
+      st.seq.slice(st.idx + 1, st.idx + 5).includes(m)
+    ) {
+      // a later note of the pattern, at least 3 frets past the one expected: a note (or more) was
+      // skipped and the player is carrying on. Anything closer is just marked wrong, so the player
+      // can fix a note that was one or two frets off.
+      const n = st.seq.indexOf(m, st.idx + 1) - st.idx;
+      const missed = noteLabel(exp, st.c).replace(/\d+$/, '');
+      st.mistakes++;
+      log(false, 'skipped');
+      st.msg = `✗ Skipped ${n === 1 ? missed : n + ' notes, from ' + missed} — restarting…`;
+      st.cls = 'bad';
+      Chime.buzz();
+      this.muteUntil = performance.now() + 520;
+      renderListen();
+      setTimeout(() => {
+        if (this.active && this.st === st && !st.done) {
+          this.reset(card);
+          this.muteUntil = 0;
+          Chime.play();
+          renderListen();
+        }
+      }, 500);
+      return;
+    } else if ((((m - exp) % 12) + 12) % 12 === 0) {
+      st.mistakes++;
+      log(false, m > exp ? 'octave ↑' : 'octave ↓');
+      st.msg = `${nm}: right note, ${m > exp ? 'higher' : 'lower'} octave`;
+      st.cls = 'hint';
+    } else {
+      st.mistakes++;
+      log(false);
+      st.msg = `✗ ${nm} is not the next note${Math.abs(m - exp) < MIN_SKIP_SEMITONES ? ' (close: try again)' : ''}`;
+      st.cls = 'bad';
+    }
+    renderListen();
+  },
+};
+// A parent-root or mode-root card: every note that is one of the roots, at its pitch in the scale,
+// counts once. The same name outside the scale is marked wrong.
+Listener.onFindNote = function (m, fresh) {
+  const st = this.st;
+  const c = st.c;
+  const nm = noteLabel(m, c);
+  const inScale = st.targets.includes(m);
+  if (inScale && st.found.includes(m)) return; // already found
+  if (!inScale && fresh === false) return; // a string still ringing
+  if (inScale) {
+    st.found.push(m);
+    st.idx = st.found.length;
+    st.log.push({ name: nm, m, ok: true, note: '' });
+    if (st.found.length < st.need) {
+      const left = st.need - st.found.length;
+      st.msg = `✓ ${nm} — now find ${left === 1 ? 'the other one' : 'the others'}`;
+      st.cls = '';
+      renderListen();
+      return;
+    }
+    const all = st.need > 1 ? ` — found ${st.need === 2 ? 'both' : 'all ' + st.need}` : '';
+    st.done = true;
+    st.msg =
+      c.type === 'parent'
+        ? `✓ ${c.parentName} is the major parent root of ${c.rootName} ${c.mode.name}${all}`
+        : `✓ ${c.rootName} is the mode root${all}`;
+    st.cls = 'ok';
+    renderListen();
+    if (S.autoFlip && !flipped) {
+      renderBack();
+      setFlipped(true);
+    }
+    return;
+  }
+  const rightName = st.targets.some(t => (((t - m) % 12) + 12) % 12 === 0);
+  st.mistakes++;
+  st.log.push({ name: nm, m, ok: false, note: '' });
+  const kind = c.type === 'parent' ? 'major parent root' : 'mode root';
+  st.msg = rightName
+    ? `✗ ${nm} is the right note, but not within this scale`
+    : `✗ ${nm.replace(/\d+$/, '')} is not a ${kind}`;
+  st.cls = 'bad';
+  renderListen();
+};
+// One plucked string of a chord. The pitches heard so far must fit at least one shape, played from the
+// lowest string up; the first shape to be completed ends the stage.
+function noteLabel(m, c) {
+  const pc = ((m % 12) + 12) % 12;
+  const oct = Math.floor(m / 12) - 1;
+  let name = SHARP_NAMES[pc];
+  if (c && c.names) {
+    const rootPc = (4 + c.rootFret) % 12;
+    const i = c.mode.iv.findIndex(v => (rootPc + v) % 12 === pc);
+    if (i >= 0) name = c.names[i];
+  }
+  return name + oct;
+}
+function say(msg, cls) {
+  $('listenMsg').textContent = msg;
+  $('listenMsg').className = cls || '';
+}
+// Heard notes on a fretboard. The microphone only knows the pitch, not the string, so a correct note is
+// drawn where the primary (chart) fingering has it, and a wrong note where that pitch falls inside the
+// diagram. Nothing is drawn for notes you have not played yet, so the pattern is not given away.
+function heardCells(st) {
+  const c = st.c;
+  const lo = c.patLo;
+  const useAlt = !!(S.showAlt && c.alt && !sameShape(c.pattern, c.alt.notes)); // also show where the alternative position plays a heard note
+  let top = Math.max(lo, 1);
+  let bottom = c.patHi;
+  // Make room for the alternative only when it is close; never stretch the diagram to another octave.
+  if (useAlt && lo > 0 && c.alt.lo >= lo - 2) top = Math.min(top, Math.max(c.alt.lo, 1));
+  if (useAlt && c.alt.hi <= c.patHi + 2) bottom = Math.max(bottom, c.alt.hi);
+  const grid = []; // every cell of the diagram, with its pitch
+  for (let sIdx = 0; sIdx < 6; sIdx++)
+    for (let f = lo === 0 ? 0 : top; f <= bottom; f++) grid.push({ s: sIdx, f, m: OPEN[sIdx] + f });
+  const inPattern = new Set(c.pattern.map(n => n.s + ':' + n.fret));
+  const cells = {};
+  const off = [];
+  const cell = (s, f) =>
+    (cells[s + ':' + f] = cells[s + ':' + f] || {
+      s,
+      f,
+      ok: false,
+      dup: false,
+      bad: false,
+      bad2: false,
+      name: '',
+    });
+  for (const e of st.log) {
+    if (e.ok) {
+      const pos = c.pattern.filter(n => OPEN[n.s] + n.fret === e.m);
+      pos.forEach((n, k) => {
+        const x = cell(n.s, n.fret);
+        x.name = e.name.replace(/\d+$/, '');
+        if (k === 0) x.ok = true;
+        else x.dup = true;
+      });
+      if (useAlt)
+        c.alt.notes
+          .filter(
+            n =>
+              n.fret >= top &&
+              n.fret <= bottom &&
+              OPEN[n.s] + n.fret === e.m &&
+              !inPattern.has(n.s + ':' + n.fret)
+          )
+          .forEach(n => {
+            cell(n.s, n.fret).alt = true;
+          });
+    } else {
+      const pos = grid.filter(g => g.m === e.m);
+      if (!pos.length) {
+        off.push(e);
+        continue;
+      }
+      const pick = pos.find(g => inPattern.has(g.s + ':' + g.f)) || pos[0];
+      const x = cell(pick.s, pick.f);
+      x.name = e.name.replace(/\d+$/, '');
+      if (inPattern.has(pick.s + ':' + pick.f)) x.bad2 = true;
+      else x.bad = true;
+    }
+  }
+  if (st.topMark !== undefined)
+    c.pattern
+      .filter(n => OPEN[n.s] + n.fret === st.topMark)
+      .forEach(n => {
+        cell(n.s, n.fret).alt = true;
+      });
+  return { cells, off, top, bottom };
+}
+function offDiagram(st) {
+  return heardCells(st).off;
+}
+// The empty fretboard of the Heard panel for frets top..bottom, plus how to place things on it.
+function heardFrame(top, bottom) {
+  const rows = bottom - top + 1;
+  const colW = 34;
+  const rowH = 38;
+  const L = S.showFret ? 30 : 14;
+  const T = 38;
+  const xs = s => L + s * colW;
+  const ys = f => (f === 0 ? T - 13 : T + (f - top + 0.5) * rowH);
+  const W = L + 5 * colW + 16;
+  const H = T + rows * rowH + 8;
+  let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fretboard showing the notes heard">`;
+  for (let i = 0; i <= rows; i++)
+    o += `<line class="${i === 0 ? 'nut' : 'fret-line'}" x1="${xs(0)}" x2="${xs(5)}" y1="${T + i * rowH}" y2="${T + i * rowH}"/>`;
+  for (let sIdx = 0; sIdx < 6; sIdx++) {
+    o += `<line class="str" stroke-width="${[2.6, 2.2, 1.8, 1.4, 1.1, 0.9][sIdx]}" x1="${xs(sIdx)}" x2="${xs(sIdx)}" y1="${T}" y2="${T + rows * rowH}"/>`;
+    o += `<text class="slab" x="${xs(sIdx)}" y="12">${STRING_NAMES[sIdx]}</text>`;
+  }
+  if (S.showFret)
+    for (let f = top; f <= bottom; f++)
+      o += `<text class="fnum" x="${xs(0) - 16}" y="${ys(f)}">${f}</text>`;
+  return { o, xs, ys };
+}
+function heardSVG(st) {
+  const { cells, top, bottom } = heardCells(st);
+  const { o: frame, xs, ys } = heardFrame(top, bottom);
+  let o = frame;
+  for (const x of Object.values(cells)) {
+    const cx = xs(x.s);
+    const cy = ys(x.f);
+    if (x.alt && !x.ok && !x.bad) o += `<circle class="halt" cx="${cx}" cy="${cy}" r="11"/>`;
+    if (x.dup) o += `<circle class="hdup" cx="${cx}" cy="${cy}" r="12"/>`;
+    if (x.ok) o += `<circle class="hok" cx="${cx}" cy="${cy}" r="12.5"/>`;
+    if (x.bad) o += `<circle class="hbad" cx="${cx}" cy="${cy}" r="12.5"/>`;
+    if (x.bad2) o += `<circle class="hring" cx="${cx}" cy="${cy}" r="16"/>`;
+    if (x.ok || x.bad) o += `<text class="nlab" x="${cx}" y="${cy}">${x.name}</text>`;
+  }
+  return o + '</svg>';
+}
+// Chord version: the empty fret box of the voicing asked for, filled in as the strings are checked:
+// a green dot for a string played right, a green ✕ for a string correctly muted, a red dot where a
+// wrong note on the string would be.
+function heardChordSVG(st) {
+  const p = st.placed;
+  const top = Math.max(1, p.lo);
+  const bottom = Math.max(top + 3, p.hi);
+  const { o: frame, xs, ys } = heardFrame(top, bottom);
+  let o = frame;
+  for (const step of st.okSteps) {
+    const cx = xs(step.s);
+    if (step.kind === 'mute') o += `<text class="hxm" x="${cx}" y="${ys(0)}">✕</text>`;
+    else {
+      const name = noteLabel(step.m, st.c).replace(/\d+$/, '');
+      o += `<circle class="hok" cx="${cx}" cy="${ys(step.fret)}" r="12.5"/><text class="nlab" x="${cx}" y="${ys(step.fret)}">${name}</text>`;
+    }
+  }
+  for (const bad of st.bads) {
+    const fret = bad.m - OPEN[bad.s];
+    if (fret < 0 || (fret > 0 && (fret < top || fret > bottom))) continue; // listed under the diagram
+    const name = noteLabel(bad.m, st.c).replace(/\d+$/, '');
+    o += `<circle class="hbad" cx="${xs(bad.s)}" cy="${ys(fret)}" r="12.5"/><text class="nlab" x="${xs(bad.s)}" y="${ys(fret)}">${name}</text>`;
+  }
+  return o + '</svg>';
+}
+let liveShown = null;
+function showLive(t) {
+  if (t !== liveShown) {
+    liveShown = t;
+    $('hearNow').textContent = t || '—';
+  }
+}
+function renderListen() {
+  const strip = $('listen');
+  const panel = $('heard');
+  const st = Listener.st;
+  const show = !!(
+    S.listen &&
+    card &&
+    (card.type === 'triad' || card.type === 'tetrad' ? S.listenChords : true)
+  );
+  const isParent = !!(st && st.find);
+  const isChord = !!(st && st.chord);
+  strip.classList.toggle('on', show);
+  panel.hidden = !show;
+  $('stage').classList.toggle('withHeard', show);
+  strip.classList.toggle('live', Listener.active);
+  $('listenBtn').textContent = Listener.active ? 'Stop listening' : 'Listen';
+  if (!show) return;
+  const total = isChord ? st.plan.length : isParent ? st.need : st ? st.seq.length : 0;
+  const got = isChord ? st.step : st ? st.idx : 0;
+  $('ldots').innerHTML = Array.from(
+    { length: total },
+    (_, i) => `<i class="${i < got ? 'got' : ''}"></i>`
+  ).join('');
+  const kind = card.type === 'parent' ? 'major parent root' : 'mode root';
+  const way = isParent
+    ? S.allRoots && st.targets.length > 1
+      ? `every ${kind} within the scale (${st.targets.length})`
+      : `a ${kind} within the scale`
+    : isChord
+      ? S.checkMuted
+        ? 'all six strings, one at a time, low E to high e: fretted notes ringing, the others muted'
+        : 'the chord one string at a time, low E first'
+      : S.bothWays
+        ? 'ascending from the root, then back down'
+        : 'ascending from the root';
+  const play = isParent ? 'pluck' : isChord ? 'pluck' : 'play the scale';
+  if (!Listener.active) say(`Press Listen, then ${play} ${way}.`, '');
+  else if (st && st.msg) say(st.msg, st.cls);
+  else say(`Listening… ${play} ${way}.`, '');
+  $('hdiagram').innerHTML = isChord ? heardChordSVG(st) : st && !isParent ? heardSVG(st) : '';
+  $('hoff').innerHTML = isParent
+    ? st.log.map(e => `<span class="hc ${e.ok ? 'ok' : 'no'}"><i></i>${e.name}</span>`).join('')
+    : isChord
+      ? st.log
+          .filter(e => !e.ok)
+          .map(
+            e =>
+              `<span class="hc no" title="incorrect"><i></i>${e.name}${e.note ? `<small>${e.note}</small>` : ''}</span>`
+          )
+          .join('')
+      : st
+        ? offDiagram(st)
+            .map(
+              e =>
+                `<span class="hc no" title="incorrect"><i></i>${e.name}${e.note ? `<small>${e.note}</small>` : ''}</span>`
+            )
+            .join('')
+        : '';
+  const ar = $('harrow');
+  ar.classList.toggle('on', S.bothWays && !!st && !st.find && !st.done && st.seq.length > 0);
+  ar.classList.toggle('down', !!st && !st.find && st.idx >= st.upLen);
+  const way2 = st && S.bothWays && !isParent && !isChord ? (got >= st.upLen ? ' ↓' : ' ↑') : '';
+  $('hcount').textContent = total ? `${got} / ${total}${way2}` : '';
+  if (!Listener.active) showLive('');
+}
+function syncListen() {
+  if (!S.listen) {
+    if (Listener.active) Listener.stop();
+    renderListen();
+    return;
+  }
+  Listener.reset(card);
+  if (Listener.active && Listener.st && !Listener.st.paused) Chime.play();
+  renderListen();
+}
+$('listenBtn').addEventListener('click', () => {
+  if (Listener.active) Listener.stop();
+  else Listener.start();
+});
+
+// ---------------------------------------------------------------------------
+// tuner
+// ---------------------------------------------------------------------------
+// Same on-device pipeline as the listener: microphone -> analyser -> YIN. A longer analysis window
+// (8192 samples) keeps the low strings steady, and the display uses the median of the last five
+// readings so one stray frame does not move the needle.
+const tunerIsOpen = () => !$('tunerOverlay').hidden;
+const Tuner = {
+  stream: null,
+  ctx: null,
+  analyser: null,
+  buf: null,
+  timer: null,
+  active: false,
+  hist: [],
+  disp: null,
+  age: 0,
+  quietN: 0,
+  nf: null,
+  lastSound: 0,
+  hold: 0,
+  tuned: new Set(),
+  cur: -1,
+  tone: null,
+  toneCtx: null,
+  tuning() {
+    return TUNINGS[S.tuning];
+  },
+  async start() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      status('Microphone access needs a secure page and a supported browser.', 'far');
+      return;
+    }
+    try {
+      this.stream = await Mic.open();
+    } catch (e) {
+      status(
+        e && e.name === 'NotAllowedError'
+          ? 'Microphone permission was denied.'
+          : 'Could not open a microphone.',
+        'far'
+      );
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AC();
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 8192;
+    this.ctx.createMediaStreamSource(this.stream).connect(this.analyser); // not connected to the speakers
+    this.buf = new Float32Array(this.analyser.fftSize);
+    this.active = true;
+    this.hist = [];
+    this.disp = null;
+    this.age = 0;
+    this.quietN = 0;
+    this.nf = null;
+    this.lastSound = performance.now();
+    this.openedAt = this.lastSound;
+    this.backHits = 0;
+    this.timer = setInterval(() => this.tick(), 50);
+    status('Listening… pluck a string.', '');
+  },
+  stop() {
+    if (this.timer) clearInterval(this.timer);
+    this.timer = null;
+    this.active = false;
+    this.stream = null;
+    Mic.release();
+    if (this.ctx) this.ctx.close().catch(() => {});
+    this.ctx = null;
+    this.analyser = null;
+    idle('Listening… pluck a string.');
+  },
+  tick() {
+    if (!this.active) return;
+    this.analyser.getFloatTimeDomainData(this.buf);
+    let sum = 0;
+    for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    const rms = Math.sqrt(sum / this.buf.length);
+    const now = performance.now();
+    this.nf = this.nf === null ? rms : Math.min(this.nf * 1.003, rms);
+    const thr = Math.max(0.006, Math.min(this.nf, 0.01) * 3);
+    if (rms < thr) {
+      if (++this.quietN >= 6) {
+        this.age = 0;
+        this.hist = [];
+      } // 0.3 s of silence: the next sound is a new pluck
+      if (now - this.lastSound > 1500 && this.disp !== null) {
+        this.disp = null;
+        idle('Listening… pluck a string.');
+      }
+      return;
+    }
+    this.quietN = 0;
+    const r = yin(this.buf, this.ctx.sampleRate, 60, 1400, 0.1);
+    if (!r || r.clarity < 0.85) return;
+    this.lastSound = now;
+    // plucking C6 (high e, fret 20) is "back": it closes the tuner
+    if (Math.round(freqToMidi(r.freq, S.refA)) === BACK_CARD_NOTE && now - this.openedAt > 700) {
+      if (++this.backHits >= 3) {
+        closeTuner();
+        return;
+      }
+    } else this.backHits = 0;
+    if (++this.age <= 5) return; // skip the first ~0.25 s: the attack is noisy and sharp
+    this.hist.push({ m: freqToMidi(r.freq, S.refA) });
+    if (this.hist.length > 5) this.hist.shift();
+    const ms = this.hist.map(h => h.m).sort((a, b) => a - b);
+    const m = ms[ms.length >> 1];
+    // smooth what is displayed; a jump of more than ~70 cents is a different note, so follow it at once
+    this.disp =
+      this.disp === null || Math.abs(m - this.disp) > 0.7 ? m : this.disp + 0.2 * (m - this.disp);
+    this.show(this.disp, S.refA * Math.pow(2, (this.disp - 69) / 12));
+  },
+  show(midiF, freq) {
+    const t = this.tuning();
+    const rd = tunerRead(midiF, t.midi);
+    const name = rd.idx >= 0 ? t.labels[rd.idx] : SHARP_NAMES[((rd.midi % 12) + 12) % 12];
+    const abs = Math.abs(rd.cents);
+    const cls = abs <= 5 ? 'ok' : abs <= 15 ? 'near' : 'far';
+    $('tNote').textContent = name;
+    $('tNote').className = 'tnote' + (cls === 'ok' ? ' ok' : '');
+    $('tOct').textContent = Math.floor(rd.midi / 12) - 1;
+    $('tCents').textContent = `${rd.cents > 0 ? '+' : ''}${rd.cents.toFixed(0)} cents`;
+    $('tHz').textContent = `${freq.toFixed(1)} Hz`;
+    const n = $('tNeedle');
+    n.style.left = 50 + Math.max(-50, Math.min(50, rd.cents)) + '%';
+    n.className = 'tneedle ' + cls;
+    status(
+      cls === 'ok'
+        ? 'In tune ✓'
+        : rd.cents < 0
+          ? `Flat — tune up ↑${abs > 50 ? ' (far)' : ''}`
+          : `Sharp — tune down ↓${abs > 50 ? ' (far)' : ''}`,
+      cls
+    );
+    if (rd.idx >= 0) {
+      this.cur = rd.idx;
+      this.hold = cls === 'ok' ? this.hold + 1 : 0;
+      if (this.hold >= 6) this.tuned.add(rd.idx); // held in tune for about 0.3 s
+    } else {
+      this.cur = -1;
+      this.hold = 0;
+    }
+    renderStrings();
+  },
+  playTone(midi) {
+    // reference pitch to tune by ear
+    try {
+      if (!this.toneCtx) this.toneCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const c = this.toneCtx;
+      if (c.state === 'suspended') c.resume();
+      if (this.tone) {
+        try {
+          this.tone.stop();
+        } catch (e) {}
+      }
+      const o = c.createOscillator();
+      const g = c.createGain();
+      const t0 = c.currentTime;
+      o.type = 'triangle';
+      o.frequency.value = S.refA * Math.pow(2, (midi - 69) / 12);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.2);
+      o.connect(g).connect(c.destination);
+      o.start(t0);
+      o.stop(t0 + 2.3);
+      this.tone = o;
+    } catch (e) {}
+  },
+};
+function status(msg, cls) {
+  $('tStatus').textContent = msg;
+  $('tStatus').className = 'tstatus' + (cls ? ' ' + cls : '');
+}
+function idle(msg) {
+  $('tNote').textContent = '–';
+  $('tNote').className = 'tnote';
+  $('tOct').textContent = '';
+  $('tCents').textContent = 'Pluck a string';
+  $('tHz').textContent = '';
+  const n = $('tNeedle');
+  n.style.left = '50%';
+  n.className = 'tneedle';
+  status(msg, '');
+  Tuner.cur = -1;
+  Tuner.hold = 0;
+  renderStrings();
+}
+function renderStrings() {
+  const t = Tuner.tuning();
+  const box = $('tStrings');
+  if (!t.midi) {
+    box.innerHTML = '';
+    return;
+  }
+  box.innerHTML = t.labels
+    .map(
+      (l, i) =>
+        `<button type="button" data-str="${i}" class="${i === Tuner.cur ? 'cur' : ''} ${Tuner.tuned.has(i) ? 'done' : ''}" aria-label="String ${6 - i}: ${l}">${l}</button>`
+    )
+    .join('');
+}
+function openTuner() {
+  if (Metro.running) Metro.stop(); // clicks would confuse the tuner
+  $('tTuning').innerHTML = Object.entries(TUNINGS)
+    .map(([k, v]) => `<option value="${k}">${v.name}</option>`)
+    .join('');
+  $('tTuning').value = S.tuning;
+  $('tRef').innerHTML = Array.from({ length: 21 }, (_, i) => 430 + i)
+    .map(v => `<option value="${v}">${v}</option>`)
+    .join('');
+  $('tRef').value = String(Math.round(S.refA));
+  Tuner.tuned = new Set();
+  idle('Listening… pluck a string.');
+  $('tunerOverlay').hidden = false;
+  $('tunerKey').textContent = 'Esc · or pluck C6 (back: high e, fret 20)';
+  Tuner.start();
+}
+function closeTuner() {
+  Tuner.stop();
+  Listener.needSilence = true; // whatever was still ringing is not a note for the card
+  $('tunerOverlay').hidden = true;
+  syncMetro();
+}
+$('tunerBtn').addEventListener('click', openTuner);
+$('tunerClose').addEventListener('click', closeTuner);
+$('tStrings').addEventListener('click', e => {
+  const b = e.target.closest('button[data-str]');
+  if (!b) return;
+  Tuner.playTone(Tuner.tuning().midi[+b.dataset.str]);
+});
+$('tTuning').addEventListener('change', e => {
+  S.tuning = e.target.value;
+  save();
+  Tuner.tuned = new Set();
+  Tuner.hist = [];
+  Tuner.disp = null;
+  idle(Tuner.active ? 'Listening… pluck a string.' : 'Listening… pluck a string.');
+});
+$('tRef').addEventListener('change', e => {
+  S.refA = +e.target.value;
+  save();
+  Tuner.hist = [];
+  Tuner.disp = null;
+});
+$('tunerOverlay').addEventListener('click', e => {
+  if (e.target.id === 'tunerOverlay') closeTuner();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && tunerIsOpen()) closeTuner();
+});
+
+// ---------------------------------------------------------------------------
+// reset
+// ---------------------------------------------------------------------------
+let resetTimer = null;
+$('resetBtn').addEventListener('click', () => {
+  const b = $('resetBtn');
+  if (!resetTimer) {
+    // first click arms it; a second click within 4 s confirms
+    b.textContent = 'Click again to confirm';
+    resetTimer = setTimeout(() => {
+      resetTimer = null;
+      b.textContent = 'Reset defaults';
+    }, 4000);
+    return;
+  }
+  clearTimeout(resetTimer);
+  resetTimer = null;
+  b.textContent = 'Reset defaults';
+  if (Listener.active) Listener.stop();
+  if (Metro.running) Metro.stop();
+  for (const k of Object.keys(S)) delete S[k];
+  Object.assign(S, JSON.parse(JSON.stringify(defaults)));
+  save();
+  buildSettings();
+  nextCard(true);
+});
+
+buildSettings();
+nextCard();
+</script>
+</body>
+</html>
