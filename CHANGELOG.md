@@ -2,7 +2,7 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
-## Unreleased
+## 1.3.0
 
 - Scales are now played up and down by default (Settings, "Require the scale up and down"). If you changed that setting before, your choice is kept.
 - The Heard box shows "Now:" on every card type, chords included: the note just heard and how many cents sharp (+) or flat (−) it was. On a muted string of a chord it says "muted ✕", or names the note that is still ringing.
@@ -13,6 +13,10 @@ Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag beco
 - Notes are decided at the top of their attack instead of the first instant of it. Before, the start of a low note (when it still looks like its neighbors) could be credited as the note being waited for: playing B♭2, C3, D♭3 could be heard as C3, D♭3, E♭3. Found from a saved recording, where this was the commonest mistake.
 - The restart tone is a single short ping and the listener is deaf for only 0.2 seconds after it (it was two tones and 0.7 seconds), so the first note after "Starting over" is no longer lost.
 - **L** starts and stops listening (the button now reads "Listen (L)").
+- On a chord card, a clear low note that is not the one waited for (such as B2 played on the A string for F3) is now reported as a wrong note. Before, a low note with few overtones was taken for a dead string ("sounded dead"). The note is named from the pitch detector, so it is right even when the guitar is a little sharp or flat. Found from a saved recording.
+- Each kind of card is easier to tell apart: a colored bar across the top of the card with the kind in large bold type and an icon at the left (steps for a scale, stacked notes for a chord, an arrow for the major parent, a target for mode roots).
+- Chord cards now learn how sharp or flat your guitar is from the notes you play correctly, as scale cards already did, and use it to find and name notes. Before, only scales did, so a guitar that was a little out of tune was judged more strictly on chords.
+- On chord cards the voicing you are asked for (such as "Root on E") is shown in a box in the card's color, in larger bold type, instead of small grey text.
 - On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0
