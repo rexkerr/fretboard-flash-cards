@@ -32,7 +32,7 @@ I'm a professional developer of native-application medical devices in C++, which
 - **Tuner**: standard and alternate tunings, adjustable A4 reference, tap a string to hear its pitch.
 - **Metronome** for scale cards.
 - **Printing**: a three-page reference sheet, and flash cards sixteen to a letter sheet, set up for double-sided printing with the back columns mirrored so fronts and backs line up. The layout never changes with your selection, so sets printed at different times still match.
-- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>L</kbd> start or stop listening, <kbd>S</kbd> save a recording, <kbd>T</kbd> tuner. Settings are remembered in your browser. The **About** button tells you who made this and why; it also opens by itself the first time. After that, a **Changes** dialog lists every release and opens by itself whenever the changelog has changed since you last saw it.
+- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>L</kbd> start or stop listening, <kbd>S</kbd> save a recording, <kbd>T</kbd> tuner, <kbd>M</kbd> metronome on or off (it changes the setting). Settings are remembered in your browser. The **About** button tells you who made this and why; it also opens by itself the first time. After that, a **Changes** dialog lists every release and opens by itself whenever the changelog has changed since you last saw it.
 
 ## Screenshots
 

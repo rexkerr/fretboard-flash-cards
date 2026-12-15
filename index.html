@@ -379,16 +379,13 @@ h1 {
   letter-spacing: 0.02em;
 }
 .metro {
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 14px;
   margin: 14px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
-}
-.metro.on {
-  display: flex;
 }
 .beats {
   display: flex;
@@ -795,7 +792,8 @@ button.ghost:hover {
   }
   #helpOverlay,
   #aboutOverlay,
-  #changeOverlay {
+  #changeOverlay,
+  #settingsOverlay {
     display: none !important;
   }
   #sheetOverlay,
@@ -1053,27 +1051,6 @@ button.ghost:hover {
   --ok: #4fc46a;
   --no: #e5584f;
 }
-.resetrow {
-  margin-top: 10px;
-  text-align: right;
-}
-.resetrow button {
-  background: none;
-  border: 0;
-  padding: 2px 0;
-  font: inherit;
-  font-size: 0.78rem;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  letter-spacing: 0;
-  text-transform: none;
-  min-width: 0;
-}
-.resetrow button:hover {
-  color: var(--ink);
-}
 .hr {
   display: flex;
   flex-wrap: wrap;
@@ -1085,6 +1062,253 @@ button.ghost:hover {
   letter-spacing: 0;
   padding: 4px 12px;
   font-size: 0.85rem;
+}
+/* Settings: a dialog over the dimmed page, with tabs down the left (across the top on a phone) */
+#settingsOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
+#settingsOverlay[hidden] {
+  display: none;
+}
+.sbox {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 700px;
+  height: min(640px, 100%);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+.shead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.stitle {
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+.sbody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.stabs {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 140px;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+}
+.stab {
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  color: var(--muted);
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+.stab:hover {
+  color: var(--ink);
+}
+.stab.on {
+  background: var(--panel2);
+  color: var(--ink);
+}
+.spane {
+  flex: 1;
+  overflow: auto;
+  padding: 12px 18px 18px;
+}
+.spane[hidden] {
+  display: none;
+}
+.spane h3 {
+  margin: 22px 0 4px;
+  padding: 6px 10px;
+  background: var(--panel2);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.spane h3:first-child {
+  margin-top: 0;
+}
+.srow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--panel2);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+.srow.off {
+  opacity: 0.45;
+}
+.srow[hidden] {
+  display: none;
+}
+.st {
+  display: block;
+  flex: 1;
+  padding: 0;
+}
+.st small {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.scols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 24px;
+}
+.tog {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 19px;
+  margin: 0;
+  border-radius: 10px;
+  background: #3a3f4b;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.tog::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition: left 0.12s;
+}
+.tog:checked {
+  background: var(--chord);
+}
+.tog:checked::after {
+  left: 15px;
+}
+.tog:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+/* the faint "only" next to a card type or mode: switch everything else off */
+.only {
+  min-width: 0;
+  padding: 2px 4px;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--muted);
+  opacity: 0.6;
+  cursor: pointer;
+}
+.only:hover,
+.only:focus-visible {
+  color: var(--ink);
+  opacity: 1;
+}
+.spane input[type='range'] {
+  accent-color: var(--chord);
+}
+.bpmout {
+  min-width: 66px;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.sfoot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+}
+.sfoot button.primary {
+  min-width: 0;
+  padding: 7px 24px;
+  font-size: 0.95rem;
+}
+.sfoot .reset {
+  min-width: 0;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0;
+  text-transform: none;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sfoot .reset:hover {
+  color: var(--ink);
+}
+@media (max-width: 560px) {
+  #settingsOverlay {
+    padding: 8px;
+  }
+  .sbox {
+    height: 100%;
+  }
+  .sbody {
+    flex-direction: column;
+  }
+  .stabs {
+    flex-direction: row;
+    width: auto;
+    padding: 6px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .stab {
+    flex: 1;
+    padding: 8px 4px;
+    text-align: center;
+  }
+  .scols {
+    grid-template-columns: 1fr;
+  }
 }
 #tunerOverlay {
   position: fixed;
@@ -1325,7 +1549,7 @@ button.primary:hover {
   filter: brightness(1.08);
 }
 button.primary:focus-visible,
-summary:focus-visible {
+.stab:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 3px;
 }
@@ -1352,38 +1576,6 @@ summary:focus-visible {
   letter-spacing: 0;
 }
 
-details.settings {
-  margin-top: 22px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 4px 16px;
-}
-summary {
-  cursor: pointer;
-  padding: 12px 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-  padding: 6px 0 14px;
-}
-fieldset {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin: 0;
-  padding: 8px 12px 10px;
-}
-legend {
-  padding: 0 6px;
-  font-size: 0.78rem;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
 label {
   display: flex;
   align-items: center;
@@ -1473,7 +1665,9 @@ select {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card {
+  .card,
+  .tog,
+  .tog::after {
     transition: none;
   }
 }
@@ -1481,7 +1675,7 @@ select {
 </head>
 <body>
 <main>
-  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="aboutBtn" type="button">About</button><button class="ghost" id="changeBtn" type="button">Changes</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><span class="counter" id="counter"></span></span></h1>
+  <h1><span>Fretboard Flash Cards</span><span class="hr"><button class="ghost" id="helpBtn" type="button">Help</button><button class="ghost" id="aboutBtn" type="button">About</button><button class="ghost" id="changeBtn" type="button">Changes</button><button class="ghost" id="tunerBtn" type="button" title="Keyboard: T">Tuner (T)</button><button class="ghost" id="settingsBtn" type="button">Settings</button><span class="counter" id="counter"></span></span></h1>
 
   <div class="stage" id="stage">
     <div class="scene">
@@ -1504,7 +1698,7 @@ select {
   <div class="metro" id="metro" aria-label="Metronome">
     <div class="beats" id="beats"><i></i><i></i><i></i><i></i></div>
     <span id="metroText"></span>
-    <button class="ghost" id="metroBtn" type="button">Start</button>
+    <button class="ghost" id="metroBtn" type="button">Start (M)</button>
   </div>
 
   <div class="listen" id="listen" aria-label="Listening">
@@ -1524,53 +1718,76 @@ select {
       <small id="newKey"></small>
     </div>
   </div>
-
-  <details class="settings">
-    <summary>Settings</summary>
-    <div class="grid">
-      <fieldset><legend>Card types</legend><div id="typeBoxes"></div></fieldset>
-      <fieldset><legend>Modes</legend><div id="modeBoxes"></div></fieldset>
-      <fieldset><legend>Reference</legend>
-        <button class="ghost" id="sheetBtn" type="button">Print reference sheet…</button>
-        <button class="ghost" id="cardsBtn" type="button" style="margin-top:6px">Print flash cards…</button>
-        <div class="sub" style="margin-top:6px">The reference sheet shows all modes and chord shapes in a generic movable position. The flash cards print double-sided, 16 to a sheet.</div></fieldset>
-      <fieldset><legend>Listening</legend>
-        <label><input type="checkbox" id="listenChords"> Triad and 4-part chord cards: pluck the strings one at a time, low E to high e</label>
-        <label><input type="checkbox" id="altChordsOnly"> 4-part chord cards: where a shape has an alternate (Dom7 and min7 on the E string), ask for the easier alternate and not the usual one</label>
-        <label><input type="checkbox" id="checkMuted"> Chord cards: check that the muted strings sound muted (optional for open chords such as Am)</label>
-        <label><input type="checkbox" id="allRoots"> Parent-root and mode-root cards: require every one of them in the scale to be found</label>
-        <label><input type="checkbox" id="bothWays"> Require the scale up and down</label>
-        <label><input type="checkbox" id="repeatTop"> Up and down: play the top note twice when turning around</label>
-        <label><input type="checkbox" id="skipBuzz"> Buzz and restart if I skip a note and carry on</label>
-        <label><input type="checkbox" id="restartTone"> Play a tone when listening starts over by itself (not on a new card)</label>
-        <label><input type="checkbox" id="tuneWarning"> Warn me when my guitar sounds well out of tune</label>
-        <label><input type="checkbox" id="autoFlip"> Flip the card when played correctly</label>
-        <div class="sub" style="margin-top:6px">Stays on this device. Checked against the main pattern shown on the card. Play one note at a time (on a chord card, pluck the strings one after another, low E first, and let them ring). On a parent-root or mode-root card, play the note at the pitch it has within the scale (the one before the root or past the top does not count). Use headphones if the metronome is on.</div>
-      </fieldset>
-      <fieldset><legend>Root range (low E string)</legend>
-        <div class="row"><span>Lowest starting fret</span><select id="fretMin"></select></div>
-        <div class="row"><span>Highest starting fret</span><select id="fretMax"></select></div>
-        <div class="legend" style="margin:4px 0 0">Supports up to a 24-fret neck, so the highest starting fret is 19 (the scale box spans 5 frets). If a note can be played at more than one fret in this range, the card optionally says lower / higher.</div>
-      </fieldset>
-      <fieldset><legend>Fretboard</legend>
-        <div class="row"><span>Labels</span>
-          <select id="labelMode">
-            <option value="notes">Note names</option>
-            <option value="degrees">Scale degrees</option>
-            <option value="fingers">Finger numbers</option>
-          </select></div>
-        <label><input type="checkbox" id="metroOn"> Metronome on scale cards (80–140 BPM, 4/4)</label>
-        <div class="row"><span>Metronome volume</span><input type="range" id="metroVol" min="0.1" max="1" step="0.05" style="width:110px"></div>
-        <label><input type="checkbox" id="showFing"> Show fingering (small number on each note)</label>
-        <label><input type="checkbox" id="showAlt"> Show alternative pattern</label>
-        <label><input type="checkbox" id="swapAlt"> Swap primary/alternate scale patterns</label>
-        <label><input type="checkbox" id="showFret"> Show root fret on card front</label>
-        <label><input type="checkbox" id="showPos"> Also say "lower / higher position" in words (the octave number is always shown)</label>
-      </fieldset>
-    </div>
-    <div class="resetrow"><button type="button" id="resetBtn">Reset defaults</button></div>
-  </details>
 </main>
+
+  <div id="settingsOverlay" hidden role="dialog" aria-modal="true" aria-label="Settings">
+    <div class="sbox">
+      <div class="shead"><span class="stitle">Settings</span><span>Changes apply as you make them</span></div>
+      <div class="sbody">
+        <div class="stabs" id="stabs" role="tablist" aria-label="Settings sections">
+          <button class="stab on" type="button" role="tab" aria-selected="true" data-tab="cards">Cards</button>
+          <button class="stab" type="button" role="tab" aria-selected="false" data-tab="listening">Listening</button>
+          <button class="stab" type="button" role="tab" aria-selected="false" data-tab="display">Display</button>
+          <button class="stab" type="button" role="tab" aria-selected="false" data-tab="print">Print</button>
+        </div>
+
+        <section class="spane" id="pane-cards" role="tabpanel">
+          <h3>Card types</h3>
+          <div id="typeBoxes"></div>
+          <h3>Modes</h3>
+          <div class="scols" id="modeBoxes"></div>
+          <h3>Root range (low E string)</h3>
+          <div class="srow"><label class="st" for="fretMin">Lowest starting fret</label><select id="fretMin"></select></div>
+          <div class="srow"><label class="st" for="fretMax">Highest starting fret<small>Up to 19, for a 24-fret neck (the scale box spans 5 frets).</small></label><select id="fretMax"></select></div>
+        </section>
+
+        <section class="spane" id="pane-listening" role="tabpanel" hidden>
+          <h3>All cards</h3>
+          <label class="srow"><span class="st">Flip the card when played correctly</span><input class="tog" type="checkbox" id="autoFlip"></label>
+          <label class="srow"><span class="st">Warn me when my guitar is out of tune<small>After it has been 20 cents or more sharp or flat over several notes.</small></span><input class="tog" type="checkbox" id="tuneWarning"></label>
+          <h3>Scales</h3>
+          <label class="srow"><span class="st">Require the scale up and down</span><input class="tog" type="checkbox" id="bothWays"></label>
+          <label class="srow"><span class="st">Play the top note twice when turning around<small>Only when playing up and down.</small></span><input class="tog" type="checkbox" id="repeatTop"></label>
+          <label class="srow"><span class="st">Buzz and restart if I skip a note<small>When I carry on after skipping one.</small></span><input class="tog" type="checkbox" id="skipBuzz"></label>
+          <label class="srow"><span class="st">Play a tone when listening starts over by itself<small>Not on a new card.</small></span><input class="tog" type="checkbox" id="restartTone"></label>
+          <h3>Chords</h3>
+          <label class="srow"><span class="st">Pluck the strings one at a time<small>Triad and 4-part cards, low E to high e. Let each ring.</small></span><input class="tog" type="checkbox" id="listenChords"></label>
+          <label class="srow"><span class="st">Check that the muted strings sound muted<small>Optional for open chords such as Am.</small></span><input class="tog" type="checkbox" id="checkMuted"></label>
+          <label class="srow"><span class="st">Ask for the easier alternate voicing<small>4-part cards: where a shape has an alternate (Dom7 and min7 on the E string), ask for it and not the usual one.</small></span><input class="tog" type="checkbox" id="altChordsOnly"></label>
+          <h3>Parent and mode roots</h3>
+          <label class="srow"><span class="st">Require every root in the scale<small>Play each at the pitch it has within the scale. The one before the root or past the top does not count.</small></span><input class="tog" type="checkbox" id="allRoots"></label>
+        </section>
+
+        <section class="spane" id="pane-display" role="tabpanel" hidden>
+          <h3>Fretboard</h3>
+          <div class="srow"><label class="st" for="labelMode">Labels</label>
+            <select id="labelMode">
+              <option value="notes">Note names</option>
+              <option value="degrees">Scale degrees</option>
+              <option value="fingers">Finger numbers</option>
+            </select></div>
+          <label class="srow"><span class="st">Show fingering<small>A small number on each note.</small></span><input class="tog" type="checkbox" id="showFing"></label>
+          <label class="srow"><span class="st">Show the alternative pattern</span><input class="tog" type="checkbox" id="showAlt"></label>
+          <label class="srow"><span class="st">Swap primary and alternate scale patterns<small>The alternative becomes the one you play.</small></span><input class="tog" type="checkbox" id="swapAlt"></label>
+          <h3>Card front</h3>
+          <label class="srow"><span class="st">Show the root fret</span><input class="tog" type="checkbox" id="showFret"></label>
+          <label class="srow"><span class="st">Say lower or higher position in words<small>The octave number is always shown.</small></span><input class="tog" type="checkbox" id="showPos"></label>
+          <h3>Metronome</h3>
+          <label class="srow"><span class="st">Play a metronome<small>4/4. It plays on scale cards; M starts it on any card. Use headphones if you are listening.</small></span><input class="tog" type="checkbox" id="metroOn"></label>
+          <label class="srow"><span class="st">Random tempo<small>A new tempo on each card, from 80 to 140 BPM.</small></span><input class="tog" type="checkbox" id="metroRandom"></label>
+          <div class="srow" id="metroBpmRow"><label class="st" for="metroBpm">Tempo</label><output class="bpmout" id="metroBpmOut" for="metroBpm"></output><input type="range" id="metroBpm" min="50" max="180" step="1" style="width:130px"></div>
+          <div class="srow"><label class="st" for="metroVol">Volume</label><input type="range" id="metroVol" min="0.1" max="1" step="0.05" style="width:130px"></div>
+        </section>
+
+        <section class="spane" id="pane-print" role="tabpanel" hidden>
+          <h3>Print</h3>
+          <div class="srow"><span class="st">Reference sheet<small>All modes and chord shapes in a generic movable position. Three letter pages.</small></span><button class="ghost" id="sheetBtn" type="button">Print…</button></div>
+          <div class="srow"><span class="st">Flash cards<small>Double-sided, 16 to a sheet.</small></span><button class="ghost" id="cardsBtn" type="button">Print…</button></div>
+        </section>
+      </div>
+      <div class="sfoot"><button class="reset" type="button" id="resetBtn">Reset defaults</button><button class="primary" type="button" id="settingsDone">Done</button></div>
+    </div>
+  </div>
 
   <div id="tunerOverlay" hidden role="dialog" aria-modal="true" aria-label="Tuner">
     <div class="tbox">
@@ -1621,6 +1838,20 @@ select {
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## 1.4.0
+
+- New shortcut: M switches the metronome on or off. It changes the "Play a metronome" setting, so it stays that way from card to card until you press M again. The metronome strip under the card is now always there: with the metronome off it says "Metronome off", and its Start/Stop button does the same as M and shows the key. The setting plays it on scale cards. On any other card the strip says "Plays on scale cards", and M plays it for that card.
+- Settings is now a dialog opened from the **Settings** button at the top, not a long block under the card. It has four tabs: Cards (card types, modes, root range), Listening (grouped as all cards, scales, chords and roots), Display (fretboard, card front, metronome) and Print. Switches replace the checkboxes, each setting has a short label with a one-line hint where it needs one, changes apply as you make them, and Reset defaults is in the footer. On a phone the tabs run across the top.
+- Each card type and each mode has a faint "only" link: it switches all the others off and leaves that one on, and you can then switch some back on.
+- The metronome has a "Random tempo" switch (on by default, as before: 80 to 140 BPM, a new tempo on each card). Switch it off to use the Tempo slider (50 to 180 BPM, grayed out while the tempo is random) and get a fixed tempo on every scale card.
+- A notice in the Heard panel tells you when your guitar is well out of tune: once it has been 20 cents or more sharp or flat over several notes (on any kind of card), it says so and points to the tuner (T). It goes away when the guitar is back within 15 cents. The notes still count while it shows. It can be switched off in Settings.
+- A faint, overtone-less wobble over a string still ringing an octave below is no longer taken for a pluck of the note being waited for (a low E still ringing, and the E an octave up counted as played). Found from a saved recording.
+- High up, a clear note a semitone below the one being waited for (C♯4 when D4 is next) was credited as that note, because the neighboring semitone leaks into its score where a note has few overtones. When the pitch detector has the note clearly and puts it on the neighbor, it is no longer credited. Found from a saved recording.
+- The back of a Major parent root card now reads "G♯ Phrygian is the 3rd mode of E major" as its title, and shows the parent scale with its degrees (1 to 7) and the mode's root circled, above the pictures of the mode. Before, the title was the parent scale while the pictures showed the mode, which was confusing.
+- The listening messages ("✗ C♯4 is not the next note", "Starting over" and the rest) now also show under the Heard box, as well as in the strip at the bottom.
+- On a Mode roots card, playing the major parent root says so ("D♭ is the major parent root, not the mode root"), and the other way round on a Major parent root card, so a mix-up between those two cards is easy to see.
+- New setting for 4-part chord cards, off by default: where a shape has an alternate (Dom7 and min7 have a "Root on E · alt"), ask for the easier alternate and not the usual "Root on E". Every other shape (the A and D ones, and all of Maj7 and min7♭5) is asked as before.
+
 ## 1.3.0
 
 - Scales are now played up and down by default (Settings, "Require the scale up and down"). If you changed that setting before, your choice is kept.
@@ -1636,13 +1867,6 @@ Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag beco
 - Each kind of card is easier to tell apart: a colored bar across the top of the card with the kind in large bold type and an icon at the left (steps for a scale, stacked notes for a chord, an arrow for the major parent, a target for mode roots).
 - Chord cards now learn how sharp or flat your guitar is from the notes you play correctly, as scale cards already did, and use it to find and name notes. Before, only scales did, so a guitar that was a little out of tune was judged more strictly on chords.
 - On chord cards the voicing you are asked for (such as "Root on E") is shown in a box in the card's color, in larger bold type, instead of small grey text.
-- A notice in the Heard panel tells you when your guitar is well out of tune: once it has been 20 cents or more sharp or flat over several notes (on any kind of card), it says so and points to the tuner (T). It goes away when the guitar is back within 15 cents. The notes still count while it shows. It can be switched off in Settings.
-- A faint, overtone-less wobble over a string still ringing an octave below is no longer taken for a pluck of the note being waited for (a low E still ringing, and the E an octave up counted as played). Found from a saved recording.
-- High up, a clear note a semitone below the one being waited for (C♯4 when D4 is next) was credited as that note, because the neighboring semitone leaks into its score where a note has few overtones. When the pitch detector has the note clearly and puts it on the neighbor, it is no longer credited. Found from a saved recording.
-- The back of a Major parent root card now reads "G♯ Phrygian is the 3rd mode of E major" as its title, and shows the parent scale with its degrees (1 to 7) and the mode's root circled, above the pictures of the mode. Before, the title was the parent scale while the pictures showed the mode, which was confusing.
-- The listening messages ("✗ C♯4 is not the next note", "Starting over" and the rest) now also show under the Heard box, as well as in the strip at the bottom.
-- On a Mode roots card, playing the major parent root says so ("D♭ is the major parent root, not the mode root"), and the other way round on a Major parent root card, so a mix-up between those two cards is easy to see.
-- New setting for 4-part chord cards, off by default: where a shape has an alternate (Dom7 and min7 have a "Root on E · alt"), ask for the easier alternate and not the usual "Root on E". Every other shape (the A and D ones, and all of Maj7 and min7♭5) is asked as before.
 - On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0
@@ -2565,6 +2789,8 @@ const defaults = {
   showFing: true,
   metro: false,
   metroVol: 0.6,
+  metroRandom: true,
+  metroBpm: 100,
   listenChords: true,
   checkMuted: true,
   altChordsOnly: false,
@@ -2599,6 +2825,9 @@ try {
     if (typeof saved.swapAlt === 'boolean') S.swapAlt = saved.swapAlt;
     if (typeof saved.showFing === 'boolean') S.showFing = saved.showFing;
     if (typeof saved.metro === 'boolean') S.metro = saved.metro;
+    if (typeof saved.metroRandom === 'boolean') S.metroRandom = saved.metroRandom;
+    if (Number.isInteger(saved.metroBpm) && saved.metroBpm >= 50 && saved.metroBpm <= 180)
+      S.metroBpm = saved.metroBpm;
     if (typeof saved.listenChords === 'boolean') S.listenChords = saved.listenChords;
     if (typeof saved.checkMuted === 'boolean') S.checkMuted = saved.checkMuted;
     if (typeof saved.altChordsOnly === 'boolean') S.altChordsOnly = saved.altChordsOnly;
@@ -2649,15 +2878,15 @@ let count = 0;
 let last = '';
 
 function buildSettings() {
+  const switchRow = (kind, i, text, on) =>
+    `<div class="srow"><label class="st" for="${kind}-${i}">${text}</label>` +
+    `<button class="only" type="button" data-only="${kind}" data-i="${i}" title="Only this one">only</button>` +
+    `<input class="tog" type="checkbox" id="${kind}-${i}" data-${kind}="${i}" ${on ? 'checked' : ''}></div>`;
   $('typeBoxes').innerHTML = Object.entries(TYPES)
-    .map(
-      ([k, t]) =>
-        `<label><input type="checkbox" data-type="${k}" ${S.types[k] ? 'checked' : ''}> ${t.label}</label>`
-    )
+    .map(([k, t]) => switchRow('type', k, t.label, S.types[k]))
     .join('');
-  $('modeBoxes').innerHTML = MODES.map(
-    (m, i) =>
-      `<label><input type="checkbox" data-mode="${i}" ${S.modes[i] ? 'checked' : ''}> ${m.num} · ${m.name}</label>`
+  $('modeBoxes').innerHTML = MODES.map((m, i) =>
+    switchRow('mode', i, `${m.num} · ${m.name}`, S.modes[i])
   ).join('');
   const fo = Array.from(
     { length: MAX_START + 1 },
@@ -2674,6 +2903,9 @@ function buildSettings() {
   $('swapAlt').checked = S.swapAlt;
   $('showFing').checked = S.showFing;
   $('metroOn').checked = S.metro;
+  $('metroRandom').checked = S.metroRandom;
+  $('metroBpm').value = S.metroBpm;
+  showTempoRow();
   $('listenChords').checked = S.listenChords;
   $('checkMuted').checked = S.checkMuted;
   $('altChordsOnly').checked = S.altChordsOnly;
@@ -2686,6 +2918,12 @@ function buildSettings() {
   $('repeatTop').checked = S.repeatTop;
   $('bothWays').checked = S.bothWays;
   $('metroVol').value = S.metroVol;
+}
+// The fixed tempo only applies when the tempo is not random.
+function showTempoRow() {
+  $('metroBpm').disabled = S.metroRandom; // grayed out while the tempo is random
+  $('metroBpmRow').classList.toggle('off', S.metroRandom);
+  $('metroBpmOut').textContent = `${$('metroBpm').value} BPM`;
 }
 document.addEventListener('change', e => {
   const t = e.target;
@@ -2734,9 +2972,38 @@ document.addEventListener('change', e => {
     S.metroVol = +t.value;
     save();
     return;
+  } else if (t.id === 'metroRandom' || t.id === 'metroBpm') {
+    if (t.id === 'metroRandom') S.metroRandom = t.checked;
+    else S.metroBpm = +t.value;
+    save();
+    showTempoRow();
+    if (card && S.metro && card.type === 'scale') {
+      card.bpm = pickBpm();
+      renderFront();
+      if (flipped) renderBack();
+      syncMetro();
+    }
+    return;
   } else return;
   save();
   applySettingChange(t);
+});
+
+$('metroBpm').addEventListener('input', showTempoRow);
+// "only": switch every other card type (or mode) off, and leave this one on. The others can then be
+// switched back on one at a time.
+document.addEventListener('click', e => {
+  const b = e.target.closest('.only');
+  if (!b) return;
+  if (b.dataset.only === 'type')
+    for (const k of Object.keys(S.types)) S.types[k] = k === b.dataset.i;
+  else S.modes = S.modes.map((_, i) => i === +b.dataset.i);
+  save();
+  document.querySelectorAll('input[data-type]').forEach(c => (c.checked = S.types[c.dataset.type]));
+  document
+    .querySelectorAll('input[data-mode]')
+    .forEach(c => (c.checked = S.modes[+c.dataset.mode]));
+  applySettingChange(b);
 });
 
 // A setting only deals a new card when the current one no longer fits it (its type or mode was
@@ -2772,7 +3039,7 @@ function applySettingChange(t) {
     card = applyLayoutSwap(makeCard(old.modeIdx, old.rootFret, old.type));
     card.roots = old.roots;
     card.pick = old.pick;
-    if (S.metro && card.type === 'scale') card.bpm = old.bpm || 80 + 10 * rnd(7);
+    if (S.metro && card.type === 'scale') card.bpm = old.bpm || pickBpm();
     renderFront();
     if (flipped) renderBack();
     syncMetro();
@@ -2785,6 +3052,10 @@ function applySettingChange(t) {
 
 function rnd(n) {
   return Math.floor(Math.random() * n);
+}
+// The tempo of a scale card with the metronome on: random (80, 90 ... 140), or the fixed one.
+function pickBpm() {
+  return S.metroRandom ? 80 + 10 * rnd(7) : S.metroBpm;
 }
 
 // With "swap" on, the alternative pattern becomes the primary one (shown first and checked by the
@@ -2839,7 +3110,7 @@ function pickCard() {
     const id = c.modeIdx + '|' + c.rootFret + '|' + c.type + '|' + (c.pick || 0);
     if (id === last && tries < 190) continue;
     last = id;
-    if (S.metro && c.type === 'scale') c.bpm = 80 + 10 * rnd(7); // 80, 90 ... 140
+    if (S.metro && c.type === 'scale') c.bpm = pickBpm();
     return c;
   }
   return null;
@@ -3188,7 +3459,8 @@ document.addEventListener('keydown', e => {
     !$('cardsOverlay').hidden ||
     !$('helpOverlay').hidden ||
     !$('aboutOverlay').hidden ||
-    !$('changeOverlay').hidden
+    !$('changeOverlay').hidden ||
+    !$('settingsOverlay').hidden
   )
     return;
   if (tunerIsOpen()) return;
@@ -3201,6 +3473,7 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N') newCard();
   else if (e.key === 'l' || e.key === 'L') toggleListen();
   else if (e.key === 's' || e.key === 'S') saveRecording();
+  else if (e.key === 'm' || e.key === 'M') toggleMetro();
 });
 
 // ---------------------------------------------------------------------------
@@ -3285,28 +3558,51 @@ function ui(hit) {
     d.classList.toggle('hit', i === hit);
     d.classList.toggle('down', i === hit && i === 0);
   });
-  $('metroBtn').textContent = Metro.running ? 'Stop' : 'Start';
+  $('metroBtn').textContent = Metro.running ? 'Stop (M)' : 'Start (M)';
   if (hit !== undefined && hit >= 0)
     setTimeout(() => dots[hit] && dots[hit].classList.remove('hit', 'down'), 110);
 }
+// The strip is always there. With the metronome off (or no tempo on this card) it says so, and Start
+// (or M) switches the metronome on.
 function syncMetro() {
-  const strip = $('metro');
   if (card && card.bpm) {
-    strip.classList.add('on');
     $('metroText').textContent = `${card.bpm} BPM`;
     if (gesture) Metro.start(card.bpm);
-    else {
-      Metro.stop();
-    }
+    else Metro.stop();
   } else {
-    strip.classList.remove('on');
+    $('metroText').textContent = S.metro ? 'Plays on scale cards' : 'Metronome off';
     Metro.stop();
   }
 }
-$('metroBtn').addEventListener('click', () => {
-  if (Metro.running) Metro.stop();
-  else if (card && card.bpm) Metro.start(card.bpm);
-});
+// M (or the button): switch the metronome on or off, the same as the setting, so it stays that way
+// from card to card until M is pressed again. Switched on at a card that is not a scale card, that card
+// gets a tempo too, so it starts at once.
+function toggleMetro() {
+  // the setting is on but this card has no tempo (it is not a scale card): play it here, and leave
+  // the setting as it is
+  if (S.metro && card && !card.bpm) {
+    card.bpm = pickBpm();
+    renderFront();
+    if (flipped) renderBack();
+    syncMetro();
+    return;
+  }
+  // set to play but not running yet (the page had no key press or click to start sound): start it
+  if (S.metro && card && card.bpm && !Metro.running) {
+    Metro.start(card.bpm);
+    return;
+  }
+  S.metro = !S.metro;
+  save();
+  $('metroOn').checked = S.metro;
+  if (!card) return;
+  if (S.metro) card.bpm = card.bpm || pickBpm();
+  else card.bpm = undefined;
+  renderFront();
+  if (flipped) renderBack();
+  syncMetro();
+}
+$('metroBtn').addEventListener('click', toggleMetro);
 
 // ---------------------------------------------------------------------------
 // printable reference sheet
@@ -3564,13 +3860,13 @@ function buildHelp() {
       <li><b>Mode roots</b>: find the root of the mode everywhere it appears in the pattern.</li>
     </ul>
     <p>Press <kbd>F</kbd> (or Flip card) to turn the card over, and again to turn it back to the front.
-    <kbd>N</kbd> (or New card) deals the next card. <kbd>L</kbd> starts and stops listening, <kbd>S</kbd> saves a recording, <kbd>T</kbd> opens the tuner. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
+    <kbd>N</kbd> (or New card) deals the next card. <kbd>L</kbd> starts and stops listening, <kbd>S</kbd> saves a recording, <kbd>T</kbd> opens the tuner, <kbd>M</kbd> switches the metronome on or off, the same as its setting. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
 
     <h2>Settings</h2>
     <ul>
-      <li>Choose which card types and modes appear, and the range of starting frets on the low E string (0 to 19, for a 24-fret neck).</li>
-      <li>Labels can be note names, scale degrees or finger numbers. You can show the alternative ("6-2") pattern, or swap it with the main pattern so it becomes the one you play.</li>
-      <li>A metronome can play on scale cards. Changing a setting keeps the current card unless it no longer fits.</li>
+      <li>The <b>Settings</b> button opens a dialog with four tabs: Cards, Listening, Display and Print. Changes apply as you make them.</li>
+      <li><b>Cards</b>: choose which card types and modes appear, and the range of starting frets on the low E string (0 to 19, for a 24-fret neck). The faint "only" beside a card type or mode switches all the others off; you can then switch some back on.</li>
+      <li><b>Display</b>: labels can be note names, scale degrees or finger numbers. You can show the alternative ("6-2") pattern, or swap it with the main pattern so it becomes the one you play. A metronome can play on scale cards, at a random tempo or at a fixed one. Changing a setting keeps the current card unless it no longer fits.</li>
       <li>Reset defaults is at the bottom of Settings.</li>
     </ul>
 
@@ -3600,7 +3896,7 @@ function buildHelp() {
 
     <h2>Printing</h2>
     <ul>
-      <li><b>Reference sheet</b> (Settings, Reference): three letter pages with every mode and chord shape in a movable position, drawn in identical fret boxes.</li>
+      <li><b>Reference sheet</b> (Settings, Print): three letter pages with every mode and chord shape in a movable position, drawn in identical fret boxes.</li>
       <li><b>Flash cards</b>: choose any of four card types. They print sixteen to a letter sheet (4 × 4), each type starting on a new sheet. Print double-sided, flipping on the long edge: every page of fronts is followed by its page of backs, with the columns reversed so each back sits behind its front. The layout never changes with your selection, so sets printed at different times still match.</li>
     </ul>`;
 }
@@ -3712,6 +4008,44 @@ $('changeOverlay').addEventListener('click', e => {
   if (e.target === $('changeOverlay')) closeChangelog();
 });
 
+// Settings
+function showTab(name) {
+  document.querySelectorAll('.stab').forEach(b => {
+    b.classList.toggle('on', b.dataset.tab === name);
+    b.setAttribute('aria-selected', b.dataset.tab === name);
+  });
+  document.querySelectorAll('.spane').forEach(p => (p.hidden = p.id !== 'pane-' + name));
+}
+function openSettings() {
+  $('settingsOverlay').hidden = false;
+  document.querySelector('.stab.on').focus();
+}
+function closeSettings() {
+  $('settingsOverlay').hidden = true;
+}
+$('settingsBtn').addEventListener('click', openSettings);
+$('settingsDone').addEventListener('click', closeSettings);
+$('settingsOverlay').addEventListener('click', e => {
+  if (e.target === $('settingsOverlay')) closeSettings();
+});
+$('stabs').addEventListener('click', e => {
+  const b = e.target.closest('.stab');
+  if (b) showTab(b.dataset.tab);
+});
+// arrow keys move between the tabs
+$('stabs').addEventListener('keydown', e => {
+  const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+  if (!k) return;
+  const tabs = [...document.querySelectorAll('.stab')];
+  const next = tabs[(tabs.indexOf(document.activeElement) + k + tabs.length) % tabs.length];
+  showTab(next.dataset.tab);
+  next.focus();
+  e.preventDefault();
+});
+// the print screens cover the page, so Settings steps aside
+$('sheetBtn').addEventListener('click', closeSettings);
+$('cardsBtn').addEventListener('click', closeSettings);
+
 $('sheetBtn').addEventListener('click', openSheet);
 $('sheetClose').addEventListener('click', closeSheet);
 $('sheetPrint').addEventListener('click', () => window.print());
@@ -3721,6 +4055,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && !$('helpOverlay').hidden) closeHelp();
   if (e.key === 'Escape' && !$('aboutOverlay').hidden) closeAbout();
   if (e.key === 'Escape' && !$('changeOverlay').hidden) closeChangelog();
+  if (e.key === 'Escape' && !$('settingsOverlay').hidden) closeSettings();
 });
 
 // ---------------------------------------------------------------------------

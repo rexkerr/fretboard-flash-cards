@@ -355,6 +355,79 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
     add('alternates only: the alternate replaces the usual E shape', alt.off.includes('Root on E') && alt.off.includes('Root on E \u00b7 alt') && !alt.on.includes('Root on E') && alt.on.includes('Root on E \u00b7 alt') && alt.on.includes('Root on D') && alt.maj.includes('Root on E'), JSON.stringify(alt));
   }
 
+  {
+    // The Settings dialog: opens and closes, "only" leaves one card type or mode on, and the metronome
+    // tempo is random or fixed
+    const st = await page.evaluate(() => {
+      const out = {};
+      for (const id of ['aboutOverlay', 'changeOverlay']) $(id).hidden = true;
+      $('settingsBtn').click();
+      out.opened = !$('settingsOverlay').hidden;
+      document.querySelector('.stab[data-tab=display]').click();
+      out.tab = !$('pane-display').hidden && $('pane-cards').hidden;
+      document.querySelector('.only[data-only=type][data-i=triad]').click();
+      out.types = Object.keys(S.types).filter(k => S.types[k]).join();
+      out.boxes = document.querySelectorAll('input[data-type]:checked').length;
+      document.querySelector('.only[data-only=mode][data-i="3"]').click();
+      out.modes = S.modes.map((on, i) => (on ? i : -1)).filter(i => i >= 0).join();
+      out.card = card && card.type === 'triad' && card.modeIdx === 3;
+      $('type-scale').click(); // switch one back on
+      out.back = Object.keys(S.types).filter(k => S.types[k]).join();
+      // tempo: random by default, and the slider row is hidden then
+      S.metro = true;
+      out.randomRow = $('metroBpm').disabled && !$('metroBpmRow').hidden;
+      $('metroRandom').click();
+      out.fixedRow = !$('metroBpm').disabled && S.metroRandom === false;
+      $('metroBpm').value = 123;
+      $('metroBpm').dispatchEvent(new Event('input', { bubbles: true }));
+      $('metroBpm').dispatchEvent(new Event('change', { bubbles: true }));
+      out.bpm = S.metroBpm;
+      out.readout = $('metroBpmOut').textContent;
+      out.pick = pickBpm();
+      $('metroRandom').click();
+      const p = pickBpm();
+      out.random = p >= 80 && p <= 140 && p % 10 === 0;
+      S.metro = false;
+      $('settingsOverlay').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      out.closed = $('settingsOverlay').hidden;
+      $('resetBtn').click();
+      $('resetBtn').click();
+      out.reset = Object.values(S.types).every(Boolean) && S.modes.every(Boolean) && S.metroRandom === true && S.metroBpm === 100;
+      return out;
+    });
+    add('settings dialog: opens, tabs and closes', st.opened && st.tab && st.closed, JSON.stringify(st));
+    add('settings: only leaves one card type and one mode on', st.types === 'triad' && st.boxes === 1 && st.modes === '3' && st.card === true && st.back === 'scale,triad', JSON.stringify(st));
+    add('settings: random or fixed metronome tempo', st.randomRow === true && st.fixedRow === true && st.bpm === 123 && st.readout === '123 BPM' && st.pick === 123 && st.random === true && st.reset === true, JSON.stringify(st));
+  }
+
+  {
+    // M switches the metronome setting on and off, and it stays that way on the next card
+    const mk = await page.evaluate(() => {
+      for (const id of ['aboutOverlay', 'changeOverlay', 'settingsOverlay']) $(id).hidden = true;
+      S.metro = false;
+      nextCard(true);
+      const out = { before: !card.bpm && $('metroText').textContent === 'Metronome off' };
+      const press = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'm', bubbles: true }));
+      press();
+      out.on = S.metro === true && $('metroOn').checked && !!card.bpm && /BPM/.test($('metroText').textContent);
+      press();
+      out.off = S.metro === false && !$('metroOn').checked && !card.bpm && !Metro.running && $('metroText').textContent === 'Metronome off';
+      nextCard(true);
+      out.next = !card.bpm;
+      // the setting on, but a chord card has no tempo: M plays it there and leaves the setting on
+      S.metro = true;
+      card = applyLayoutSwap(makeCard(0, 3, 'triad'));
+      syncMetro();
+      out.hint = $('metroText').textContent === 'Plays on scale cards';
+      press();
+      out.chord = S.metro === true && !!card.bpm && /BPM/.test($('metroText').textContent);
+      Metro.stop();
+      S.metro = false;
+      return out;
+    });
+    add('M switches the metronome setting on and off', mk.before && mk.on && mk.off && mk.next && mk.hint && mk.chord, JSON.stringify(mk));
+  }
+
   add('no errors in the page', errors.length === 0, errors.join('; '));
 
   let failed = 0;
