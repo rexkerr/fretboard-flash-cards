@@ -200,6 +200,50 @@ h1 {
   font-size: 0.85rem;
   color: var(--muted);
 }
+.pscale {
+  margin: 10px 0 4px;
+}
+.pslabel {
+  font-size: 0.85rem;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.psrow {
+  display: flex;
+  justify-content: center;
+  gap: clamp(2px, 1.2vw, 8px);
+}
+.deg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.deg b {
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 9vw, 2.6rem);
+  height: clamp(2rem, 9vw, 2.6rem);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  font-weight: 600;
+}
+.deg i {
+  font-style: normal;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.deg.on b {
+  border-color: var(--parent);
+  background: rgba(124, 196, 255, 0.18);
+  color: var(--parent);
+}
+.deg.on i {
+  color: var(--parent);
+  font-weight: 700;
+}
 .chordline {
   width: 100%;
   text-align: left;
@@ -887,6 +931,32 @@ button.ghost:hover {
   font-size: 0.9rem;
   color: var(--muted);
 }
+.htune {
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--accent);
+}
+.hmsg {
+  margin-top: 10px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.hmsg:empty {
+  display: none;
+}
+.hmsg.ok {
+  color: var(--ok);
+  font-weight: 650;
+}
+.hmsg.bad {
+  color: var(--no);
+}
+.hmsg.hint {
+  color: var(--accent);
+}
 .hnow b {
   color: var(--ink);
   font-weight: 650;
@@ -1424,8 +1494,10 @@ select {
       <div class="harrow" id="harrow" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet"><path d="M50 4 L94 52 H66 V96 H34 V52 H6 Z"/></svg></div>
       <div class="hhead"><span>Heard</span><span id="hcount"></span></div>
       <div class="hnow">Now: <b id="hearNow">—</b></div>
+      <div class="htune" id="htune" hidden></div>
       <div class="hdiagram" id="hdiagram"></div>
       <div class="hoff" id="hoff"></div>
+      <div class="hmsg" id="hmsg" aria-hidden="true"></div>
     </aside>
   </div>
 
@@ -1464,12 +1536,14 @@ select {
         <div class="sub" style="margin-top:6px">The reference sheet shows all modes and chord shapes in a generic movable position. The flash cards print double-sided, 16 to a sheet.</div></fieldset>
       <fieldset><legend>Listening</legend>
         <label><input type="checkbox" id="listenChords"> Triad and 4-part chord cards: pluck the strings one at a time, low E to high e</label>
+        <label><input type="checkbox" id="altChordsOnly"> 4-part chord cards: where a shape has an alternate (Dom7 and min7 on the E string), ask for the easier alternate and not the usual one</label>
         <label><input type="checkbox" id="checkMuted"> Chord cards: check that the muted strings sound muted (optional for open chords such as Am)</label>
         <label><input type="checkbox" id="allRoots"> Parent-root and mode-root cards: require every one of them in the scale to be found</label>
         <label><input type="checkbox" id="bothWays"> Require the scale up and down</label>
         <label><input type="checkbox" id="repeatTop"> Up and down: play the top note twice when turning around</label>
         <label><input type="checkbox" id="skipBuzz"> Buzz and restart if I skip a note and carry on</label>
         <label><input type="checkbox" id="restartTone"> Play a tone when listening starts over by itself (not on a new card)</label>
+        <label><input type="checkbox" id="tuneWarning"> Warn me when my guitar sounds well out of tune</label>
         <label><input type="checkbox" id="autoFlip"> Flip the card when played correctly</label>
         <div class="sub" style="margin-top:6px">Stays on this device. Checked against the main pattern shown on the card. Play one note at a time (on a chord card, pluck the strings one after another, low E first, and let them ring). On a parent-root or mode-root card, play the note at the pitch it has within the scale (the one before the root or past the top does not count). Use headphones if the metronome is on.</div>
       </fieldset>
@@ -1562,6 +1636,13 @@ Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag beco
 - Each kind of card is easier to tell apart: a colored bar across the top of the card with the kind in large bold type and an icon at the left (steps for a scale, stacked notes for a chord, an arrow for the major parent, a target for mode roots).
 - Chord cards now learn how sharp or flat your guitar is from the notes you play correctly, as scale cards already did, and use it to find and name notes. Before, only scales did, so a guitar that was a little out of tune was judged more strictly on chords.
 - On chord cards the voicing you are asked for (such as "Root on E") is shown in a box in the card's color, in larger bold type, instead of small grey text.
+- A notice in the Heard panel tells you when your guitar is well out of tune: once it has been 20 cents or more sharp or flat over several notes (on any kind of card), it says so and points to the tuner (T). It goes away when the guitar is back within 15 cents. The notes still count while it shows. It can be switched off in Settings.
+- A faint, overtone-less wobble over a string still ringing an octave below is no longer taken for a pluck of the note being waited for (a low E still ringing, and the E an octave up counted as played). Found from a saved recording.
+- High up, a clear note a semitone below the one being waited for (C♯4 when D4 is next) was credited as that note, because the neighboring semitone leaks into its score where a note has few overtones. When the pitch detector has the note clearly and puts it on the neighbor, it is no longer credited. Found from a saved recording.
+- The back of a Major parent root card now reads "G♯ Phrygian is the 3rd mode of E major" as its title, and shows the parent scale with its degrees (1 to 7) and the mode's root circled, above the pictures of the mode. Before, the title was the parent scale while the pictures showed the mode, which was confusing.
+- The listening messages ("✗ C♯4 is not the next note", "Starting over" and the rest) now also show under the Heard box, as well as in the strip at the bottom.
+- On a Mode roots card, playing the major parent root says so ("D♭ is the major parent root, not the mode root"), and the other way round on a Major parent root card, so a mix-up between those two cards is easy to see.
+- New setting for 4-part chord cards, off by default: where a shape has an alternate (Dom7 and min7 have a "Root on E · alt"), ask for the easier alternate and not the usual "Root on E". Every other shape (the A and D ones, and all of Maj7 and min7♭5) is asked as before.
 - On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0
@@ -2486,11 +2567,13 @@ const defaults = {
   metroVol: 0.6,
   listenChords: true,
   checkMuted: true,
+  altChordsOnly: false,
   allRoots: true,
   autoFlip: true,
   bothWays: true,
   repeatTop: false,
   restartTone: true,
+  tuneWarning: true,
   skipBuzz: true,
   refA: 440,
   tuning: 'standard',
@@ -2518,11 +2601,13 @@ try {
     if (typeof saved.metro === 'boolean') S.metro = saved.metro;
     if (typeof saved.listenChords === 'boolean') S.listenChords = saved.listenChords;
     if (typeof saved.checkMuted === 'boolean') S.checkMuted = saved.checkMuted;
+    if (typeof saved.altChordsOnly === 'boolean') S.altChordsOnly = saved.altChordsOnly;
     if (typeof saved.allRoots === 'boolean') S.allRoots = saved.allRoots;
     if (typeof saved.autoFlip === 'boolean') S.autoFlip = saved.autoFlip;
     if (typeof saved.bothWays === 'boolean') S.bothWays = saved.bothWays;
     if (typeof saved.repeatTop === 'boolean') S.repeatTop = saved.repeatTop;
     if (typeof saved.skipBuzz === 'boolean') S.skipBuzz = saved.skipBuzz;
+    if (typeof saved.tuneWarning === 'boolean') S.tuneWarning = saved.tuneWarning;
     if (typeof saved.aboutSeen === 'boolean') S.aboutSeen = saved.aboutSeen;
     if (typeof saved.changelogSeen === 'string') S.changelogSeen = saved.changelogSeen;
     if (typeof saved.restartTone === 'boolean') S.restartTone = saved.restartTone;
@@ -2591,11 +2676,13 @@ function buildSettings() {
   $('metroOn').checked = S.metro;
   $('listenChords').checked = S.listenChords;
   $('checkMuted').checked = S.checkMuted;
+  $('altChordsOnly').checked = S.altChordsOnly;
   $('allRoots').checked = S.allRoots;
   renderKeys();
   $('autoFlip').checked = S.autoFlip;
   $('restartTone').checked = S.restartTone;
   $('skipBuzz').checked = S.skipBuzz;
+  $('tuneWarning').checked = S.tuneWarning;
   $('repeatTop').checked = S.repeatTop;
   $('bothWays').checked = S.bothWays;
   $('metroVol').value = S.metroVol;
@@ -2625,6 +2712,7 @@ document.addEventListener('change', e => {
   else if (t.id === 'metroOn') S.metro = t.checked;
   else if (t.id === 'listenChords') S.listenChords = t.checked;
   else if (t.id === 'checkMuted') S.checkMuted = t.checked;
+  else if (t.id === 'altChordsOnly') S.altChordsOnly = t.checked;
   else if (t.id === 'allRoots') S.allRoots = t.checked;
   else if (t.id === 'autoFlip') S.autoFlip = t.checked;
   else if (t.id === 'bothWays') S.bothWays = t.checked;
@@ -2632,6 +2720,11 @@ document.addEventListener('change', e => {
   else if (t.id === 'restartTone') {
     S.restartTone = t.checked;
     save();
+    return;
+  } else if (t.id === 'tuneWarning') {
+    S.tuneWarning = t.checked;
+    save();
+    renderListen();
     return;
   } else if (t.id === 'skipBuzz') {
     S.skipBuzz = t.checked;
@@ -2663,7 +2756,9 @@ function cardStillFits() {
     !!card &&
     !!S.types[card.type] &&
     !!S.modes[card.modeIdx] &&
-    validRoots(card.modeIdx, S.fretMin, S.fretMax).includes(card.rootFret)
+    validRoots(card.modeIdx, S.fretMin, S.fretMax).includes(card.rootFret) &&
+    (card.type !== 'tetrad' ||
+      voicingChoices('tetrad', card.mode.tetrad, card.modeIdx, card.rootFret).includes(card.pick))
   );
 }
 function applySettingChange(t) {
@@ -2711,6 +2806,19 @@ function applyLayoutSwap(c) {
   return c;
 }
 
+// The voicings (indexes into SHAPES) that can be asked for: those that fit below the 12th fret for this
+// root. With "alternates only", a 4-part chord shape that has an alternate (the "Root on E" of Dom7 and
+// min7) is asked for as the alternate, the easier one, and not the usual one; the other shapes stay.
+const isAltShape = sh => /· alt$/.test(sh.name);
+function voicingChoices(type, quality, modeIdx, rootFret) {
+  const shapes = SHAPES[type][quality];
+  const fits = shapes.map((sh, i) => i).filter(i => placeShape(shapes[i], modeIdx, rootFret, true));
+  if (!S.altChordsOnly || type !== 'tetrad') return fits;
+  const replaced = fits
+    .filter(i => isAltShape(shapes[i]))
+    .map(i => shapes[i].name.replace(/ · alt$/, ''));
+  return fits.filter(i => isAltShape(shapes[i]) || !replaced.includes(shapes[i].name));
+}
 function pickCard() {
   const types = Object.keys(TYPES).filter(k => S.types[k]);
   const modes = S.modes.map((on, i) => (on ? i : -1)).filter(i => i >= 0);
@@ -2724,10 +2832,7 @@ function pickCard() {
     if (c.type === 'triad' || c.type === 'tetrad') {
       const quality = c.type === 'triad' ? c.mode.triad : c.mode.tetrad;
       // which voicing is asked for: one that fits below the 12th fret for this root
-      const shapes = SHAPES[c.type][quality];
-      const fits = shapes
-        .map((sh, i) => i)
-        .filter(i => placeShape(shapes[i], c.modeIdx, c.rootFret, true));
+      const fits = voicingChoices(c.type, quality, c.modeIdx, c.rootFret);
       if (!fits.length) continue;
       c.pick = fits[rnd(fits.length)];
     }
@@ -2827,10 +2932,16 @@ function renderBack() {
       <div class="formula">Every ${r} in the pattern is circled</div>`;
   } else {
     mode = 'parent';
+    // the parent scale with its degrees, the mode's root circled, then the mode itself in the pictures below
+    const cells = c.parentScale
+      .map(
+        (n, i) =>
+          `<span class="deg${i === c.modeIdx ? ' on' : ''}"><b>${n}</b><i>${i + 1}</i></span>`
+      )
+      .join('');
     html = `
-      <div class="ans-title">${c.parentName} major</div>
-      <div class="notes">${c.parentScale.join('  ')}</div>
-      <div class="formula">${r} ${m.name} is the ${ORD[c.modeIdx]} mode of ${c.parentName} major</div>`;
+      <div class="ans-title">${r} ${m.name} is the ${ORD[c.modeIdx]} mode of ${c.parentName} major</div>
+      <div class="pscale"><div class="pslabel">${c.parentName} major</div><div class="psrow">${cells}</div></div>`;
   }
   if (mode === 'chord') {
     const group = (title, kind, q) => {
@@ -4219,16 +4330,36 @@ const Listener = {
     // is it the note being waited for?
     const wanted = st.find ? st.targets.filter(t => !st.found.includes(t)) : [st.seq[st.idx]];
     let m = null;
+    let clearAt; // where the pitch detector puts a clear note, in semitones (looked for once, when needed)
     for (const e of wanted) {
       if (e === undefined || e < PLUCK_LOW || e >= PLUCK_LOW + PLUCK_PITCHES) continue;
       if (e !== best) {
         if (scores[e] < 0.55 * scores[best]) continue;
+        // The neighboring semitone of a clear note leaks into the score of the note being waited for (high up,
+        // where a note has few overtones). When the pitch detector has the note clearly, and puts it on the
+        // strongest pitch and well away from the one being waited for, it is not that note.
+        if (Math.abs(e - best) === 1) {
+          if (clearAt === undefined) {
+            const r = yin(now, this.ctx.sampleRate);
+            clearAt =
+              r && r.clarity >= 0.85 ? freqToMidi(r.freq, S.refA) - (this.tune || 0) / 100 : null;
+          }
+          if (clearAt !== null && Math.abs(clearAt - best) < 0.35 && Math.abs(clearAt - e) > 0.6)
+            continue;
+        }
         // (a note that sits between two semitones is given to the one being waited for)
         if (located && Math.abs(e - best) === 1 && Math.abs(e - raw - frac) >= 0.75) continue;
         // its own pitch must have grown, not just its harmonics (the octave above it was played)
         if (own[e] < 0.3 * own[best]) continue;
       }
       if (m === null || scores[e] > scores[m]) m = e;
+    }
+    // A string still ringing an octave below has a second harmonic that wavers, which looks like a faint
+    // pluck of the note an octave up (E2 ringing, E3 waited for). A real pluck makes its overtones grow
+    // too; a faint growth of the fundamental alone, over a ringing octave below, is not one.
+    if (m !== null && m - 12 >= PLUCK_LOW && scores[m] < 0.004 && upper[m] < 0.1 * own[m]) {
+      const f = S.refA * Math.pow(2, (m - 12 - 69 + (this.tune || 0) / 100) / 12);
+      if (toneAmpWide(now, this.ctx.sampleRate, f) >= 0.003) m = null;
     }
     if (m !== null) return m;
     // some other note: it has to be clearly pitched to be told it is wrong
@@ -4259,6 +4390,16 @@ const Listener = {
     const restart = !st.find && st.idx > 1 && best === st.seq[0] && scores[best] >= PLUCK_MIN_SCORE;
     return (pitched && scores[best] >= PLUCK_MIN_SCORE) || shortcutNote || restart ? best : null;
   },
+  // How far sharp (+) or flat (-) the guitar is, in cents, as a running average over the notes played
+  // (about the last three or four count most). When it has been well out for a number of notes, the
+  // player is told it is time to tune; the warning goes away again once it is back within 15 cents.
+  learnTune(off) {
+    this.tune = 0.7 * (this.tune || 0) + 0.3 * off;
+    this.tuneN = (this.tuneN || 0) + 1;
+    const out = Math.abs(this.tune);
+    if (this.tuneN >= 6 && out >= 20) this.tuneWarn = true;
+    else if (out < 15) this.tuneWarn = false;
+  },
   // A note has been plucked. If the pitch detector hears it clearly, how far off the A=440 the guitar
   // is gets remembered (a few cents sharp or flat is common), to look for the notes in the right place.
   heard(m) {
@@ -4268,7 +4409,7 @@ const Listener = {
     if (r && r.clarity >= 0.75) {
       const off = (freqToMidi(r.freq, S.refA) - m) * 100;
       if (Math.abs(off) < 40) {
-        this.tune = 0.7 * (this.tune || 0) + 0.3 * off;
+        this.learnTune(off);
         cents = off;
       }
     }
@@ -4477,7 +4618,7 @@ const Listener = {
     // a note that was played right shows how far sharp or flat the guitar is, as for scales
     if (result === 'ok' && step.kind === 'note' && r && r.clarity >= 0.85) {
       const off = (freqToMidi(r.freq, S.refA) - step.m) * 100;
-      if (Math.abs(off) < 40) this.tune = 0.7 * tune + 0.3 * off;
+      if (Math.abs(off) < 40) this.learnTune(off);
     }
     if (step.opt && result === 'dead') result = 'ok'; // an optional note may be left out
     if (result === 'ok') {
@@ -4659,9 +4800,17 @@ Listener.onFindNote = function (m, fresh) {
   st.mistakes++;
   st.log.push({ name: nm, m, ok: false, note: '' });
   const kind = c.type === 'parent' ? 'major parent root' : 'mode root';
+  // the other kind of root (the parent's on a mode roots card, and the other way round) gets named
+  const modePc = (4 + c.rootFret) % 12;
+  const parentPc = (((modePc - MAJOR[c.modeIdx]) % 12) + 12) % 12;
+  const otherPc = c.type === 'parent' ? modePc : parentPc;
+  const otherKind = c.type === 'parent' ? 'mode root' : 'major parent root';
+  const otherRoot = ((m % 12) + 12) % 12 === otherPc && !rightName;
   st.msg = rightName
     ? `✗ ${nm} is the right note, but not within this scale`
-    : `✗ ${nm.replace(/\d+$/, '')} is not a ${kind}`;
+    : otherRoot
+      ? `✗ ${nm.replace(/\d+$/, '')} is the ${otherKind}, not the ${kind}`
+      : `✗ ${nm.replace(/\d+$/, '')} is not a ${kind}`;
   st.cls = 'bad';
   renderListen();
 };
@@ -4682,6 +4831,9 @@ function say(msg, cls) {
   if (msg !== $('listenMsg').textContent) Recorder.note('message', { text: msg });
   $('listenMsg').textContent = msg;
   $('listenMsg').className = cls || '';
+  // the same message under the Heard box, which is where the player is looking
+  $('hmsg').textContent = msg;
+  $('hmsg').className = 'hmsg ' + (cls || '');
 }
 // Heard notes on a fretboard. The microphone only knows the pitch, not the string, so a correct note is
 // drawn where the primary (chart) fingering has it, and a wrong note where that pitch falls inside the
@@ -4848,6 +5000,14 @@ function renderListen() {
   strip.classList.toggle('live', Listener.active);
   $('saveBtn').disabled = !Recorder.samples;
   $('listenBtn').textContent = Listener.active ? 'Stop listening (L)' : 'Listen (L)';
+  // the guitar has been found to be well out of tune: the notes still count, but it is time to tune
+  const warn = S.tuneWarning && Listener.active && Listener.tuneWarn;
+  $('htune').hidden = !warn;
+  if (warn) {
+    const c = Math.round(Math.abs(Listener.tune));
+    $('htune').textContent =
+      `Your guitar is about ${c}¢ ${Listener.tune > 0 ? 'sharp' : 'flat'} of A = ${S.refA}. Time to tune? (T opens the tuner)`;
+  }
   if (!show) return;
   const total = isChord ? st.plan.length : isParent ? st.need : st ? st.seq.length : 0;
   const got = isChord ? st.step : st ? st.idx : 0;

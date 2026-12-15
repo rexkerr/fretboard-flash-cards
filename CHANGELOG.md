@@ -17,6 +17,13 @@ Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag beco
 - Each kind of card is easier to tell apart: a colored bar across the top of the card with the kind in large bold type and an icon at the left (steps for a scale, stacked notes for a chord, an arrow for the major parent, a target for mode roots).
 - Chord cards now learn how sharp or flat your guitar is from the notes you play correctly, as scale cards already did, and use it to find and name notes. Before, only scales did, so a guitar that was a little out of tune was judged more strictly on chords.
 - On chord cards the voicing you are asked for (such as "Root on E") is shown in a box in the card's color, in larger bold type, instead of small grey text.
+- A notice in the Heard panel tells you when your guitar is well out of tune: once it has been 20 cents or more sharp or flat over several notes (on any kind of card), it says so and points to the tuner (T). It goes away when the guitar is back within 15 cents. The notes still count while it shows. It can be switched off in Settings.
+- A faint, overtone-less wobble over a string still ringing an octave below is no longer taken for a pluck of the note being waited for (a low E still ringing, and the E an octave up counted as played). Found from a saved recording.
+- High up, a clear note a semitone below the one being waited for (C♯4 when D4 is next) was credited as that note, because the neighboring semitone leaks into its score where a note has few overtones. When the pitch detector has the note clearly and puts it on the neighbor, it is no longer credited. Found from a saved recording.
+- The back of a Major parent root card now reads "G♯ Phrygian is the 3rd mode of E major" as its title, and shows the parent scale with its degrees (1 to 7) and the mode's root circled, above the pictures of the mode. Before, the title was the parent scale while the pictures showed the mode, which was confusing.
+- The listening messages ("✗ C♯4 is not the next note", "Starting over" and the rest) now also show under the Heard box, as well as in the strip at the bottom.
+- On a Mode roots card, playing the major parent root says so ("D♭ is the major parent root, not the mode root"), and the other way round on a Major parent root card, so a mix-up between those two cards is easy to see.
+- New setting for 4-part chord cards, off by default: where a shape has an alternate (Dom7 and min7 have a "Root on E · alt"), ask for the easier alternate and not the usual "Root on E". Every other shape (the A and D ones, and all of Maj7 and min7♭5) is asked as before.
 - On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0

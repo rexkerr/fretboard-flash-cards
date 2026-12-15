@@ -223,6 +223,13 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
       r = await run(page, samples, { mode, fret, type, pick: 0 });
       add(`Heard "Now" shows a note on a ${type} card`, /[A-G]/.test(r.now), `shows "${r.now}"`);
     }
+    // playing the other kind of root names it, and the message shows under the Heard box too
+    r = await run(page, pluck([49]), { mode: 6, fret: 8, type: 'roots', pick: 0 });
+    const both = await page.evaluate(() => [document.getElementById('listenMsg').textContent, document.getElementById('hmsg').textContent]);
+    add('mode roots card: the parent root is named as such', /D♭ is the major parent root, not the mode root/.test(r.msg), `"${r.msg}"`);
+    add('messages show under the Heard box too', both[0] !== '' && both[0] === both[1], JSON.stringify(both));
+    r = await run(page, pluck([48]), { mode: 6, fret: 8, type: 'parent', pick: 0 });
+    add('parent root card: the mode root is named as such', /C is the mode root, not the major parent root/.test(r.msg), `"${r.msg}"`);
     r = await run(page, loadClip('D_minor_root_on_A.mp3'), { mode: 1, fret: 10, type: 'triad', pick: 1 });
     add('Heard "Now" shows a chord note with cents', shape.test(r.now), `shows "${r.now}"`);
   }
@@ -251,6 +258,35 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
       return out;
     });
     add('chord cards stay below the 12th fret', bad.length === 0, bad.slice(0, 3).join('; '));
+    // the tune-up notice: out by 20 cents or more over several notes, gone again within 15
+    const tw = await page.evaluate(() => {
+      const out = [];
+      Listener.active = true;
+      Listener.tune = 0;
+      Listener.tuneN = 0;
+      Listener.tuneWarn = false;
+      for (let i = 0; i < 3; i++) Listener.learnTune(30);
+      renderListen();
+      out.push($('htune').hidden); // too few notes yet
+      for (let i = 0; i < 8; i++) Listener.learnTune(30);
+      renderListen();
+      out.push($('htune').hidden, $('htune').textContent);
+      S.tuneWarning = false;
+      renderListen();
+      const off = $('htune').hidden; // the setting switches it off
+      S.tuneWarning = true;
+      renderListen();
+      for (let i = 0; i < 6; i++) Listener.learnTune(5);
+      renderListen();
+      out.push($('htune').hidden, off && defaults.tuneWarning === true);
+      Listener.active = false;
+      Listener.tune = 0;
+      Listener.tuneN = 0;
+      Listener.tuneWarn = false;
+      renderListen();
+      return out;
+    });
+    add('tune-up notice comes and goes', tw[0] === true && tw[1] === false && /sharp/.test(tw[2]) && tw[3] === true && tw[4] === true, JSON.stringify(tw));
     add('scale up and down is on by default', await page.evaluate(() => defaults.bothWays === true), '');
   }
 
@@ -288,6 +324,35 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
     // root, E♭3 on the low E string, again to start over). The loud, nearly pure low note was never heard.
     const r = await run(page, loadClip('restart_on_low_E.mp3'), { mode: 0, fret: 11, type: 'scale', startIdx: 22, pick: 0 });
     add('real take: the low E♭ root starts the scale over', r.idx === 1 && r.msg === 'Starting over' && r.mistakes === 0, `idx ${r.idx}, "${r.msg}", ${r.mistakes} mistakes`);
+  }
+
+  {
+    // A real take (E major, ascending, the player plays seven notes, E2 to D♯3). The low E ringing under it
+    // has a second harmonic that wavers, which was taken for the E3 above it being played, an eighth note.
+    const r = await run(page, loadClip('ringing_octave_E3.mp3'), { mode: 0, fret: 0, type: 'scale', startIdx: 0, pick: 0 });
+    add('real take: a ringing low E is not heard as the E an octave up', r.idx === 7 && r.mistakes === 0, `idx ${r.idx}, ${r.mistakes} mistakes`);
+  }
+
+  {
+    // A real take (B♭ Ionian, up the scale; D4 is waited for and the player plays C♯4, a semitone below, on the high strings,
+    // where a note has few overtones). The neighboring semitone leaked into the score of the note waited for and was credited.
+    const r = await run(page, loadClip('semitone_below_D4.mp3'), { mode: 0, fret: 6, type: 'scale', startIdx: 9, pick: 0 });
+    add('real take: C♯4 is not credited as D4', r.idx === 9 && r.mistakes >= 1 && /C♯4/.test(r.msg), `idx ${r.idx}, "${r.msg}", ${r.mistakes} mistakes`);
+  }
+
+  {
+    // 4-part chords: with "alternates only", a shape that has an alternate is asked for as the alternate
+    const alt = await page.evaluate(() => {
+      const names = (q, rf) => voicingChoices('tetrad', q, MODES.findIndex(m => m.tetrad === q), rf).map(i => SHAPES.tetrad[q][i].name);
+      S.altChordsOnly = false;
+      const off = names('Dom7', 3);
+      S.altChordsOnly = true;
+      const on = names('Dom7', 3);
+      const maj = names('Maj7', 3);
+      S.altChordsOnly = false;
+      return { off, on, maj };
+    });
+    add('alternates only: the alternate replaces the usual E shape', alt.off.includes('Root on E') && alt.off.includes('Root on E \u00b7 alt') && !alt.on.includes('Root on E') && alt.on.includes('Root on E \u00b7 alt') && alt.on.includes('Root on D') && alt.maj.includes('Root on E'), JSON.stringify(alt));
   }
 
   add('no errors in the page', errors.length === 0, errors.join('; '));
