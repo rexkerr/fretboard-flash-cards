@@ -1508,6 +1508,10 @@ Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag beco
 - Chord cards never use the 12th fret or higher, so a chord has one place on the neck and the same chord an octave up is no longer marked wrong. Shapes that only fit up there for a root are not asked for.
 - The setting for swapping the scale patterns now reads "Swap primary/alternate scale patterns".
 - Save recording (key **S**, or the button next to Listen): while you listen, the last 90 seconds of audio are kept in memory; pressing S downloads them with a log of what the listener heard and decided, as a zip. Nothing is sent anywhere. It is meant to be attached to a bug report.
+- Playing the root again to start a scale over now works on the low strings. A loud, nearly pure low note (such as E♭3 on the low E string) was never heard at all, so the restart (and any wrong-note message for it) never came. Found from a saved recording.
+- Notes are decided at the top of their attack instead of the first instant of it. Before, the start of a low note (when it still looks like its neighbors) could be credited as the note being waited for: playing B♭2, C3, D♭3 could be heard as C3, D♭3, E♭3. Found from a saved recording, where this was the commonest mistake.
+- The restart tone is a single short ping and the listener is deaf for only 0.2 seconds after it (it was two tones and 0.7 seconds), so the first note after "Starting over" is no longer lost.
+- **L** starts and stops listening (the button now reads "Listen (L)").
 - On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0
@@ -2181,6 +2185,7 @@ function yin(x, sr, fmin, fmax, thresh) {
   const W = x.length >> 1;
   const tauMax = Math.min(W - 1, Math.floor(sr / fmin));
   const tauMin = Math.max(2, Math.floor(sr / fmax));
+  if (tauMin >= tauMax) return null; // a buffer too short for the pitch range asked for
   const dp = new Float32Array(tauMax + 2);
   const d = new Float32Array(tauMax + 2);
   let run = 0;
@@ -2216,7 +2221,7 @@ function yin(x, sr, fmin, fmax, thresh) {
     const b = dp[tau];
     const c = dp[tau + 1];
     const den = a - 2 * b + c;
-    if (den !== 0) t0 = tau + (a - c) / (2 * den);
+    if (den !== 0) t0 = Math.min(tau + 1, Math.max(tau - 1, tau + (a - c) / (2 * den)));
   }
   // How periodic is the signal at the period of another pitch? 0 = perfectly, about 1 = not at all.
   const at = f => {
@@ -2999,6 +3004,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'f' || e.key === 'F') act();
   else if (e.key === 'n' || e.key === 'N') newCard();
+  else if (e.key === 'l' || e.key === 'L') toggleListen();
   else if (e.key === 's' || e.key === 'S') saveRecording();
 });
 
@@ -3363,7 +3369,7 @@ function buildHelp() {
       <li><b>Mode roots</b>: find the root of the mode everywhere it appears in the pattern.</li>
     </ul>
     <p>Press <kbd>F</kbd> (or Flip card) to turn the card over, and again to turn it back to the front.
-    <kbd>N</kbd> (or New card) deals the next card. <kbd>T</kbd> opens the tuner. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
+    <kbd>N</kbd> (or New card) deals the next card. <kbd>L</kbd> starts and stops listening, <kbd>S</kbd> saves a recording, <kbd>T</kbd> opens the tuner. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
 
     <h2>Settings</h2>
     <ul>
@@ -3540,23 +3546,19 @@ const Chime = {
       const c = this.ctx;
       if (c.state === 'suspended') c.resume();
       const t0 = c.currentTime + 0.02;
-      [
-        [660, 0],
-        [990, 0.14],
-      ].forEach(([f, dt]) => {
-        const o = c.createOscillator();
-        const g = c.createGain();
-        o.type = 'sine';
-        o.frequency.value = f;
-        g.gain.setValueAtTime(0.0001, t0 + dt);
-        g.gain.exponentialRampToValueAtTime(0.03, t0 + dt + 0.04);
-        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + 0.2);
-        o.connect(g).connect(c.destination);
-        o.start(t0 + dt);
-        o.stop(t0 + dt + 0.22);
-      });
+      // one short soft ping, so the player can carry straight on (the listener is deaf for as long as it sounds)
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = 'sine';
+      o.frequency.value = 880;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.03, t0 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      o.connect(g).connect(c.destination);
+      o.start(t0);
+      o.stop(t0 + 0.16);
       this.plays++;
-      Listener.muteUntil = performance.now() + 700;
+      Listener.muteUntil = performance.now() + 200;
     } catch (e) {}
   },
 };
@@ -4032,6 +4034,7 @@ const Listener = {
       st.hist = [];
       st.cand = null;
       st.count = 0;
+      st.pl = null;
       this.needSilence = false; // it has gone quiet: the string that was ringing after a shortcut is done
       return;
     }
@@ -4042,20 +4045,32 @@ const Listener = {
       if (now - st.nsAt > 400) this.needSilence = false;
     } else st.nsAt = 0;
     const { scores, own, upper, old } = this.trackGrowth(st, now);
+    let top = 0;
+    for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++) top = Math.max(top, scores[p]);
     const m =
       now < (st.hold || 0)
         ? null
         : this.judgePluck(scores, own, upper, this.buf, old ? old.buf : null);
-    if (m !== null && m === st.cand) st.count++;
-    else {
-      st.cand = m;
-      st.count = m === null ? 0 : 1;
+    // A pluck swells over its first 100 ms or so, and in the first moments of it the pitch is smeared (a
+    // low note first looks like its neighbors, and a note being waited for would be taken for it). So a
+    // note is decided at the top of that swell, once the growth has started to fall (or after 200 ms),
+    // by the reading made when the growth was greatest, provided that reading was made at least twice.
+    let pl = st.pl;
+    if (!pl && m === null) return;
+    if (!pl) pl = st.pl = { t0: now, top: 0, topM: 0, m: null, votes: {} };
+    if (m !== null) {
+      pl.votes[m] = (pl.votes[m] || 0) + 1;
+      if (top > pl.topM) {
+        pl.topM = top;
+        pl.m = m;
+      }
     }
-    if (st.count !== 2) return;
-    st.hold = now + 160; // the rest of this pluck's growth is not another note
-    st.cand = null;
-    st.count = 0;
-    this.heard(m);
+    pl.top = Math.max(pl.top, top);
+    if (top >= 0.8 * pl.top && now - pl.t0 < 200) return; // still swelling
+    st.pl = null;
+    if (pl.m === null || pl.votes[pl.m] < 2) return;
+    st.hold = Math.max(now + 60, pl.t0 + 250); // the rest of this pluck's growth is not another note
+    this.heard(pl.m);
   },
   // Where, in cents either side of a note, is the sound that has just grown? The third and fourth
   // harmonics of a low note are far enough apart (a semitone is more than a bin of the spectrum there)
@@ -4137,7 +4152,16 @@ const Listener = {
     for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++)
       if (Math.abs(p - best) > 1 && Math.abs(p - best) !== 12) second = Math.max(second, scores[p]);
     // (a thump or a damped string is all low rumble: a note has overtones too)
-    const pitched = upper[best] >= 0.4 * own[best];
+    let pitched = upper[best] >= 0.4 * own[best];
+    // (a low string played near the fretboard can be nearly all fundamental, with hardly any overtones:
+    // there the pitch detector decides whether it is a clear note and not a thump)
+    if (!pitched && scores[best] >= PLUCK_MIN_SCORE) {
+      const r = yin(now, this.ctx.sampleRate);
+      pitched =
+        !!r &&
+        r.clarity >= 0.85 &&
+        Math.abs(freqToMidi(r.freq, S.refA) - (this.tune || 0) / 100 - best) < 0.6;
+    }
     // The two shortcut notes are so high that they are almost pure tones, with hardly any overtones
     // to measure, and they are often played softly. Taken for what they are when they clearly stand
     // out and are made of their own pitch (not of the overtones of a lower note).
@@ -4146,7 +4170,10 @@ const Listener = {
       scores[best] >= SHORTCUT_MIN_SCORE &&
       own[best] >= 0.5 * scores[best];
     if (scores[best] < 1.15 * second) return null;
-    return (pitched && scores[best] >= PLUCK_MIN_SCORE) || shortcutNote ? best : null;
+    // Playing the root again starts a scale over, so once past the first notes the root is taken when it
+    // is clearly the strongest note, even if it is nearly all fundamental (the low strings often are).
+    const restart = !st.find && st.idx > 1 && best === st.seq[0] && scores[best] >= PLUCK_MIN_SCORE;
+    return (pitched && scores[best] >= PLUCK_MIN_SCORE) || shortcutNote || restart ? best : null;
   },
   // A note has been plucked. If the pitch detector hears it clearly, how far off the A=440 the guitar
   // is gets remembered (a few cents sharp or flat is common), to look for the notes in the right place.
@@ -4721,7 +4748,7 @@ function renderListen() {
   $('stage').classList.toggle('withHeard', show);
   strip.classList.toggle('live', Listener.active);
   $('saveBtn').disabled = !Recorder.samples;
-  $('listenBtn').textContent = Listener.active ? 'Stop listening' : 'Listen';
+  $('listenBtn').textContent = Listener.active ? 'Stop listening (L)' : 'Listen (L)';
   if (!show) return;
   const total = isChord ? st.plan.length : isParent ? st.need : st ? st.seq.length : 0;
   const got = isChord ? st.step : st ? st.idx : 0;
@@ -4777,10 +4804,11 @@ function syncListen() {
   renderListen();
 }
 $('saveBtn').addEventListener('click', saveRecording);
-$('listenBtn').addEventListener('click', () => {
+function toggleListen() {
   if (Listener.active) Listener.stop();
   else Listener.start();
-});
+}
+$('listenBtn').addEventListener('click', toggleListen);
 
 // ---------------------------------------------------------------------------
 // tuner

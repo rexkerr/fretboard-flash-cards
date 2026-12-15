@@ -9,6 +9,10 @@ Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag beco
 - Chord cards never use the 12th fret or higher, so a chord has one place on the neck and the same chord an octave up is no longer marked wrong. Shapes that only fit up there for a root are not asked for.
 - The setting for swapping the scale patterns now reads "Swap primary/alternate scale patterns".
 - Save recording (key **S**, or the button next to Listen): while you listen, the last 90 seconds of audio are kept in memory; pressing S downloads them with a log of what the listener heard and decided, as a zip. Nothing is sent anywhere. It is meant to be attached to a bug report.
+- Playing the root again to start a scale over now works on the low strings. A loud, nearly pure low note (such as E♭3 on the low E string) was never heard at all, so the restart (and any wrong-note message for it) never came. Found from a saved recording.
+- Notes are decided at the top of their attack instead of the first instant of it. Before, the start of a low note (when it still looks like its neighbors) could be credited as the note being waited for: playing B♭2, C3, D♭3 could be heard as C3, D♭3, E♭3. Found from a saved recording, where this was the commonest mistake.
+- The restart tone is a single short ping and the listener is deaf for only 0.2 seconds after it (it was two tones and 0.7 seconds), so the first note after "Starting over" is no longer lost.
+- **L** starts and stops listening (the button now reads "Listen (L)").
 - On a narrow phone screen the header buttons wrap instead of running off the edge.
 
 ## 1.2.0

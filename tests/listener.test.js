@@ -283,6 +283,13 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
     add('recorder keeps 90 seconds and saves a valid zip', b64.seconds > 89 && b64.seconds <= 90.1 && /No errors/.test(tested) && /recording.wav/.test(list) && /log.json/.test(list) && log.events.some(e => e.type === 'heard' && e.note === 'A2') && log.events.some(e => e.type === 'card'), `${b64.seconds.toFixed(1)} s, ${b64.events} events, ${tested.trim().split('\n').pop()}`);
   }
 
+  {
+    // A real take (a descending E♭ major scale on the low strings, the player lost their place and plays the
+    // root, E♭3 on the low E string, again to start over). The loud, nearly pure low note was never heard.
+    const r = await run(page, loadClip('restart_on_low_E.mp3'), { mode: 0, fret: 11, type: 'scale', startIdx: 22, pick: 0 });
+    add('real take: the low E♭ root starts the scale over', r.idx === 1 && r.msg === 'Starting over' && r.mistakes === 0, `idx ${r.idx}, "${r.msg}", ${r.mistakes} mistakes`);
+  }
+
   add('no errors in the page', errors.length === 0, errors.join('; '));
 
   let failed = 0;
