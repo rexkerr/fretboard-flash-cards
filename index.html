@@ -1326,7 +1326,7 @@ button.ghost:hover {
 }
 .tbox {
   width: 100%;
-  max-width: 440px;
+  max-width: 500px;
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -1363,49 +1363,18 @@ button.ghost:hover {
   font-size: 0.9rem;
   margin: 2px 4px 8px;
 }
-.tmeter {
-  position: relative;
-  height: 34px;
+.tmain {
+  display: flex;
+  gap: 10px;
+}
+.tplot {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  height: 270px;
   border-radius: 10px;
   background: var(--panel2);
   border: 1px solid var(--line);
-  background-image: repeating-linear-gradient(
-    90deg,
-    transparent 0,
-    transparent calc(10% - 1px),
-    #ffffff1a calc(10% - 1px),
-    #ffffff1a 10%
-  );
-}
-.tzone {
-  position: absolute;
-  left: 45%;
-  width: 10%;
-  top: 0;
-  bottom: 0;
-  background: #4fc46a33;
-  border-left: 1px solid #4fc46a88;
-  border-right: 1px solid #4fc46a88;
-}
-.tneedle {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 50%;
-  width: 4px;
-  margin-left: -2px;
-  border-radius: 2px;
-  background: var(--muted);
-  transition:
-    left 0.25s ease-out,
-    background 0.15s;
-}
-.tscale {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.72rem;
-  color: var(--muted);
-  margin: 4px 2px 0;
 }
 .tstatus {
   margin: 10px 0 12px;
@@ -1425,24 +1394,15 @@ button.ghost:hover {
 .tnote.ok {
   color: var(--ok);
 }
-.tneedle.ok {
-  background: var(--ok);
-}
-.tneedle.near {
-  background: var(--accent);
-}
-.tneedle.far {
-  background: var(--no);
-}
 .tstrings {
   display: flex;
-  gap: 8px;
-  justify-content: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 6px;
 }
 .tstrings button {
+  flex: 1;
   min-width: 46px;
-  padding: 9px 0;
+  padding: 0;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--panel2);
@@ -1487,6 +1447,14 @@ button.ghost:hover {
 .tbox .primary {
   min-width: 0;
   width: 100%;
+}
+.tbtns {
+  display: flex;
+  gap: 10px;
+}
+.tbtns .primary {
+  flex: 1;
+  width: auto;
 }
 .tkey {
   display: block;
@@ -1794,16 +1762,20 @@ select {
       <div class="thead"><b>Tuner</b></div>
       <div class="tnote"><span id="tNote">–</span><sup id="tOct"></sup></div>
       <div class="tread"><span id="tCents">Pluck a string</span><span id="tHz"></span></div>
-      <div class="tmeter" id="tMeter"><div class="tzone"></div><div class="tneedle" id="tNeedle"></div></div>
-      <div class="tscale"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+      <div class="tmain">
+        <canvas class="tplot" id="tPlot" aria-hidden="true"></canvas>
+        <div class="tstrings" id="tStrings"></div>
+      </div>
       <div class="tstatus" id="tStatus" aria-live="polite">Listening… pluck a string.</div>
-      <div class="tstrings" id="tStrings"></div>
       <div class="tnote2">Tap a string to hear its pitch.</div>
       <div class="trow">
         <label>Tuning <select id="tTuning"></select></label>
         <label>A4 <select id="tRef"></select></label>
       </div>
-      <button class="primary" id="tunerClose" type="button">Close</button>
+      <div class="tbtns">
+        <button class="ghost" id="tunerSave" type="button" title="Save the last minute and a half the tuner heard, with a log of its readings (keyboard: S)">Save recording (S)</button>
+        <button class="primary" id="tunerClose" type="button">Close</button>
+      </div>
       <small class="tkey" id="tunerKey"></small>
     </div>
   </div>
@@ -1837,6 +1809,13 @@ select {
 # Changelog
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
+
+## 1.5.0
+
+- The About screen (and the README) now also say that you are welcome to get in touch to say how you found the site and whether it helped, whether or not you are near enough to practice together.
+- The tuner shows a plot of the pitch over the last six seconds, scrolling to the left: the line goes up when you are sharp and down when you are flat, relative to the nearest string, with a green band for the in-tune zone (within 5 cents, drawn large: the plot is taller and shows 40 cents either way), the string's letter at the left (it changes as you get closer to another string) and a glowing dot at the newest point. It replaces the needle bar, and the string buttons are now a column beside it, the highest string at the top. The tuner also follows the pitch a little more quickly than before (less smoothing).
+- On a chord card, a quiet note a few frets off the one wanted (G♯ on the B string when A is wanted) is now named as a wrong note, and not called "dead". It counts when the pitch detector hears it clearly, or when the same note comes twice in a row on that string; a single quiet ring of another note is still ignored. Found from a saved recording.
+- The tuner can save a recording too: press **S** or **Save recording** in the tuner. It downloads the last minute and a half the tuner heard, with a log of every reading (frequency, clarity, what was shown), as a zip, the same as for the listener. It is there for finding out why the tuner misbehaves. Opening the tuner replaces an unsaved recording from the listener.
 
 ## 1.4.0
 
@@ -2650,6 +2629,7 @@ function toneAmp(x, sr, freq) {
 const PLUCK_WEIGHTS = [1, 0.85, 0.7, 0.55];
 const PLUCK_MIN_EXPECTED = 0.0012; // growth needed to take a sound for the note being waited for
 const PLUCK_MIN_SCORE = 0.02; // and for some other note
+const NEAR_MISS_MIN_SCORE = 0.003; // and for a clear note a few semitones off on a chord string (quiet strings)
 const PLUCK_LOW = 36; // the lowest and highest pitches listened for: C2 to F6
 const PLUCK_PITCHES = 54;
 // Like toneAmp, but over a wider range (about 45 cents either side) so a guitar that is not quite in
@@ -3883,7 +3863,7 @@ function buildHelp() {
     <p>Tips: for the best results, give the page a direct audio input instead of a room microphone, for example a USB audio interface or the amp's line-out or USB output. It is free of room noise and echo, so every note is heard cleanly. Use headphones if the metronome is on. If the browser keeps asking for the microphone, allow it once for the session.</p>
 
     <h2>Tuner</h2>
-    <p>Open it with the Tuner button or <kbd>T</kbd>. It starts listening straight away. Pluck a string; the needle shows how many cents sharp or flat. Choose a tuning and the A4 reference at the bottom, tap a string to hear its pitch, and close it with Close, <kbd>Esc</kbd> or by plucking C6.</p>
+    <p>Open it with the Tuner button or <kbd>T</kbd>. It starts listening straight away. Pluck a string; the plot shows how many cents sharp (up) or flat (down) it is over the last few seconds, with the green band as the in-tune zone, the letter of the nearest string at the left and a glowing dot at the newest point. The strings are beside it, the highest at the top. Choose a tuning and the A4 reference at the bottom, tap a string to hear its pitch, and close it with Close, <kbd>Esc</kbd> or by plucking C6. If the tuner misbehaves, <kbd>S</kbd> (or <b>Save recording</b>) saves the last minute and a half it heard, with a log of its readings, the same as for the listener.</p>
 
     <h2>Using it offline</h2>
     <p>The whole app is this one page, with no other files to fetch, so a saved copy works with no internet connection.</p>
@@ -3928,7 +3908,8 @@ function openAbout() {
     If the listener misreads your playing, a short recording of the problem is the most useful thing
     you can send.</p>
     <p>If you're in the Burlington, Vermont area and would like to practice together, I'd enjoy that.
-    Reach out through GitHub.</p>`;
+    Either way, I'd love to hear how you found the site and whether it helped you. Reach out through
+    GitHub.</p>`;
   $('aboutOverlay').hidden = false;
   $('aboutOverlay').scrollTop = 0;
   $('aboutClose').addEventListener('click', closeAbout);
@@ -4148,11 +4129,13 @@ const Recorder = {
   events: [], // what the listener did, with the time in seconds since listening began
   node: null,
   mute: null,
+  tool: 'listener', // what is being recorded: the listener or the tuner
   begin(rate) {
     Object.assign(this, { active: true, rate, chunks: [], samples: 0, first: 0, events: [] });
   },
-  attach(ctx, source) {
+  attach(ctx, source, tool = 'listener') {
     this.begin(ctx.sampleRate);
+    this.tool = tool;
     // (a script processor is old-fashioned but works everywhere without a separate file; it is
     // connected to the speakers through a gain of zero because some browsers only run it that way)
     const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -4221,6 +4204,7 @@ const Recorder = {
       app: 'Fretboard Flash Cards',
       version: appVersion(),
       saved: new Date().toISOString(),
+      tool: this.tool,
       sampleRate: this.rate,
       seconds: +this.seconds().toFixed(2),
       browser: navigator.userAgent,
@@ -4303,12 +4287,13 @@ let savedMsg = '';
 let savedUntil = 0;
 function saveRecording() {
   if (!Recorder.samples) {
+    if (tunerIsOpen()) return tunerNote('Nothing to save yet: pluck a string first.');
     say('Nothing to save yet: press Listen, play, then press S.', 'hint');
     return;
   }
   const d = new Date();
   const two = n => String(n).padStart(2, '0');
-  const name = `fretboard-recording-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.zip`;
+  const name = `fretboard-${Recorder.tool === 'tuner' ? 'tuner-' : ''}recording-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.zip`;
   const url = URL.createObjectURL(Recorder.build());
   const a = document.createElement('a');
   a.href = url;
@@ -4318,6 +4303,7 @@ function saveRecording() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
   savedMsg = `Saved the last ${Math.round(Recorder.seconds())} seconds as ${name}`;
+  if (tunerIsOpen()) return tunerNote(savedMsg);
   savedUntil = Date.now() + 6000;
   renderListen();
   setTimeout(renderListen, 6100);
@@ -4922,12 +4908,30 @@ const Listener = {
     const tune = this.tune || 0;
     const heardAt = r ? freqToMidi(r.freq, S.refA) - tune / 100 : 0; // (in semitones, allowing for the tuning)
     const clearly = !!r && r.clarity >= 0.85 && Math.abs(heardAt - g.best) < 0.85;
+    // The usual mistake on a string is the wrong fret: a note a few semitones from the one wanted. It
+    // counts even when quiet (the high strings are quiet) if the pitch detector hears it clearly, or if
+    // the same note comes twice running on this string, which a string still ringing does not do. The
+    // notes of the other strings of the voicing never count, nor does a note the pitch detector clearly
+    // hears as the one wanted.
+    let nearMiss = false;
+    if (
+      step.kind === 'note' &&
+      g.scores[g.best] >= NEAR_MISS_MIN_SCORE &&
+      g.best !== step.m &&
+      Math.abs(g.best - step.m) <= 3 &&
+      !st.plan.some(x => x.kind === 'note' && x.m === g.best) &&
+      !(r && r.clarity >= 0.85 && Math.abs(heardAt - step.m) < 0.6)
+    ) {
+      const key = `${st.step}:${g.best}`;
+      st.near = st.near && st.near.key === key ? { key, n: st.near.n + 1 } : { key, n: 1 };
+      nearMiss = clearly || st.near.n >= 2;
+    }
     let result;
     if (step.kind === 'mute') result = risers.length ? 'ringing' : 'ok';
     else if (this.landed(step.m, g, this.buf, old ? old.buf : null)) result = 'ok';
     else if (
-      g.scores[g.best] >= PLUCK_MIN_SCORE &&
-      (g.upper[g.best] >= 0.4 * g.own[g.best] || clearly)
+      nearMiss ||
+      (g.scores[g.best] >= PLUCK_MIN_SCORE && (g.upper[g.best] >= 0.4 * g.own[g.best] || clearly))
     )
       result = 'wrong';
     else result = 'dead'; // (a thump or a damped string is all low rumble: a note has overtones too)
@@ -4940,6 +4944,8 @@ const Listener = {
       strongest: g.best,
       strength: +g.scores[g.best].toFixed(4),
       sharp: !!ev.sharp,
+      pitch: r ? +heardAt.toFixed(2) : null, // (what the pitch detector made of it, and how sure)
+      clarity: r ? +r.clarity.toFixed(2) : null,
     });
     // show the note that was heard, and how far off it was (a muted string has no note to show)
     if (step.kind === 'note' && g.scores[g.best] >= PLUCK_MIN_EXPECTED) {
@@ -5408,8 +5414,8 @@ $('listenBtn').addEventListener('click', toggleListen);
 // tuner
 // ---------------------------------------------------------------------------
 // Same on-device pipeline as the listener: microphone -> analyser -> YIN. A longer analysis window
-// (8192 samples) keeps the low strings steady, and the display uses the median of the last five
-// readings so one stray frame does not move the needle.
+// (8192 samples) keeps the low strings steady, and the display uses the median of the last three
+// readings, smoothed a little, so one stray frame does not move the line.
 const tunerIsOpen = () => !$('tunerOverlay').hidden;
 const Tuner = {
   stream: null,
@@ -5419,6 +5425,11 @@ const Tuner = {
   timer: null,
   active: false,
   hist: [],
+  rec: false, // whether the recorder is recording the tuner
+  pts: [], // the plot: { t, c (cents from the string), name } for the last few seconds
+  raf: 0,
+  plotName: null,
+  plotCls: '',
   disp: null,
   age: 0,
   quietN: 0,
@@ -5453,7 +5464,10 @@ const Tuner = {
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.analyser = this.ctx.createAnalyser();
     this.analyser.fftSize = 8192;
-    this.ctx.createMediaStreamSource(this.stream).connect(this.analyser); // not connected to the speakers
+    const source = this.ctx.createMediaStreamSource(this.stream);
+    source.connect(this.analyser); // not connected to the speakers
+    this.rec = !Recorder.active; // (if the listener is recording, leave that alone)
+    if (this.rec) Recorder.attach(this.ctx, source, 'tuner');
     this.buf = new Float32Array(this.analyser.fftSize);
     this.active = true;
     this.hist = [];
@@ -5465,13 +5479,20 @@ const Tuner = {
     this.openedAt = this.lastSound;
     this.backHits = 0;
     this.timer = setInterval(() => this.tick(), 50);
+    this.pts = [];
+    this.plotName = null;
+    this.raf = requestAnimationFrame(() => this.draw());
     status('Listening… pluck a string.', '');
   },
   stop() {
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
     this.active = false;
     this.stream = null;
+    if (this.rec) Recorder.detach();
+    this.rec = false;
     Mic.release();
     if (this.ctx) this.ctx.close().catch(() => {});
     this.ctx = null;
@@ -5500,7 +5521,16 @@ const Tuner = {
     }
     this.quietN = 0;
     const r = yin(this.buf, this.ctx.sampleRate, 60, 1400, 0.1);
-    if (!r || r.clarity < 0.85) return;
+    // (for the recording's log: what the tuner made of every sound)
+    const ev = {
+      rms: +rms.toFixed(4),
+      hz: r ? +r.freq.toFixed(2) : null,
+      clarity: r ? +r.clarity.toFixed(2) : null,
+    };
+    if (!r || r.clarity < 0.85) {
+      Recorder.note('tuner', { ...ev, skipped: 'unclear' });
+      return;
+    }
     this.lastSound = now;
     // plucking C6 (high e, fret 20) is "back": it closes the tuner
     if (Math.round(freqToMidi(r.freq, S.refA)) === BACK_CARD_NOTE && now - this.openedAt > 700) {
@@ -5509,15 +5539,28 @@ const Tuner = {
         return;
       }
     } else this.backHits = 0;
-    if (++this.age <= 5) return; // skip the first ~0.25 s: the attack is noisy and sharp
+    if (++this.age <= 5) {
+      // skip the first ~0.25 s: the attack is noisy and sharp
+      Recorder.note('tuner', { ...ev, skipped: 'attack' });
+      return;
+    }
     this.hist.push({ m: freqToMidi(r.freq, S.refA) });
-    if (this.hist.length > 5) this.hist.shift();
+    if (this.hist.length > 3) this.hist.shift();
     const ms = this.hist.map(h => h.m).sort((a, b) => a - b);
     const m = ms[ms.length >> 1];
-    // smooth what is displayed; a jump of more than ~70 cents is a different note, so follow it at once
+    // smooth what is displayed a little; a jump of more than ~70 cents is a different note, so follow it
+    // at once
     this.disp =
-      this.disp === null || Math.abs(m - this.disp) > 0.7 ? m : this.disp + 0.2 * (m - this.disp);
+      this.disp === null || Math.abs(m - this.disp) > 0.7 ? m : this.disp + 0.4 * (m - this.disp);
     this.show(this.disp, S.refA * Math.pow(2, (this.disp - 69) / 12));
+    const shown = this.pts[this.pts.length - 1];
+    Recorder.note('tuner', {
+      ...ev,
+      median: +m.toFixed(3),
+      shown: +this.disp.toFixed(3),
+      cents: +shown.c.toFixed(1),
+      string: shown.name,
+    });
   },
   show(midiF, freq) {
     const t = this.tuning();
@@ -5530,9 +5573,9 @@ const Tuner = {
     $('tOct').textContent = Math.floor(rd.midi / 12) - 1;
     $('tCents').textContent = `${rd.cents > 0 ? '+' : ''}${rd.cents.toFixed(0)} cents`;
     $('tHz').textContent = `${freq.toFixed(1)} Hz`;
-    const n = $('tNeedle');
-    n.style.left = 50 + Math.max(-50, Math.min(50, rd.cents)) + '%';
-    n.className = 'tneedle ' + cls;
+    this.pts.push({ t: performance.now(), c: rd.cents, name });
+    this.plotName = name;
+    this.plotCls = cls;
     status(
       cls === 'ok'
         ? 'In tune ✓'
@@ -5550,6 +5593,104 @@ const Tuner = {
       this.hold = 0;
     }
     renderStrings();
+  },
+  // The plot: the pitch of the last few seconds, in cents from the nearest string, scrolling to the left
+  // with the newest point (a glowing dot) at the right. The green band is the "in tune" zone.
+  draw() {
+    if (!this.active) return;
+    this.raf = requestAnimationFrame(() => this.draw());
+    const cv = $('tPlot');
+    const dpr = window.devicePixelRatio || 1;
+    const w = cv.clientWidth;
+    const h = cv.clientHeight;
+    if (!w || !h) return;
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const g = cv.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, w, h);
+    const css = getComputedStyle(document.documentElement);
+    const col = n => css.getPropertyValue(n).trim() || '#888';
+    const SPAN = 6000; // ms shown
+    const x0 = 44; // (room for the string's letter)
+    const x1 = w - 16;
+    const half = h / 2 - 12;
+    const yc = h / 2;
+    const RANGE = 40; // cents above and below the string
+    const y = c => yc - (Math.max(-RANGE, Math.min(RANGE, c)) / RANGE) * half;
+    const now = performance.now();
+    const X = t => x0 + ((t - (now - SPAN)) / SPAN) * (x1 - x0);
+    // the green zone (within 5 cents) and the grid
+    g.fillStyle = '#4fc46a33';
+    g.fillRect(x0, y(5), x1 - x0, y(-5) - y(5));
+    g.lineWidth = 1;
+    for (const c of [-40, -20, 0, 20, 40]) {
+      g.strokeStyle = c === 0 ? '#4fc46a99' : '#ffffff22';
+      g.setLineDash(c === 0 ? [6, 5] : []);
+      g.beginPath();
+      g.moveTo(x0, Math.round(y(c)) + 0.5);
+      g.lineTo(x1, Math.round(y(c)) + 0.5);
+      g.stroke();
+    }
+    g.setLineDash([]);
+    g.fillStyle = col('--muted');
+    g.font = '12px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.fillText('♯', x0 / 2, 18);
+    g.fillText('♭', x0 / 2, h - 8);
+    // the letter of the string being tuned
+    const live = this.pts.length && now - this.pts[this.pts.length - 1].t < 1500;
+    g.fillStyle = live ? col('--ink') : col('--muted');
+    g.font = '700 26px system-ui, sans-serif';
+    g.textBaseline = 'middle';
+    g.fillText(live && this.plotName ? this.plotName : '–', x0 / 2, yc);
+    g.textBaseline = 'alphabetic';
+    // the line: broken where there was a pause or the string changed
+    while (this.pts.length && this.pts[0].t < now - SPAN - 500) this.pts.shift();
+    g.strokeStyle = col('--ink');
+    g.lineWidth = 2.5;
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.save();
+    g.beginPath();
+    g.rect(x0, 0, x1 - x0 + 14, h);
+    g.clip();
+    let prev = null;
+    g.beginPath();
+    for (const p of this.pts) {
+      if (prev && p.t - prev.t < 400 && p.name === prev.name) g.lineTo(X(p.t), y(p.c));
+      else g.moveTo(X(p.t), y(p.c));
+      prev = p;
+    }
+    g.stroke();
+    g.restore();
+    // the glowing dot at the newest point
+    const last = this.pts[this.pts.length - 1];
+    if (last && now - last.t < 400) {
+      const color = col(
+        this.plotCls === 'ok' ? '--ok' : this.plotCls === 'near' ? '--accent' : '--no'
+      );
+      const px = X(last.t);
+      const py = y(last.c);
+      const pulse = 1 + 0.15 * Math.sin(now / 160);
+      const glow = g.createRadialGradient(px, py, 0, px, py, 20 * pulse);
+      glow.addColorStop(0, color + 'cc');
+      glow.addColorStop(1, color + '00');
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(px, py, 20 * pulse, 0, 2 * Math.PI);
+      g.fill();
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(px, py, 5.5, 0, 2 * Math.PI);
+      g.fill();
+      g.fillStyle = '#fff';
+      g.beginPath();
+      g.arc(px, py, 2, 0, 2 * Math.PI);
+      g.fill();
+    }
   },
   playTone(midi) {
     // reference pitch to tune by ear
@@ -5587,9 +5728,7 @@ function idle(msg) {
   $('tOct').textContent = '';
   $('tCents').textContent = 'Pluck a string';
   $('tHz').textContent = '';
-  const n = $('tNeedle');
-  n.style.left = '50%';
-  n.className = 'tneedle';
+  Tuner.plotName = null;
   status(msg, '');
   Tuner.cur = -1;
   Tuner.hold = 0;
@@ -5602,12 +5741,21 @@ function renderStrings() {
     box.innerHTML = '';
     return;
   }
+  // the highest string at the top, like the plot where sharp is up
   box.innerHTML = t.labels
     .map(
       (l, i) =>
         `<button type="button" data-str="${i}" class="${i === Tuner.cur ? 'cur' : ''} ${Tuner.tuned.has(i) ? 'done' : ''}" aria-label="String ${6 - i}: ${l}">${l}</button>`
     )
+    .reverse()
     .join('');
+}
+const TUNER_KEY = 'Esc · or pluck C6 (back: high e, fret 20)';
+// a line under the tuner's buttons, put back after a few seconds
+function tunerNote(text) {
+  $('tunerKey').textContent = text;
+  clearTimeout(tunerNote.timer);
+  tunerNote.timer = setTimeout(() => ($('tunerKey').textContent = TUNER_KEY), 6000);
 }
 function openTuner() {
   if (Metro.running) Metro.stop(); // clicks would confuse the tuner
@@ -5622,7 +5770,7 @@ function openTuner() {
   Tuner.tuned = new Set();
   idle('Listening… pluck a string.');
   $('tunerOverlay').hidden = false;
-  $('tunerKey').textContent = 'Esc · or pluck C6 (back: high e, fret 20)';
+  $('tunerKey').textContent = TUNER_KEY;
   Tuner.start();
 }
 function closeTuner() {
@@ -5633,6 +5781,7 @@ function closeTuner() {
 }
 $('tunerBtn').addEventListener('click', openTuner);
 $('tunerClose').addEventListener('click', closeTuner);
+$('tunerSave').addEventListener('click', saveRecording);
 $('tStrings').addEventListener('click', e => {
   const b = e.target.closest('button[data-str]');
   if (!b) return;
@@ -5643,13 +5792,15 @@ $('tTuning').addEventListener('change', e => {
   save();
   Tuner.tuned = new Set();
   Tuner.hist = [];
+  Tuner.pts = [];
   Tuner.disp = null;
-  idle(Tuner.active ? 'Listening… pluck a string.' : 'Listening… pluck a string.');
+  idle('Listening… pluck a string.');
 });
 $('tRef').addEventListener('change', e => {
   S.refA = +e.target.value;
   save();
   Tuner.hist = [];
+  Tuner.pts = [];
   Tuner.disp = null;
 });
 $('tunerOverlay').addEventListener('click', e => {
@@ -5657,6 +5808,14 @@ $('tunerOverlay').addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && tunerIsOpen()) closeTuner();
+  else if (
+    (e.key === 's' || e.key === 'S') &&
+    tunerIsOpen() &&
+    !e.ctrlKey &&
+    !e.metaKey &&
+    !e.altKey
+  )
+    saveRecording();
 });
 
 // ---------------------------------------------------------------------------

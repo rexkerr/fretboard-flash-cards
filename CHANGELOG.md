@@ -2,6 +2,13 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## 1.5.0
+
+- The About screen (and the README) now also say that you are welcome to get in touch to say how you found the site and whether it helped, whether or not you are near enough to practice together.
+- The tuner shows a plot of the pitch over the last six seconds, scrolling to the left: the line goes up when you are sharp and down when you are flat, relative to the nearest string, with a green band for the in-tune zone (within 5 cents, drawn large: the plot is taller and shows 40 cents either way), the string's letter at the left (it changes as you get closer to another string) and a glowing dot at the newest point. It replaces the needle bar, and the string buttons are now a column beside it, the highest string at the top. The tuner also follows the pitch a little more quickly than before (less smoothing).
+- On a chord card, a quiet note a few frets off the one wanted (G♯ on the B string when A is wanted) is now named as a wrong note, and not called "dead". It counts when the pitch detector hears it clearly, or when the same note comes twice in a row on that string; a single quiet ring of another note is still ignored. Found from a saved recording.
+- The tuner can save a recording too: press **S** or **Save recording** in the tuner. It downloads the last minute and a half the tuner heard, with a log of every reading (frequency, clarity, what was shown), as a zip, the same as for the listener. It is there for finding out why the tuner misbehaves. Opening the tuner replaces an unsaved recording from the listener.
+
 ## 1.4.0
 
 - New shortcut: M switches the metronome on or off. It changes the "Play a metronome" setting, so it stays that way from card to card until you press M again. The metronome strip under the card is now always there: with the metronome off it says "Metronome off", and its Start/Stop button does the same as M and shows the key. The setting plays it on scale cards. On any other card the strip says "Plays on scale cards", and M plays it for that card.

@@ -70,7 +70,7 @@ It is one self-contained file, so a saved copy works without an internet connect
 
 ## Honest limitations
 
-- The listener has been developed against synthetic audio and one real recording of me playing (included as a test), not a wide range of guitars, amps and microphones. It will make mistakes on some setups. If it does, **an issue with a short recording of the problem is the most useful thing you can send.** (While listening, press <kbd>S</kbd> to save the last minute and a half with a log of what the listener decided.)
+- The listener has been developed against synthetic audio and one real recording of me playing (included as a test), not a wide range of guitars, amps and microphones. It will make mistakes on some setups. If it does, **an issue with a short recording of the problem is the most useful thing you can send.** (While listening, or with the tuner open, press <kbd>S</kbd> to save the last minute and a half with a log of what the page decided.)
 - Built and tested with Chromium. Other modern browsers should work; Safari's treatment of microphones and local files is the thing I'd check first.
 - Cards assume a six-string guitar in standard tuning with a 24-fret neck (the tuner has other tunings).
 
@@ -101,4 +101,4 @@ This is released into the public domain ([Unlicense](LICENSE)). Take it, change 
 
 ## Say hello
 
-If you're in the **Burlington, Vermont** area and would like to practice together, I'd enjoy that. Reach out through GitHub.
+If you're in the **Burlington, Vermont** area and would like to practice together, I'd enjoy that. Either way, I'd love to hear how you found the site and whether it helped you. Reach out through GitHub.

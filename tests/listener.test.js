@@ -51,9 +51,9 @@ function addNote(out, midi, t0, amp, tau) {
 }
 
 // ---- running a recording through the listener inside the page -------------------------------------
-async function run(page, samples, { mode, fret, type, startIdx, pick }) {
+async function run(page, samples, { mode, fret, type, startIdx, startStep, pick }) {
   return page.evaluate(
-    ({ arr, mode, fret, type, startIdx, pick, SR }) => {
+    ({ arr, mode, fret, type, startIdx, startStep, pick, SR }) => {
       const x = Float32Array.from(arr);
       let simT = 0;
       performance.now = () => simT * 1000 + 100000; // the page sees recorded time, not real time
@@ -94,6 +94,7 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
         return used;
       };
       if (startIdx !== undefined) Listener.st.idx = startIdx;
+      if (startStep !== undefined) Listener.st.step = Listener.st.idx = startStep; // (a chord: the string to play)
       for (let t = 0; t < x.length / SR; t += 0.025) {
         simT = t;
         pos = Math.floor(t * SR);
@@ -103,7 +104,7 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
       Listener.active = false;
       return { now: document.getElementById('hearNow').textContent, shortcuts, flipped, msg: st.msg, log: st.log.map(l => l.name + (l.note ? "(" + l.note + ")" : "")).join(" "), step: st.step, planLen: st.plan ? st.plan.length : 0, idx: st.idx, total: st.seq.length, done: st.done, mistakes: st.mistakes, restarts, found: st.found };
     },
-    { arr: Array.from(samples), mode, fret, type, startIdx, pick, SR }
+    { arr: Array.from(samples), mode, fret, type, startIdx, startStep, pick, SR }
   );
 }
 
@@ -356,6 +357,13 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
   }
 
   {
+    // Playing the B string a fret too low (G#4 for A4 in an F chord) is named as a wrong note even though
+    // the quiet high string scores low, and not called a dead string. (Real recording, 1.5 s.)
+    const r = await run(page, loadClip('wrong_fret_B_string.mp3'), { mode: 0, fret: 13, type: 'triad', startStep: 4, pick: 1 });
+    add('chord: the B string a fret low is a wrong note, not a dead string', /G\u266f on the B string is not part of this voicing/.test(r.msg) && r.mistakes >= 1 && r.step === 4, JSON.stringify(r));
+  }
+
+  {
     // The Settings dialog: opens and closes, "only" leaves one card type or mode on, and the metronome
     // tempo is random or fixed
     const st = await page.evaluate(() => {
@@ -426,6 +434,31 @@ async function run(page, samples, { mode, fret, type, startIdx, pick }) {
       return out;
     });
     add('M switches the metronome setting on and off', mk.before && mk.on && mk.off && mk.next && mk.hint && mk.chord, JSON.stringify(mk));
+  }
+
+  {
+    // The tuner records too: with a (fake) microphone playing A2 it keeps audio and logs its readings,
+    // and gives the recorder back when closed.
+    const t = await page.evaluate(async () => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const c = new AudioContext();
+        const o = c.createOscillator();
+        o.frequency.value = 110;
+        const d = c.createMediaStreamDestination();
+        o.connect(d);
+        o.start();
+        return d.stream;
+      };
+      Recorder.detach(); // (the earlier cases left it recording)
+      openTuner();
+      await new Promise(r => setTimeout(r, 2000));
+      const ev = Recorder.events.filter(e => e.type === 'tuner' && e.cents !== undefined);
+      const out = { tool: Recorder.tool, rec: Recorder.active, n: ev.length, string: ev.length ? ev[ev.length - 1].string : '', size: Recorder.build().size };
+      closeTuner();
+      out.closed = !Recorder.active && Recorder.samples > 0;
+      return out;
+    });
+    add('the tuner records its readings and releases the recorder', t.tool === 'tuner' && t.rec && t.n > 10 && t.string === 'A' && t.size > 100000 && t.closed, JSON.stringify(t));
   }
 
   add('no errors in the page', errors.length === 0, errors.join('; '));

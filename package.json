@@ -1,6 +1,6 @@
 {
   "name": "fretboard-flash-cards",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Offline guitar flash cards for the modes of the major scale, with microphone listening, a tuner and printable cards.",
   "private": true,
   "license": "Unlicense",
