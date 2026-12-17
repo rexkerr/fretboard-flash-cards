@@ -2,6 +2,13 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## Unreleased
+
+- The two shortcut notes (C6 and C♯6) are picked up much more reliably from an amp's USB output, which adds a lot of overtones: a clean pluck of the note was often missed, or took a few loud tries. A note that is mostly overtones is now taken if the pitch detector also hears it clearly. Found from a saved recording.
+- On a chord card, a quiet B string (its growth is a fraction of the other strings') is now heard and the chord moves on, where before it was passed over and the string never counted. Found from a saved recording.
+- The tuner line now follows a note while it rings. The tuner stopped listening at a volume that a quiet input (an amp's USB output, say) drops to within half a second, so the high strings drew only a short stub after the attack. It now follows the note down to near the noise, and a sudden rise in volume counts as a new pluck even if the last note is still ringing. Found from a saved recording.
+- A tuner recording saved while the listener is on is now named and labeled as a tuner recording, as it should be (`fretboard-tuner-recording-...`).
+
 ## 1.5.0
 
 - The About screen (and the README) now also say that you are welcome to get in touch to say how you found the site and whether it helped, whether or not you are near enough to practice together.

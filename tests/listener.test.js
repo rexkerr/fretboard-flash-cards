@@ -357,6 +357,23 @@ async function run(page, samples, { mode, fret, type, startIdx, startStep, pick 
   }
 
   {
+    // Three C6 plucks from a modeling amp's USB output, where much of the sound is overtones (the fundamental
+    // is a fifth to a half of the growth): they used to be missed, or needed a few loud tries. (Real recording.)
+    const soft = loadClip('shortcut_notes_soft.mp3');
+    for (const [type, mode, fret] of [['scale', 3, 3], ['triad', 0, 5], ['parent', 3, 3]]) {
+      const r = await run(page, soft, { mode, fret, type, pick: 1 });
+      add(`shortcut notes with a lot of overtones on a ${type} card`, r.shortcuts === 3, `${r.shortcuts} of 3 heard`);
+    }
+  }
+
+  {
+    // A quiet B string in a chord (the growth is a fraction of the other strings') is still heard, and the
+    // chord moves on to the next string. (Real recording, 1.6 s: the G string, then the B string.)
+    const r = await run(page, loadClip('quiet_B_string.mp3'), { mode: 2, fret: 9, type: 'tetrad', startStep: 3, pick: 0 });
+    add('chord: a quiet B string is heard', r.step === 5 && r.mistakes === 0, JSON.stringify(r));
+  }
+
+  {
     // Playing the B string a fret too low (G#4 for A4 in an F chord) is named as a wrong note even though
     // the quiet high string scores low, and not called a dead string. (Real recording, 1.5 s.)
     const r = await run(page, loadClip('wrong_fret_B_string.mp3'), { mode: 0, fret: 13, type: 'triad', startStep: 4, pick: 1 });
@@ -434,6 +451,35 @@ async function run(page, samples, { mode, fret, type, startIdx, startStep, pick 
       return out;
     });
     add('M switches the metronome setting on and off', mk.before && mk.on && mk.off && mk.next && mk.hint && mk.chord, JSON.stringify(mk));
+  }
+
+  {
+    // The tuner's line follows a quiet note while it rings (a B string through an amp's USB output, peaking
+    // at about 0.012), not only its first half second. (Real recording, 1.9 s.)
+    const x = loadClip('tuner_B_string_rings.mp3');
+    const longest = await page.evaluate(
+      ({ arr, SR }) => {
+        const x = Float32Array.from(arr);
+        let T = 0;
+        performance.now = () => T * 1000 + 100000;
+        let pos = 0;
+        Tuner.ctx = { sampleRate: SR };
+        Tuner.buf = new Float32Array(8192);
+        Tuner.analyser = { getFloatTimeDomainData(b) { for (let i = 0; i < b.length; i++) { const k = pos - b.length + i; b[i] = k >= 0 && k < x.length ? x[k] : 0; } } };
+        Object.assign(Tuner, { active: true, rmsHist: [], nf: null, disp: null, hist: [], pts: [], age: 0, quietN: 0, lastSound: performance.now(), openedAt: performance.now(), backHits: 0 });
+        for (let t = 0; t < x.length / SR; t += 0.05) { T = t; pos = Math.floor(t * SR); Tuner.tick(); }
+        Tuner.active = false;
+        let best = 0, start = null, prev = null;
+        for (const p of Tuner.pts) {
+          if (prev === null || p.t - prev > 300) start = p.t;
+          best = Math.max(best, (p.t - start) / 1000);
+          prev = p.t;
+        }
+        return best;
+      },
+      { arr: Array.from(x), SR }
+    );
+    add('tuner: the line follows a quiet note while it rings', longest > 1.0, `${longest.toFixed(2)} s`);
   }
 
   {

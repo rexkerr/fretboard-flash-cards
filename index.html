@@ -1810,6 +1810,13 @@ select {
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
+## Unreleased
+
+- The two shortcut notes (C6 and C♯6) are picked up much more reliably from an amp's USB output, which adds a lot of overtones: a clean pluck of the note was often missed, or took a few loud tries. A note that is mostly overtones is now taken if the pitch detector also hears it clearly. Found from a saved recording.
+- On a chord card, a quiet B string (its growth is a fraction of the other strings') is now heard and the chord moves on, where before it was passed over and the string never counted. Found from a saved recording.
+- The tuner line now follows a note while it rings. The tuner stopped listening at a volume that a quiet input (an amp's USB output, say) drops to within half a second, so the high strings drew only a short stub after the attack. It now follows the note down to near the noise, and a sudden rise in volume counts as a new pluck even if the last note is still ringing. Found from a saved recording.
+- A tuner recording saved while the listener is on is now named and labeled as a tuner recording, as it should be (`fretboard-tuner-recording-...`).
+
 ## 1.5.0
 
 - The About screen (and the README) now also say that you are welcome to get in touch to say how you found the site and whether it helped, whether or not you are near enough to practice together.
@@ -1936,6 +1943,7 @@ const OPEN = [40, 45, 50, 55, 59, 64]; // E A D G B e (MIDI)
 // again to play it again; on the front there is nothing to go back to, so it deals a new card).
 const BACK_CARD_NOTE = 84; // C6: high e string, fret 20
 const FORWARD_CARD_NOTE = 85; // C♯6: high e string, fret 21
+const SHORTCUT_OWN_LOW = 0.2; // the least share of the growth that is the note's own pitch (with the pitch detector agreeing)
 const SHORTCUT_MIN_SCORE = 0.002; // growth needed to take a sound for a shortcut note (they are often soft)
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
 
@@ -2629,6 +2637,7 @@ function toneAmp(x, sr, freq) {
 const PLUCK_WEIGHTS = [1, 0.85, 0.7, 0.55];
 const PLUCK_MIN_EXPECTED = 0.0012; // growth needed to take a sound for the note being waited for
 const PLUCK_MIN_SCORE = 0.02; // and for some other note
+const WANTED_MIN_GROWTH = 0.0015; // growth that starts the listening for the next string of a chord (the B string is quiet)
 const NEAR_MISS_MIN_SCORE = 0.003; // and for a clear note a few semitones off on a chord string (quiet strings)
 const PLUCK_LOW = 36; // the lowest and highest pitches listened for: C2 to F6
 const PLUCK_PITCHES = 54;
@@ -4129,13 +4138,14 @@ const Recorder = {
   events: [], // what the listener did, with the time in seconds since listening began
   node: null,
   mute: null,
-  tool: 'listener', // what is being recorded: the listener or the tuner
+  tool: 'listener', // what the saved recording is called: the listener or the tuner
+  owner: 'listener', // what started the recording
   begin(rate) {
     Object.assign(this, { active: true, rate, chunks: [], samples: 0, first: 0, events: [] });
   },
   attach(ctx, source, tool = 'listener') {
     this.begin(ctx.sampleRate);
-    this.tool = tool;
+    this.tool = this.owner = tool;
     // (a script processor is old-fashioned but works everywhere without a separate file; it is
     // connected to the speakers through a gain of zero because some browsers only run it that way)
     const node = ctx.createScriptProcessor(4096, 1, 1);
@@ -4286,6 +4296,7 @@ function makeZip(files) {
 let savedMsg = '';
 let savedUntil = 0;
 function saveRecording() {
+  Recorder.tool = tunerIsOpen() ? 'tuner' : Recorder.owner; // (the listener may be recording, with the tuner in front)
   if (!Recorder.samples) {
     if (tunerIsOpen()) return tunerNote('Nothing to save yet: pluck a string first.');
     say('Nothing to save yet: press Listen, play, then press S.', 'hint');
@@ -4701,10 +4712,19 @@ const Listener = {
     // The two shortcut notes are so high that they are almost pure tones, with hardly any overtones
     // to measure, and they are often played softly. Taken for what they are when they clearly stand
     // out and are made of their own pitch (not of the overtones of a lower note).
-    const shortcutNote =
+    // (An amp or a pickup adds overtones to these notes, so the fundamental is often well under half of
+    // the growth. Down to a fifth is taken if the pitch detector also hears that note clearly.)
+    let shortcutNote =
       (best === BACK_CARD_NOTE || best === FORWARD_CARD_NOTE) &&
       scores[best] >= SHORTCUT_MIN_SCORE &&
-      own[best] >= 0.5 * scores[best];
+      own[best] >= SHORTCUT_OWN_LOW * scores[best];
+    if (shortcutNote && own[best] < 0.5 * scores[best]) {
+      const r = yin(now, this.ctx.sampleRate);
+      shortcutNote =
+        !!r &&
+        r.clarity >= 0.85 &&
+        Math.abs(freqToMidi(r.freq, S.refA) - (this.tune || 0) / 100 - best) < 0.6;
+    }
     if (scores[best] < 1.15 * second) return null;
     // Playing the root again starts a scale over, so once past the first notes the root is taken when it
     // is clearly the strongest note, even if it is nearly all fundamental (the low strings often are).
@@ -4785,7 +4805,7 @@ const Listener = {
     const next = st.plan.slice(st.step).find(x => x.kind === 'note');
     const wanted =
       !!next &&
-      growth.scores[next.m] >= 0.003 &&
+      growth.scores[next.m] >= WANTED_MIN_GROWTH &&
       growth.scores[next.m] >= 0.55 * growth.scores[top] &&
       growth.scores[next.m] >= 3 * mean;
     const grew =
@@ -4884,7 +4904,8 @@ const Listener = {
     if (
       isShortcut(g.best) &&
       g.scores[g.best] >= SHORTCUT_MIN_SCORE &&
-      g.own[g.best] >= 0.5 * g.scores[g.best]
+      (g.own[g.best] >= 0.5 * g.scores[g.best] ||
+        (g.own[g.best] >= SHORTCUT_OWN_LOW * g.scores[g.best] && heardNote === g.best))
     ) {
       if (this.shortcut(g.best, true)) return;
     } else if (heardNote !== null && isShortcut(heardNote) && risers.includes(heardNote)) {
@@ -5425,6 +5446,7 @@ const Tuner = {
   timer: null,
   active: false,
   hist: [],
+  rmsHist: [], // the volume of the last few readings
   rec: false, // whether the recorder is recording the tuner
   pts: [], // the plot: { t, c (cents from the string), name } for the last few seconds
   raf: 0,
@@ -5480,6 +5502,7 @@ const Tuner = {
     this.backHits = 0;
     this.timer = setInterval(() => this.tick(), 50);
     this.pts = [];
+    this.rmsHist = [];
     this.plotName = null;
     this.raf = requestAnimationFrame(() => this.draw());
     status('Listening… pluck a string.', '');
@@ -5507,7 +5530,16 @@ const Tuner = {
     const rms = Math.sqrt(sum / this.buf.length);
     const now = performance.now();
     this.nf = this.nf === null ? rms : Math.min(this.nf * 1.003, rms);
-    const thr = Math.max(0.006, Math.min(this.nf, 0.01) * 3);
+    // (a quiet input, an amp's USB output say, rings at only a few thousandths: the line has to follow the
+    // note until it is close to the noise, not stop after the attack)
+    const thr = Math.max(0.002, Math.min(this.nf, 0.01) * 3);
+    // a sudden rise in volume is a new pluck, even when the last note was still ringing
+    this.rmsHist.push(rms);
+    if (this.rmsHist.length > 4) this.rmsHist.shift();
+    if (rms > thr && rms > 1.5 * Math.min(...this.rmsHist)) {
+      this.age = 0;
+      this.hist = [];
+    }
     if (rms < thr) {
       if (++this.quietN >= 6) {
         this.age = 0;
