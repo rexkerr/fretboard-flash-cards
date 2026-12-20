@@ -25,14 +25,14 @@ I'm a professional developer of native-application medical devices in C++, which
 - Follows a scale up and back down (you can switch the way back down off) and marks each note right or wrong on a small fretboard.
 - Parent-root and mode-root cards: play each root at its pitch inside the pattern.
 - Chord cards (always below the 12th fret, so a chord has one place on the neck): pluck the strings one at a time, low E to high e. The fret box fills in as you go, and it can tell a correctly muted string from one that rings. For open chords such as Am, muted strings are optional: leave them out and they count as muted.
-- Two high notes act as buttons, so you never have to put the guitar down: **C♯6** (high e, fret 21) flips the card or moves on, and **C6** (fret 20) goes back or deals a new card.
+- Two high notes act as buttons, so you never have to put the guitar down: **C♯6** (high e, fret 21) flips the card or moves on, and **C6** (fret 20) goes back or deals a new card. **B5** (fret 19) restarts the card.
 - Copes with a guitar that is a little sharp or flat, with strings still ringing underneath, and with quiet high notes.
 
 **Tools**
 - **Tuner**: standard and alternate tunings, adjustable A4 reference, tap a string to hear its pitch.
 - **Metronome** for scale cards.
 - **Printing**: a three-page reference sheet, and flash cards sixteen to a letter sheet, set up for double-sided printing with the back columns mirrored so fronts and backs line up. The layout never changes with your selection, so sets printed at different times still match.
-- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>L</kbd> start or stop listening, <kbd>S</kbd> save a recording, <kbd>T</kbd> tuner, <kbd>M</kbd> metronome on or off (it changes the setting). Settings are remembered in your browser. The **About** button tells you who made this and why; it also opens by itself the first time. After that, a **Changes** dialog lists every release and opens by itself whenever the changelog has changed since you last saw it.
+- Keyboard shortcuts: <kbd>F</kbd> flip, <kbd>N</kbd> new card, <kbd>R</kbd> restart the card, <kbd>L</kbd> start or stop listening, <kbd>S</kbd> save a recording, <kbd>T</kbd> tuner, <kbd>M</kbd> metronome on or off (it changes the setting). Settings are remembered in your browser. The **About** button tells you who made this and why; it also opens by itself the first time. After that, a **Changes** dialog lists every release and opens by itself whenever the changelog has changed since you last saw it.
 
 ## Screenshots
 

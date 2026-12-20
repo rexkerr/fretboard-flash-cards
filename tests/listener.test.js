@@ -367,6 +367,45 @@ async function run(page, samples, { mode, fret, type, startIdx, startStep, pick 
   }
 
   {
+    // A3 played where A♯3 is waited for, with G♯3 still ringing beside it: a mistake, not the next note. (Real take.)
+    const r = await run(page, loadClip('semitone_below_A_sharp3.mp3'), { mode: 1, fret: 9, type: 'scale' });
+    add('a semitone below the note waited for is marked wrong', r.idx === 5 && r.mistakes === 1, `at note ${r.idx}, ${r.mistakes} mistakes`);
+  }
+  {
+    // G♯4 played softly, twice, where G4 is waited for: marked wrong (B Aeolian, from E4). (Real take.)
+    const r = await run(page, loadClip('soft_wrong_G_sharp4.mp3'), { mode: 5, fret: 7, type: 'scale', startIdx: 10 });
+    add('a soft wrong note played twice is marked wrong', r.mistakes >= 1 && r.idx === 15, `at note ${r.idx}, ${r.mistakes} mistakes`);
+  }
+
+  {
+    // A chord shape that starts on the D string (E and A both muted): muting E and A, or just one of them, is
+    // enough; plucking neither is not. (Made-up plucks and thumps.)
+    const info = await page.evaluate(() => {
+      const c = makeCard(6, 8, 'triad');
+      c.pick = 2;
+      Listener.reset(c);
+      return { grp: Listener.st.grp, plan: Listener.st.plan.map(p => (p.kind === 'note' ? p.m : 'mute')) };
+    });
+    const thump = (out, t0) => {
+      let seed = 7;
+      for (let i = 0; i < 0.12 * SR; i++) {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        out[Math.floor(t0 * SR) + i] += (seed / 4294967296 - 0.5) * 0.3 * Math.exp(-i / (0.015 * SR));
+      }
+    };
+    const results = {};
+    for (const variant of ['E and A', 'A only', 'E only', 'none']) {
+      const x = new Float32Array(10 * SR);
+      let t = 0.5;
+      if (variant === 'E and A' || variant === 'E only') { thump(x, t); t += 0.6; }
+      if (variant === 'E and A' || variant === 'A only') { thump(x, t); t += 0.6; }
+      for (const n of info.plan.filter(v => v !== 'mute')) { addNote(x, n, t, 0.2, 1.2); t += 0.6; }
+      const r = await run(page, x, { mode: 6, fret: 8, type: 'triad', pick: 2 });
+      results[variant] = r.done && r.mistakes === 0;
+    }
+    add('D-string voicing: muting E and A, or one of them, is enough', info.grp && results['E and A'] && results['A only'] && results['E only'] && !results.none, JSON.stringify(results));
+  }
+  {
     // A quiet B string in a chord (the growth is a fraction of the other strings') is still heard, and the
     // chord moves on to the next string. (Real recording, 1.6 s: the G string, then the B string.)
     const r = await run(page, loadClip('quiet_B_string.mp3'), { mode: 2, fret: 9, type: 'tetrad', startStep: 3, pick: 0 });
@@ -505,6 +544,34 @@ async function run(page, samples, { mode, fret, type, startIdx, startStep, pick 
       return out;
     });
     add('the tuner records its readings and releases the recorder', t.tool === 'tuner' && t.rec && t.n > 10 && t.string === 'A' && t.size > 100000 && t.closed, JSON.stringify(t));
+  }
+
+  {
+    // Restart (R, the button, or the B5 note) starts the card over from either side. B5 is a shortcut
+    // note too, so a scale card does not take it as a wrong note.
+    const r = await page.evaluate(() => {
+      closeTuner && tunerIsOpen() && closeTuner();
+      const c = makeCard(4, 3, 'scale');
+      card = c;
+      renderFront();
+      setFlipped(false);
+      syncListen();
+      const out = {};
+      Listener.st.idx = 5;
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true }));
+      out.key = Listener.st.idx === 0 && Listener.st.c === c;
+      renderBack();
+      setFlipped(true);
+      Listener.st.idx = 4;
+      document.getElementById('restartBtn').click();
+      out.button = Listener.st.idx === 0 && !flipped && card === c;
+      Listener.st.idx = 4;
+      flippedAt = 0;
+      Listener.shortcut(RESTART_CARD_NOTE, true);
+      out.note = Listener.st.idx === 0 && !flipped && card === c;
+      return out;
+    });
+    add('Restart works from the key, the button and the B5 note', r.key && r.button && r.note, JSON.stringify(r));
   }
 
   add('no errors in the page', errors.length === 0, errors.join('; '));

@@ -2,12 +2,20 @@
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
-## Unreleased
+## 1.6.0
 
+- Chord shapes that start on the D string (E and A both muted): only one of the two has to be checked. Mute the E, the A or both and pluck it, and the other may be left out.
+- The shortcut notes (C6, C♯6, B5) are picked up when played softly on chord cards too. They used to need a hard pluck there, and the fundamental can now be as little as a tenth of the sound.
+- A note a semitone under the one waited for (A3 where A♯3 was next, with the note before still ringing) is marked wrong, not accepted.
+- A soft wrong note a semitone or a whole tone from the one waited for, played twice running, is marked wrong. A very clear soft note shows on the Heard line even where the growth and the pitch detector disagree.
+- Soft notes now show on the Heard line. A note too quiet to be judged (an amp turned down, a light pluck) used to leave the line blank. Now it is shown whenever the pitch is clear, but it is not counted as a note of the scale and never marked wrong. Found from a saved recording.
+- A Restart button, R, or pluck B5 (high e, fret 19), starts the card over on any card type and from either side: it turns back to the front and starts the metronome and the listening attempt again. Handy after a stumble in the middle of a scale or chord.
+- Listening checks that its attempt belongs to the card on screen and starts over if the two ever drift apart (a card showing, the Heard line filling, but no dots drawn)
 - The two shortcut notes (C6 and C♯6) are picked up much more reliably from an amp's USB output, which adds a lot of overtones: a clean pluck of the note was often missed, or took a few loud tries. A note that is mostly overtones is now taken if the pitch detector also hears it clearly. Found from a saved recording.
 - On a chord card, a quiet B string (its growth is a fraction of the other strings') is now heard and the chord moves on, where before it was passed over and the string never counted. Found from a saved recording.
 - The tuner line now follows a note while it rings. The tuner stopped listening at a volume that a quiet input (an amp's USB output, say) drops to within half a second, so the high strings drew only a short stub after the attack. It now follows the note down to near the noise, and a sudden rise in volume counts as a new pluck even if the last note is still ringing. Found from a saved recording.
 - A tuner recording saved while the listener is on is now named and labeled as a tuner recording, as it should be (`fretboard-tuner-recording-...`).
+- In Settings, the modes read down the two columns (I to IV, then V to VII) and not across. On a phone they are one column: two were too narrow, and the switches ran off the edge.
 
 ## 1.5.0
 

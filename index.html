@@ -1189,6 +1189,8 @@ button.ghost:hover {
 .scols {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  grid-template-rows: repeat(4, auto); /* read down the columns: I to IV, then V to VII */
+  grid-auto-flow: column;
   gap: 0 24px;
 }
 .tog {
@@ -1287,6 +1289,11 @@ button.ghost:hover {
 @media (max-width: 560px) {
   #settingsOverlay {
     padding: 8px;
+  }
+  .scols {
+    grid-template-columns: 1fr; /* (too narrow for two: the toggles ran off the edge) */
+    grid-template-rows: none;
+    grid-auto-flow: row;
   }
   .sbox {
     height: 100%;
@@ -1685,6 +1692,10 @@ select {
       <button class="ghost" id="newBtn" type="button">New card</button>
       <small id="newKey"></small>
     </div>
+    <div class="act">
+      <button class="ghost" id="restartBtn" type="button">Restart</button>
+      <small id="restartKey"></small>
+    </div>
   </div>
 </main>
 
@@ -1810,12 +1821,20 @@ select {
 
 Notable changes to the app. Versions are git tags (`v1.0.0`, ...); each tag becomes a GitHub release.
 
-## Unreleased
+## 1.6.0
 
+- Chord shapes that start on the D string (E and A both muted): only one of the two has to be checked. Mute the E, the A or both and pluck it, and the other may be left out.
+- The shortcut notes (C6, C♯6, B5) are picked up when played softly on chord cards too. They used to need a hard pluck there, and the fundamental can now be as little as a tenth of the sound.
+- A note a semitone under the one waited for (A3 where A♯3 was next, with the note before still ringing) is marked wrong, not accepted.
+- A soft wrong note a semitone or a whole tone from the one waited for, played twice running, is marked wrong. A very clear soft note shows on the Heard line even where the growth and the pitch detector disagree.
+- Soft notes now show on the Heard line. A note too quiet to be judged (an amp turned down, a light pluck) used to leave the line blank. Now it is shown whenever the pitch is clear, but it is not counted as a note of the scale and never marked wrong. Found from a saved recording.
+- A Restart button, R, or pluck B5 (high e, fret 19), starts the card over on any card type and from either side: it turns back to the front and starts the metronome and the listening attempt again. Handy after a stumble in the middle of a scale or chord.
+- Listening checks that its attempt belongs to the card on screen and starts over if the two ever drift apart (a card showing, the Heard line filling, but no dots drawn)
 - The two shortcut notes (C6 and C♯6) are picked up much more reliably from an amp's USB output, which adds a lot of overtones: a clean pluck of the note was often missed, or took a few loud tries. A note that is mostly overtones is now taken if the pitch detector also hears it clearly. Found from a saved recording.
 - On a chord card, a quiet B string (its growth is a fraction of the other strings') is now heard and the chord moves on, where before it was passed over and the string never counted. Found from a saved recording.
 - The tuner line now follows a note while it rings. The tuner stopped listening at a volume that a quiet input (an amp's USB output, say) drops to within half a second, so the high strings drew only a short stub after the attack. It now follows the note down to near the noise, and a sudden rise in volume counts as a new pluck even if the last note is still ringing. Found from a saved recording.
 - A tuner recording saved while the listener is on is now named and labeled as a tuner recording, as it should be (`fretboard-tuner-recording-...`).
+- In Settings, the modes read down the two columns (I to IV, then V to VII) and not across. On a phone they are one column: two were too narrow, and the switches ran off the edge.
 
 ## 1.5.0
 
@@ -1943,8 +1962,12 @@ const OPEN = [40, 45, 50, 55, 59, 64]; // E A D G B e (MIDI)
 // again to play it again; on the front there is nothing to go back to, so it deals a new card).
 const BACK_CARD_NOTE = 84; // C6: high e string, fret 20
 const FORWARD_CARD_NOTE = 85; // C♯6: high e string, fret 21
-const SHORTCUT_OWN_LOW = 0.2; // the least share of the growth that is the note's own pitch (with the pitch detector agreeing)
-const SHORTCUT_MIN_SCORE = 0.002; // growth needed to take a sound for a shortcut note (they are often soft)
+const RESTART_CARD_NOTE = 83; // B5 (a half step under C6): high e string, fret 19. Starts the card over.
+const isShortcutNote = n =>
+  n === BACK_CARD_NOTE || n === FORWARD_CARD_NOTE || n === RESTART_CARD_NOTE;
+const SHORTCUT_OWN_LOW = 0.1; // the least share of the growth that is the note's own pitch (with the pitch detector agreeing)
+const QUIET_MIN_SCORE = 0.004; // growth needed to show a note that is too quiet to be judged
+const SHORTCUT_MIN_SCORE = 0.001; // growth needed to take a sound for a shortcut note (they are often soft)
 const STRING_NAMES = ['E', 'A', 'D', 'G', 'B', 'e'];
 
 // Fret offsets from the root fret (low E string), per string low E -> high e.
@@ -3405,6 +3428,7 @@ function renderKeys() {
   // on the front, C♯6 flips and C6 deals a new card; on the back, C6 flips back and C♯6 deals one
   $('goKey').textContent = 'F' + (flipped ? c6 : d6);
   $('newKey').textContent = 'N' + (flipped ? d6 : c6);
+  $('restartKey').textContent = 'R · or pluck B5 (high e, fret 19)';
 }
 function nextCard(force) {
   card = pickCard();
@@ -3431,10 +3455,22 @@ function act() {
     syncListen();
   }
 }
+// R: start this card over, on either side: back to the front with the metronome and the listening
+// attempt starting again, as if the card had just been dealt.
+function restartCard() {
+  if (!card) {
+    nextCard(true);
+    return;
+  }
+  if (flipped) setFlipped(false);
+  syncMetro();
+  syncListen();
+}
 // N: a new card.
 function newCard() {
   nextCard(!card);
 }
+$('restartBtn').addEventListener('click', restartCard);
 goBtn.addEventListener('click', () => {
   act();
 });
@@ -3460,6 +3496,7 @@ document.addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key === 'f' || e.key === 'F') act();
   else if (e.key === 'n' || e.key === 'N') newCard();
+  else if (e.key === 'r' || e.key === 'R') restartCard();
   else if (e.key === 'l' || e.key === 'L') toggleListen();
   else if (e.key === 's' || e.key === 'S') saveRecording();
   else if (e.key === 'm' || e.key === 'M') toggleMetro();
@@ -3849,7 +3886,7 @@ function buildHelp() {
       <li><b>Mode roots</b>: find the root of the mode everywhere it appears in the pattern.</li>
     </ul>
     <p>Press <kbd>F</kbd> (or Flip card) to turn the card over, and again to turn it back to the front.
-    <kbd>N</kbd> (or New card) deals the next card. <kbd>L</kbd> starts and stops listening, <kbd>S</kbd> saves a recording, <kbd>T</kbd> opens the tuner, <kbd>M</kbd> switches the metronome on or off, the same as its setting. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
+    <kbd>N</kbd> (or New card) deals the next card. <kbd>R</kbd> (or Restart) starts the card over, from either side: back on the front, with the metronome and your listening attempt starting again. <kbd>L</kbd> starts and stops listening, <kbd>S</kbd> saves a recording, <kbd>T</kbd> opens the tuner, <kbd>M</kbd> switches the metronome on or off, the same as its setting. When you play a card correctly while listening, it turns over by itself; you can switch that off in Settings.</p>
 
     <h2>Settings</h2>
     <ul>
@@ -3864,10 +3901,10 @@ function buildHelp() {
     <ul>
       <li><b>Scales</b>: play up from the root (and back down; you can switch that off in Settings). Notes appear on the small fretboard as you play them: green is right, red is wrong. Skip a note and carry on and you get a buzz and a restart tone; play the root again to start over.</li>
       <li><b>Parent and mode roots</b>: play each root at the pitch it has inside the scale. The same letter an octave outside the scale does not count. By default you must find every one.</li>
-      <li><b>Chords</b>: pluck <b>the strings one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. On an open chord such as Am (the shape at the nut) the muted strings are optional: leave them out and they count as muted, or pluck them muted. You can switch the muted-string check off in Settings.</li>
+      <li><b>Chords</b>: pluck <b>the strings one at a time, from the low E to the high e</b>. The empty fret box fills in as each string is checked: a green dot for a note played right, a green ✕ for a string that is correctly muted. A string that should be muted but rings is marked wrong. On an open chord such as Am (the shape at the nut) the muted strings are optional: leave them out and they count as muted, or pluck them muted. A shape that starts on the D string needs only one of its muted E and A strings checked: mute either one and pluck it, and the other may be left out. You can switch the muted-string check off in Settings.</li>
       <li>The microphone hears pitch, not which string or finger you used, so it checks the notes, not the fingering.</li>
     </ul>
-    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) and <b>C♯6</b> (fret 21), and each button shows its note. On the front, C♯6 turns the card over and C6 deals a new card. On the back, C6 turns it back to replay it and C♯6 deals the next card. C6 also closes the tuner. If the card is about to ask for that exact note, it is played as a note and not taken as a shortcut.</p>
+    <p><b>Two notes act as buttons.</b> On the high e string, pluck <b>C6</b> (fret 20) and <b>C♯6</b> (fret 21), and each button shows its note. On the front, C♯6 turns the card over and C6 deals a new card. On the back, C6 turns it back to replay it and C♯6 deals the next card. The note just under C6, <b>B5</b> (fret 19), restarts the card. C6 also closes the tuner. If the card is about to ask for that exact note, it is played as a note and not taken as a shortcut.</p>
     <p><b>Something went wrong?</b> While listening, the page keeps the last minute and a half of what the microphone heard in memory (nothing is stored or sent). Press <kbd>S</kbd> (or <b>Save recording</b>) and it downloads a zip with that audio and a log of what the page made of it, which is the most useful thing you can send with a report. Stopping and starting the listener throws the old recording away.</p>
     <p>Tips: for the best results, give the page a direct audio input instead of a room microphone, for example a USB audio interface or the amp's line-out or USB output. It is free of room noise and echo, so every note is heard cleanly. Use headphones if the metronome is on. If the browser keeps asking for the microphone, allow it once for the session.</p>
 
@@ -4401,6 +4438,8 @@ const Listener = {
     Recorder.note('card', describeAttempt(this.st));
   },
   resetState(c) {
+    this.quietHold = 0;
+    this.quietSeen = null;
     const noise = this.st ? this.st.nf : null;
     this.st = {
       paused: true,
@@ -4446,6 +4485,15 @@ const Listener = {
       this.st.placed = cp.placed;
       this.st.open = cp.placed.rootFret === 0; // an open (cowboy) chord: muted strings are optional
       this.st.plan = S.checkMuted ? cp.plan : cp.plan.filter(x => x.kind === 'note');
+      // a voicing that starts on the D string: the E and A strings are both muted, but only the A string
+      // has to be (a muted pluck on either one counts, and the other may be left out)
+      this.st.grp =
+        this.st.plan.length > 2 &&
+        this.st.plan
+          .slice(0, 3)
+          .map(x => x.kind)
+          .join() === 'mute,mute,note';
+      this.st.gm = 0;
       this.st.step = 0;
       this.st.okSteps = [];
       this.st.bads = [];
@@ -4468,15 +4516,19 @@ const Listener = {
   // is about to ask for (in any octave, in case it was heard an octave out) is played as part of the
   // scale or chord instead.
   shortcut(m, fresh) {
-    if (m !== BACK_CARD_NOTE && m !== FORWARD_CARD_NOTE) return false;
+    if (!isShortcutNote(m)) return false;
     if (!fresh || performance.now() - flippedAt < 700) return false;
     if (!flipped && this.expects(m)) return false;
     this.needSilence = true;
     Recorder.note('shortcut', {
-      note: m === BACK_CARD_NOTE ? 'C6' : 'C♯6',
+      note: m === BACK_CARD_NOTE ? 'C6' : m === RESTART_CARD_NOTE ? 'B5' : 'C♯6',
       m,
       cardWasFlipped: flipped,
     });
+    if (m === RESTART_CARD_NOTE) {
+      restartCard();
+      return true;
+    }
     if (!flipped) {
       if (m === FORWARD_CARD_NOTE) act();
       else newCard(); // nothing to go back to from the front, so C6 skips to a new card
@@ -4493,8 +4545,10 @@ const Listener = {
     return st.seq.slice(st.idx, st.idx + 3).includes(m);
   },
   tick() {
+    if (!this.active || !this.st || tunerIsOpen()) return;
+    // the attempt must be for the card on screen; if anything let them drift apart, start over
+    if ((this.st.c || null) !== (card || null)) syncListen();
     const st = this.st;
-    if (!this.active || !st || tunerIsOpen()) return;
     // The microphone keeps listening when the attempt is finished (or was never started) because the
     // open-string and C♯6 shortcuts still work then.
     if (performance.now() < this.muteUntil) {
@@ -4583,7 +4637,10 @@ const Listener = {
     // note is decided at the top of that swell, once the growth has started to fall (or after 200 ms),
     // by the reading made when the growth was greatest, provided that reading was made at least twice.
     let pl = st.pl;
-    if (!pl && m === null) return;
+    if (!pl && m === null) {
+      this.showQuiet(scores, own, now);
+      return;
+    }
     if (!pl) pl = st.pl = { t0: now, top: 0, topM: 0, m: null, votes: {} };
     if (m !== null) {
       pl.votes[m] = (pl.votes[m] || 0) + 1;
@@ -4598,6 +4655,46 @@ const Listener = {
     if (pl.m === null || pl.votes[pl.m] < 2) return;
     st.hold = Math.max(now + 60, pl.t0 + 250); // the rest of this pluck's growth is not another note
     this.heard(pl.m);
+  },
+  // A note too quiet to be judged (a soft pluck, or an amp turned down) is still shown on the Heard line,
+  // as long as the pitch detector hears it clearly and agrees with what grew. It is not counted as a
+  // note of the scale, and it is never marked wrong.
+  showQuiet(scores, own, now) {
+    if (this.needSilence || now < (this.quietHold || 0)) return;
+    let best = PLUCK_LOW;
+    for (let p = PLUCK_LOW + 1; p < PLUCK_LOW + PLUCK_PITCHES; p++)
+      if (scores[p] > scores[best]) best = p;
+    if (scores[best] < QUIET_MIN_SCORE || own[best] < 0.5 * scores[best]) return;
+    const r = yin(this.buf, this.ctx.sampleRate);
+    if (!r || r.clarity < 0.9) return;
+    const at = freqToMidi(r.freq, S.refA) - (this.tune || 0) / 100;
+    // (where the growth and the pitch detector disagree, a very clear pitch is what is shown)
+    if (Math.abs(at - best) > 0.35) {
+      if (r.clarity < 0.95 || Math.abs(at - best) > 2.5) return;
+      best = Math.round(at);
+      if (best < PLUCK_LOW || best >= PLUCK_LOW + PLUCK_PITCHES) return;
+    }
+    this.quietHold = now + 300;
+    showLive(noteLabel(best, this.st.c), null);
+    Recorder.note('heard', { note: noteLabel(best, this.st.c), m: best, quiet: true });
+    // The same wrong note, a semitone or a whole tone from the one waited for, played twice running (a
+    // string still ringing does not do that) is a mistake, however softly it is played.
+    const st = this.st;
+    const want = st.find ? undefined : st.seq[st.idx];
+    const prev = st.log && st.log.length ? st.log[st.log.length - 1].m : 0;
+    const q = this.quietSeen;
+    this.quietSeen = { m: best, n: q && q.m === best && now - q.t < 4000 ? q.n + 1 : 1, t: now };
+    if (
+      want !== undefined &&
+      this.quietSeen.n >= 2 &&
+      Math.abs(best - want) <= 2 &&
+      best !== want &&
+      best !== prev
+    ) {
+      this.quietSeen = null;
+      st.hold = now + 250;
+      this.heard(best);
+    }
   },
   // Where, in cents either side of a note, is the sound that has just grown? The third and fourth
   // harmonics of a low note are far enough apart (a semitone is more than a bin of the spectrum there)
@@ -4659,6 +4756,33 @@ const Listener = {
         located = true;
       }
     }
+    // A note a semitone under (or over) the one waited for can score as the one waited for, when the note
+    // before it is still ringing beside it. If the pitch right next to it is much the stronger of the two
+    // (and is not the note before, which is the one that rings), that is the note that was played. (Low
+    // down the semitones are too close together to measure this way.)
+    let switched = false; // (the note was taken for the next one by mistake: it is the one next to it)
+    if (
+      !located &&
+      best >= 57 &&
+      [st.seq && st.seq[st.idx]].concat(st.find ? st.targets : []).includes(best)
+    ) {
+      const sr = this.ctx.sampleRate;
+      const amp = p =>
+        toneAmp(now, sr, S.refA * Math.pow(2, (p - 69 + (this.tune || 0) / 100) / 12));
+      const prev = st.log && st.log.length ? st.log[st.log.length - 1].m : 0;
+      const here = amp(best);
+      let nb = best;
+      let strongest = 2 * here;
+      for (const p of [best - 1, best + 1]) {
+        const a = p === prev ? 0 : amp(p);
+        if (a >= strongest) {
+          nb = p;
+          strongest = a;
+        }
+      }
+      switched = nb !== best;
+      best = nb;
+    }
     // is it the note being waited for?
     const wanted = st.find ? st.targets.filter(t => !st.found.includes(t)) : [st.seq[st.idx]];
     let m = null;
@@ -4666,7 +4790,7 @@ const Listener = {
     for (const e of wanted) {
       if (e === undefined || e < PLUCK_LOW || e >= PLUCK_LOW + PLUCK_PITCHES) continue;
       if (e !== best) {
-        if (scores[e] < 0.55 * scores[best]) continue;
+        if (switched || scores[e] < 0.55 * scores[best]) continue;
         // The neighboring semitone of a clear note leaks into the score of the note being waited for (high up,
         // where a note has few overtones). When the pitch detector has the note clearly, and puts it on the
         // strongest pitch and well away from the one being waited for, it is not that note.
@@ -4694,6 +4818,7 @@ const Listener = {
       if (toneAmpWide(now, this.ctx.sampleRate, f) >= 0.003) m = null;
     }
     if (m !== null) return m;
+    if (switched) return best;
     // some other note: it has to be clearly pitched to be told it is wrong
     let second = 0;
     for (let p = PLUCK_LOW; p < PLUCK_LOW + PLUCK_PITCHES; p++)
@@ -4715,10 +4840,11 @@ const Listener = {
     // (An amp or a pickup adds overtones to these notes, so the fundamental is often well under half of
     // the growth. Down to a fifth is taken if the pitch detector also hears that note clearly.)
     let shortcutNote =
-      (best === BACK_CARD_NOTE || best === FORWARD_CARD_NOTE) &&
+      isShortcutNote(best) &&
       scores[best] >= SHORTCUT_MIN_SCORE &&
       own[best] >= SHORTCUT_OWN_LOW * scores[best];
-    if (shortcutNote && own[best] < 0.5 * scores[best]) {
+    // (B5 sits a semitone under C6, whose sound leaks into it: the pitch detector must agree)
+    if (shortcutNote && (own[best] < 0.5 * scores[best] || best === RESTART_CARD_NOTE)) {
       const r = yin(now, this.ctx.sampleRate);
       shortcutNote =
         !!r &&
@@ -4760,6 +4886,7 @@ const Listener = {
       m,
       cents: cents === null ? null : Math.round(cents),
       expected: st.find ? st.targets : st.seq[st.idx],
+      onBack: flipped || undefined,
       ignored: this.needSilence || undefined,
     });
     if (this.needSilence) return;
@@ -4812,7 +4939,9 @@ const Listener = {
       stands &&
       (growth.scores[top] >= 0.012 ||
         wanted ||
-        (step.kind === 'mute' && growth.scores[top] >= 0.003));
+        (step.kind === 'mute' && growth.scores[top] >= 0.003) ||
+        // (a shortcut note is often soft, and is no part of the chord)
+        (isShortcutNote(top) && growth.scores[top] >= 0.003));
     // a muted string is judged by how fast its thump dies away, so that one is looked at later
     const wait = step && step.kind === 'mute' ? 250 : 100;
     if (st.ev && now - st.ev.t0 >= wait) {
@@ -4900,11 +5029,12 @@ const Listener = {
     // so the notes are judged like the scale listener does: by what has grown.
     const g = this.growth(this.buf, old ? old.buf : null);
     // the two shortcut notes work in the middle of a chord too
-    const isShortcut = n => n === BACK_CARD_NOTE || n === FORWARD_CARD_NOTE;
+    const isShortcut = isShortcutNote;
     if (
       isShortcut(g.best) &&
       g.scores[g.best] >= SHORTCUT_MIN_SCORE &&
-      (g.own[g.best] >= 0.5 * g.scores[g.best] ||
+      ((g.own[g.best] >= 0.5 * g.scores[g.best] &&
+        (g.best !== RESTART_CARD_NOTE || heardNote === g.best)) ||
         (g.own[g.best] >= SHORTCUT_OWN_LOW * g.scores[g.best] && heardNote === g.best))
     ) {
       if (this.shortcut(g.best, true)) return;
@@ -4912,9 +5042,10 @@ const Listener = {
       if (this.shortcut(heardNote, true)) return;
     }
     let step = st.plan[st.step];
-    if (st.open && step.kind === 'mute') {
+    if (step.kind === 'mute' && (st.open || (st.grp && st.gm >= 1 && step.s === 1))) {
       // In an open chord the muted strings are not required: a pluck that is the next string to play
-      // means the muted ones were simply left out, and they count as muted.
+      // means the muted ones were simply left out, and they count as muted. The same goes for the
+      // second of the E and A strings once one of them has been muted.
       let j = st.step;
       while (j < st.plan.length && st.plan[j].kind === 'mute') j++;
       const next = st.plan[j];
@@ -4986,6 +5117,7 @@ const Listener = {
     if (result === 'ok') {
       st.okSteps.push(step);
       st.bads = st.bads.filter(x => x.s !== step.s);
+      if (st.grp && step.kind === 'mute' && step.s <= 1) st.gm++;
       st.step++;
       // in an open chord, muted strings after the last note to play do not need a pluck
       while (
